@@ -3,6 +3,9 @@
     <!-- Use LYRO's generated brand wallpaper on the native Android keyguard. -->
     <item name="default_lock_wallpaper" type="drawable">@drawable/default_wallpaper</item>
 
+    <!-- Start the system in LYRO's dark appearance; users can still switch it in Settings. -->
+    <integer name="config_defaultNightMode">2</integer>
+
     <!-- Prefer modern full-screen gesture navigation on LYRO devices. -->
     <integer name="config_navBarInteractionMode">2</integer>
     <bool name="config_navBarCanMove">false</bool>
