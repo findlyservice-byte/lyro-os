@@ -151,6 +151,9 @@ jobs:
           curl --fail --location --silent --show-error \
             "${AOSP_BASE}/packages/SystemUI/res/values/strings.xml" \
             --output "${RUNNER_TEMP}/aosp-systemui-strings.xml"
+          curl --fail --location --silent --show-error \
+            "${AOSP_BASE}/packages/SystemUI/res/values/config.xml" \
+            --output "${RUNNER_TEMP}/aosp-systemui-config.xml"
           python3 - <<'PY'
           import os
           import xml.etree.ElementTree as ET
@@ -176,6 +179,12 @@ jobs:
                   temp / "aosp-systemui-strings.xml",
                   "string",
                   "AOSP SystemUI strings",
+              ),
+              (
+                  root / "vendor/lyro/overlay/frameworks/base/packages/SystemUI/res/values/config.xml",
+                  temp / "aosp-systemui-config.xml",
+                  "string",
+                  "AOSP SystemUI config strings",
               ),
           ]
 
@@ -232,6 +241,9 @@ jobs:
           ]
           if not home_filters:
               raise SystemExit("LYRO Home is not registered as an Android HOME activity")
+          priorities = [int(item.get(android_ns + "priority", "0")) for item in home_filters]
+          if max(priorities) != 1000:
+              raise SystemExit("LYRO Home must have priority 1000 so it is selected over AOSP Quickstep")
 
           app_colors_root = ET.parse(base / "apps/LyroHome/res/values/colors.xml").getroot()
           defined_colors = {node.get("name") for node in app_colors_root.findall("color")}
@@ -303,11 +315,18 @@ jobs:
               "PRODUCT_BRAND := LYRO",
               "PRODUCT_LOCALES := es_ES en_US",
               "PRODUCT_ENFORCE_ARTIFACT_PATH_REQUIREMENTS := relaxed",
-              "filter-out Launcher3QuickStep Launcher3",
+              "PRODUCT_CHARACTERISTICS := phone",
           )
           for item in required_product_entries:
               if item not in product:
                   raise SystemExit("Missing AOSP product entry: " + item)
+          if "filter-out Launcher3QuickStep" in product:
+              raise SystemExit("AOSP Quickstep must remain installed for Android recents and gesture support")
+
+          qs_config = ET.parse(base / "overlay/frameworks/base/packages/SystemUI/res/values/config.xml").getroot()
+          qs_tiles = next((node.text or "" for node in qs_config.findall("string") if node.get("name") == "quick_settings_tiles_default"), "")
+          if not qs_tiles.strip():
+              raise SystemExit("LYRO Quick Settings defaults are missing")
 
           products = (base / "AndroidProducts.mk").read_text()
           if "lyro_x86_64-userdebug" not in products:
