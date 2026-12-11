@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lyro_background">#0C0D18</color>
+    <color name="lyro_panel">#191B2D</color>
+    <color name="lyro_muted">#A6A9BE</color>
+    <color name="lyro_accent">#B7A8FF</color>
+    <color name="lyro_text">#F8F7FF</color>
+    <color name="lyro_backdrop_top">#1D1B34</color>
+    <color name="lyro_backdrop_bottom">#0A111E</color>
+    <color name="lyro_settings_surface">#312F4C</color>
+    <color name="lyro_card_start">#37315A</color>
+    <color name="lyro_card_end">#1C2339</color>
+    <color name="lyro_text_secondary">#C3BED7</color>
+    <color name="lyro_search_surface">#1D1F31</color>
+    <color name="lyro_search_hint">#8789A3</color>
+    <color name="lyro_footer">#696C84</color>
+    <color name="lyro_icon_surface">#302F4B</color>
+    <color name="lyro_border">#18FFFFFF</color>
+</resources>
