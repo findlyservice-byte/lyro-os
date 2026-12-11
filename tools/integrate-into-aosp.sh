@@ -53,6 +53,22 @@ if [[ ! -f "${LYRO_VENDOR_DIR}/AndroidProducts.mk" ]]; then
     exit 2
 fi
 
+AOSP_DEVICE_DEFAULT_COLORS="${AOSP_ROOT}/frameworks/base/core/res/res/values/colors_device_defaults.xml"
+LYRO_DEVICE_DEFAULT_COLORS="${LYRO_VENDOR_DIR}/overlay/frameworks/base/core/res/res/values/colors_device_defaults.xml"
+if [[ ! -f "${AOSP_DEVICE_DEFAULT_COLORS}" || ! -f "${LYRO_DEVICE_DEFAULT_COLORS}" ]]; then
+    echo "ERROR: AOSP DeviceDefault colors or LYRO overlay file is missing."
+    exit 2
+fi
+
+while IFS= read -r resource_name; do
+    [[ -z "${resource_name}" ]] && continue
+    if ! grep -Eq "<color[[:space:]]+name=\"${resource_name}\"" "${AOSP_DEVICE_DEFAULT_COLORS}"; then
+        echo "ERROR: AOSP source does not define the LYRO overlay resource: ${resource_name}"
+        echo "The overlay must match the exact AOSP branch being built."
+        exit 2
+    fi
+done < <(sed -n 's/.*<color name="\\([^"]*\\)".*/\\1/p' "${LYRO_DEVICE_DEFAULT_COLORS}")
+
 mkdir -p "${AOSP_ROOT}/vendor/lyro"
 cp -a "${LYRO_VENDOR_DIR}/." "${AOSP_ROOT}/vendor/lyro/"
 
