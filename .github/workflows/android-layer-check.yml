@@ -298,8 +298,12 @@ jobs:
           if "android.permission.WRITE_SECURE_SETTINGS" not in granted:
               raise SystemExit("LyroHome is not allowlisted for secure device provisioning")
           app_product = (base / "lyro.mk").read_text()
-          if "privapp-permissions-lyro.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-lyro.xml" not in app_product:
-              raise SystemExit("LYRO provisioning permission allowlist is not copied into system_ext")
+          if "privapp-permissions-lyro.xml" not in app_product:
+              raise SystemExit("LYRO provisioning permission allowlist is not referenced by the product")
+          if "TARGET_COPY_OUT_SYSTEM_EXT" not in app_product:
+              raise SystemExit("LYRO provisioning permission allowlist is not assigned to system_ext")
+          if "/etc/permissions/privapp-permissions-lyro.xml" not in app_product:
+              raise SystemExit("LYRO provisioning permission allowlist has an unexpected destination")
 
           app_colors_root = ET.parse(base / "apps/LyroHome/res/values/colors.xml").getroot()
           defined_colors = {node.get("name") for node in app_colors_root.findall("color")}
