@@ -68,11 +68,11 @@ public final class HomeActivity extends Activity {
         header.addView(wordmark, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        TextView settingsButton = new TextView(this);
-        settingsButton.setText("⚙");
-        settingsButton.setTextColor(WHITE);
-        settingsButton.setTextSize(19);
-        settingsButton.setGravity(Gravity.CENTER);
+        ImageView settingsButton = new ImageView(this);
+        settingsButton.setImageResource(R.drawable.lyro_ic_settings);
+        settingsButton.setColorFilter(WHITE);
+        settingsButton.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        settingsButton.setPadding(dp(11), dp(11), dp(11), dp(11));
         settingsButton.setBackground(roundRect(Color.rgb(49, 47, 76), 15));
         settingsButton.setContentDescription("Abrir Ajustes del dispositivo");
         header.addView(settingsButton, new LinearLayout.LayoutParams(dp(42), dp(42)));
