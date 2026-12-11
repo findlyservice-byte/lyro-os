@@ -22,7 +22,7 @@ concurrency:
 jobs:
   assemble:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Download repository snapshot
         env:
@@ -50,7 +50,7 @@ jobs:
           packages: ""
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" "emulator" "system-images;android-35;default;x86_64"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -60,6 +60,55 @@ jobs:
       - name: Compile LYRO Home
         working-directory: vendor/lyro/apps/LyroHome
         run: gradle --no-daemon assembleDebug
+
+      - name: Run LYRO Home in an Android emulator
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          echo "no" | avdmanager create avd \
+            --force \
+            --name lyro-ci \
+            --package "system-images;android-35;default;x86_64" \
+            --device "pixel_2"
+
+          emulator -avd lyro-ci \
+            -no-window \
+            -no-audio \
+            -no-boot-anim \
+            -no-snapshot \
+            -gpu swiftshader_indirect \
+            > "${RUNNER_TEMP}/lyro-emulator.log" 2>&1 &
+          EMULATOR_PID=$!
+          trap 'kill "${EMULATOR_PID}" 2>/dev/null || true' EXIT
+
+          adb wait-for-device
+          BOOTED=""
+          for attempt in $(seq 1 180); do
+            BOOTED="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+            if [[ "${BOOTED}" == "1" ]]; then
+              break
+            fi
+            sleep 2
+          done
+          if [[ "${BOOTED}" != "1" ]]; then
+            cat "${RUNNER_TEMP}/lyro-emulator.log"
+            adb logcat -d -t 300 || true
+            echo "Android emulator did not finish booting."
+            exit 1
+          fi
+
+          adb install -r vendor/lyro/apps/LyroHome/build/outputs/apk/debug/app-debug.apk
+          adb shell am start -W -n com.lyro.home/.HomeActivity
+          sleep 3
+
+          PID="$(adb shell pidof com.lyro.home | tr -d '\r')"
+          if [[ -z "${PID}" ]]; then
+            adb logcat -d -t 300 || true
+            echo "LyroHome did not stay running in Android."
+            exit 1
+          fi
+
+          echo "PASS: LyroHome started in Android API 35 (PID ${PID})."
 
       - name: Upload launcher APK
         uses: actions/upload-artifact@v4
