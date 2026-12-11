@@ -124,6 +124,7 @@ footer{text-align:center;margin-top:32px;font-size:10px;color:#6e6c85;letter-spa
 <div class="panel-top"><b>Centro de control</b><button class="panel-close" id="panelClose" aria-label="Cerrar">×</button></div>
 <div class="toggle-grid" id="toggleGrid"></div>
 <div class="brightness-card"><label for="brightness">Brillo <span id="brightnessValue">85%</span></label><input id="brightness" type="range" min="35" max="100" value="85"></div>
+<button class="demo-button" id="lockNow" style="width:100%;margin-top:13px">Bloquear dispositivo</button>
 <div class="quick-foot">LYRO OS · CONTROLES RÁPIDOS</div>
 </div>
 <div class="lockscreen" id="lockscreen">
@@ -204,6 +205,7 @@ function openPanel(){document.getElementById('quickPanel').classList.remove('hid
 function closePanel(){document.getElementById('quickPanel').classList.add('hidden');document.getElementById('quickPanel').setAttribute('aria-hidden','true')}
 document.getElementById('panelOpen').addEventListener('click',openPanel);
 document.getElementById('panelClose').addEventListener('click',closePanel);
+document.getElementById('lockNow').addEventListener('click',lock);
 document.getElementById('brightness').addEventListener('input',e=>{const value=Number(e.target.value);document.documentElement.style.setProperty('--brightness',value/85);document.getElementById('brightnessValue').textContent=value+'%'});
 let touchStart=0;
 document.getElementById('lockscreen').addEventListener('pointerdown',e=>{touchStart=e.clientY});
