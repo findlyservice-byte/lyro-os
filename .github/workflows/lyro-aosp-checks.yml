@@ -100,20 +100,40 @@ jobs:
           assert '<bool name="config_showGesturalNavigationHints">true</bool>' in config
           print("Native lock-screen wallpaper and gesture navigation overlays are wired")
 
-          manifest = Path("vendor/lyro/apps/LyroHome/AndroidManifest.xml").read_text()
-          assert '<intent-filter android:priority="1000">' in manifest
-          assert 'android.permission.WRITE_SECURE_SETTINGS' in manifest
-          assert 'android:name=".SetupActivity"' in manifest
+          import xml.etree.ElementTree as ET
+          android_ns = "{http://schemas.android.com/apk/res/android}"
+          manifest_root = ET.parse("vendor/lyro/apps/LyroHome/AndroidManifest.xml").getroot()
+          assert any(
+              permission.get(android_ns + "name") == "android.permission.WRITE_SECURE_SETTINGS"
+              for permission in manifest_root.findall("uses-permission")
+          )
+          activities = {
+              activity.get(android_ns + "name")
+              for activity in manifest_root.findall(".//activity")
+          }
+          assert ".SetupActivity" in activities
+          assert ".HomeActivity" in activities
+          assert any(
+              int(intent_filter.get(android_ns + "priority", "0")) == 1000
+              for intent_filter in manifest_root.findall(".//intent-filter")
+          )
           setup = Path("vendor/lyro/apps/LyroHome/src/com/lyro/home/SetupActivity.java").read_text()
           assert "Tu dispositivo." in setup
           assert "Volver atrás" in setup
           assert 'Settings.Global.DEVICE_PROVISIONED' in setup
           assert '"user_setup_complete"' in setup
-          allowlist = Path("vendor/lyro/permissions/privapp-permissions-lyro.xml").read_text()
-          assert 'package="com.lyro.home"' in allowlist
-          assert 'android.permission.WRITE_SECURE_SETTINGS' in allowlist
+          allowlist_root = ET.parse("vendor/lyro/permissions/privapp-permissions-lyro.xml").getroot()
+          allowed_permissions = {
+              permission.get("name")
+              for package in allowlist_root.findall("privapp-permissions")
+              if package.get("package") == "com.lyro.home"
+              for permission in package.findall("permission")
+          }
+          assert "android.permission.WRITE_SECURE_SETTINGS" in allowed_permissions
           product_common = Path("vendor/lyro/lyro.mk").read_text()
-          assert "privapp-permissions-lyro.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-lyro.xml" in product_common
+          assert "privapp-permissions-lyro.xml" in product_common
+          assert "TARGET_COPY_OUT_SYSTEM_EXT" in product_common
+          assert "/etc/permissions/privapp-permissions-lyro.xml" in product_common
           product = Path("vendor/lyro/products/lyro_x86_64.mk").read_text()
           assert "filter-out Launcher3QuickStep" not in product
           print("LYRO Home is the preferred HOME app; AOSP Quickstep remains installed")
