@@ -11,3 +11,10 @@ out/
 *.iml
 .DS_Store
 *.log
+
+# Android Studio / standalone LYRO launcher validation
+.gradle/
+**/.gradle/
+**/build/
+local.properties
+*.iml
