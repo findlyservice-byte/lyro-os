@@ -45,6 +45,7 @@ public final class HomeActivity extends Activity {
 
     private final List<ResolveInfo> installedApps = new ArrayList<>();
     private GridLayout appGrid;
+    private String currentQuery = "";
 
     @Override
     public void onCreate(Bundle state) {
@@ -58,6 +59,15 @@ public final class HomeActivity extends Activity {
         renderApps("");
     }
 
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (appGrid != null) {
+            loadInstalledApps();
+            renderApps(currentQuery);
+        }
+    }
 
     private void loadPalette() {
         BG = getColor(R.color.lyro_background);
@@ -258,8 +268,9 @@ public final class HomeActivity extends Activity {
 
     private void renderApps(String query) {
         if (appGrid == null) return;
+        currentQuery = query == null ? "" : query;
         appGrid.removeAllViews();
-        String normalized = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        String normalized = currentQuery.trim().toLowerCase(Locale.ROOT);
         int shown = 0;
 
         for (final ResolveInfo app : installedApps) {
