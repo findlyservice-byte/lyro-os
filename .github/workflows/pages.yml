@@ -3,9 +3,6 @@ name: Publish LYRO preview to GitHub Pages
 on:
   push:
     branches: ["main"]
-    paths:
-      - "preview/**"
-      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
