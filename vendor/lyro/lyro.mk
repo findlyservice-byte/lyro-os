@@ -5,6 +5,10 @@
 
 PRODUCT_PACKAGE_OVERLAYS += vendor/lyro/overlay
 
+# Native Android boot animation shown while the system is starting.
+PRODUCT_COPY_FILES += \
+    vendor/lyro/bootanimation/bootanimation.zip:$(TARGET_COPY_OUT_SYSTEM)/media/bootanimation.zip
+
 # LYRO's own home screen is installed as a privileged system package.
 PRODUCT_PACKAGES += LyroHome
 
