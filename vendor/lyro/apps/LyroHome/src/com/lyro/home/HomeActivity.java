@@ -7,8 +7,12 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -20,12 +24,17 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 public final class HomeActivity extends Activity {
     private static final int BG = Color.rgb(12, 13, 24);
     private static final int PANEL = Color.rgb(25, 27, 45);
     private static final int MUTED = Color.rgb(166, 169, 190);
     private static final int ACCENT = Color.rgb(183, 168, 255);
+    private static final int WHITE = Color.rgb(248, 247, 255);
+
+    private final List<ResolveInfo> installedApps = new ArrayList<>();
+    private GridLayout appGrid;
 
     @Override
     public void onCreate(Bundle state) {
@@ -33,115 +42,227 @@ public final class HomeActivity extends Activity {
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
         getWindow().getDecorView().setSystemUiVisibility(0);
+        loadInstalledApps();
         setContentView(buildHome());
+        renderApps("");
     }
 
     private View buildHome() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(24), dp(28), dp(24), dp(16));
+        root.setPadding(dp(22), dp(18), dp(22), dp(12));
         root.setBackground(new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.rgb(26, 25, 48), BG, Color.rgb(10, 17, 30)}));
+                new int[]{Color.rgb(29, 27, 52), BG, Color.rgb(10, 17, 30)}));
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setOrientation(LinearLayout.HORIZONTAL);
 
         TextView wordmark = new TextView(this);
         wordmark.setText("LYRO");
-        wordmark.setTextColor(Color.WHITE);
+        wordmark.setTextColor(WHITE);
         wordmark.setTextSize(15);
-        wordmark.setLetterSpacing(0.24f);
+        wordmark.setLetterSpacing(0.26f);
         wordmark.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        root.addView(wordmark);
+        header.addView(wordmark, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView settingsButton = new TextView(this);
+        settingsButton.setText("⚙");
+        settingsButton.setTextColor(WHITE);
+        settingsButton.setTextSize(19);
+        settingsButton.setGravity(Gravity.CENTER);
+        settingsButton.setBackground(roundRect(Color.rgb(49, 47, 76), 15));
+        settingsButton.setContentDescription("Abrir Ajustes del dispositivo");
+        header.addView(settingsButton, new LinearLayout.LayoutParams(dp(42), dp(42)));
+        settingsButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                try {
+                    startActivity(new Intent(Settings.ACTION_SETTINGS));
+                } catch (Exception ignored) {
+                    // The system Settings app may be unavailable in a minimal product build.
+                }
+            }
+        });
+        root.addView(header);
+
+        TextView greeting = new TextView(this);
+        greeting.setText("Tu espacio. A tu manera.");
+        greeting.setTextColor(WHITE);
+        greeting.setTextSize(18);
+        greeting.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        LinearLayout.LayoutParams greetingParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        greetingParams.topMargin = dp(27);
+        root.addView(greeting, greetingParams);
 
         TextClock clock = new TextClock(this);
         clock.setFormat24Hour("HH:mm");
         clock.setFormat12Hour("h:mm");
-        clock.setTextColor(Color.WHITE);
-        clock.setTextSize(58);
+        clock.setTextColor(WHITE);
+        clock.setTextSize(62);
+        clock.setLetterSpacing(-0.045f);
         clock.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
         LinearLayout.LayoutParams clockParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        clockParams.topMargin = dp(38);
+        clockParams.topMargin = dp(14);
         root.addView(clock, clockParams);
 
         TextClock date = new TextClock(this);
         date.setFormat24Hour("EEEE, d MMMM");
         date.setFormat12Hour("EEEE, d MMMM");
         date.setTextColor(MUTED);
-        date.setTextSize(15);
-        root.addView(date);
+        date.setTextSize(13);
+        LinearLayout.LayoutParams dateParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        dateParams.topMargin = dp(1);
+        root.addView(date, dateParams);
+
+        LinearLayout featureCard = new LinearLayout(this);
+        featureCard.setOrientation(LinearLayout.VERTICAL);
+        featureCard.setPadding(dp(16), dp(13), dp(16), dp(13));
+        featureCard.setBackground(new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.rgb(55, 49, 89), Color.rgb(28, 35, 57)}));
+        TextView featureLabel = new TextView(this);
+        featureLabel.setText("TU ESPACIO");
+        featureLabel.setTextColor(ACCENT);
+        featureLabel.setTextSize(9);
+        featureLabel.setLetterSpacing(0.15f);
+        featureCard.addView(featureLabel);
+        TextView featureTitle = new TextView(this);
+        featureTitle.setText("Todo en su sitio.");
+        featureTitle.setTextColor(WHITE);
+        featureTitle.setTextSize(14);
+        featureTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        LinearLayout.LayoutParams featureTitleParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        featureTitleParams.topMargin = dp(5);
+        featureCard.addView(featureTitle, featureTitleParams);
+        TextView featureSubtitle = new TextView(this);
+        featureSubtitle.setText("Un nuevo día. A tu manera.");
+        featureSubtitle.setTextColor(Color.rgb(195, 190, 215));
+        featureSubtitle.setTextSize(10);
+        LinearLayout.LayoutParams featureSubtitleParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        featureSubtitleParams.topMargin = dp(2);
+        featureCard.addView(featureSubtitle, featureSubtitleParams);
+        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        cardParams.topMargin = dp(20);
+        root.addView(featureCard, cardParams);
+
+        EditText search = new EditText(this);
+        search.setSingleLine(true);
+        search.setTextSize(13);
+        search.setTextColor(WHITE);
+        search.setHintTextColor(Color.rgb(135, 137, 163));
+        search.setHint("Buscar aplicaciones");
+        search.setPadding(dp(15), 0, dp(15), 0);
+        search.setBackground(roundRect(Color.rgb(29, 31, 49), 14));
+        search.setCompoundDrawablePadding(dp(8));
+        search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        LinearLayout.LayoutParams searchParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(48));
+        searchParams.topMargin = dp(18);
+        root.addView(search, searchParams);
+        search.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                renderApps(s == null ? "" : s.toString());
+            }
+            @Override public void afterTextChanged(Editable s) { }
+        });
 
         TextView section = new TextView(this);
-        section.setText("TUS APLICACIONES");
+        section.setText("APLICACIONES");
         section.setTextColor(ACCENT);
-        section.setTextSize(11);
-        section.setLetterSpacing(0.14f);
+        section.setTextSize(10);
+        section.setLetterSpacing(0.15f);
         section.setTypeface(Typeface.DEFAULT_BOLD);
         LinearLayout.LayoutParams sectionParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        sectionParams.topMargin = dp(42);
-        sectionParams.bottomMargin = dp(14);
+        sectionParams.topMargin = dp(23);
+        sectionParams.bottomMargin = dp(10);
         root.addView(section, sectionParams);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(false);
-        GridLayout grid = new GridLayout(this);
-        grid.setColumnCount(4);
-        grid.setUseDefaultMargins(false);
-        populateApps(grid);
-        scroll.addView(grid);
+        scroll.setClipToPadding(false);
+        appGrid = new GridLayout(this);
+        appGrid.setColumnCount(4);
+        appGrid.setUseDefaultMargins(false);
+        scroll.addView(appGrid);
         root.addView(scroll, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
         TextView footer = new TextView(this);
-        footer.setText("LYRO OS  •  FIRST LIGHT");
+        footer.setText("FIRST LIGHT  •  0.1.0");
         footer.setTextColor(Color.rgb(105, 108, 132));
-        footer.setTextSize(10);
+        footer.setTextSize(9);
         footer.setGravity(Gravity.CENTER);
-        footer.setLetterSpacing(0.12f);
+        footer.setLetterSpacing(0.13f);
         LinearLayout.LayoutParams footerParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(36));
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(28));
         root.addView(footer, footerParams);
         return root;
     }
 
-    private void populateApps(GridLayout grid) {
+    private void loadInstalledApps() {
         Intent query = new Intent(Intent.ACTION_MAIN);
         query.addCategory(Intent.CATEGORY_LAUNCHER);
-        List<ResolveInfo> apps = new ArrayList<>(
-                getPackageManager().queryIntentActivities(query, 0));
-        Collections.sort(apps, new Comparator<ResolveInfo>() {
+        installedApps.clear();
+        installedApps.addAll(getPackageManager().queryIntentActivities(query, 0));
+        Collections.sort(installedApps, new Comparator<ResolveInfo>() {
             @Override
             public int compare(ResolveInfo a, ResolveInfo b) {
-                return String.valueOf(a.loadLabel(getPackageManager())).compareToIgnoreCase(
-                        String.valueOf(b.loadLabel(getPackageManager())));
+                String first = String.valueOf(a.loadLabel(getPackageManager()));
+                String second = String.valueOf(b.loadLabel(getPackageManager()));
+                return first.compareToIgnoreCase(second);
             }
         });
+    }
 
-        for (final ResolveInfo app : apps) {
+    private void renderApps(String query) {
+        if (appGrid == null) return;
+        appGrid.removeAllViews();
+        String normalized = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        int shown = 0;
+
+        for (final ResolveInfo app : installedApps) {
             if (app.activityInfo.packageName.equals(getPackageName())) continue;
+            final CharSequence label = app.loadLabel(getPackageManager());
+            if (!String.valueOf(label).toLowerCase(Locale.ROOT).contains(normalized)) continue;
+
             LinearLayout tile = new LinearLayout(this);
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER);
-            tile.setPadding(dp(4), dp(10), dp(4), dp(12));
-            tile.setBackground(roundRect(PANEL, 22));
+            tile.setPadding(dp(4), dp(10), dp(4), dp(11));
+            tile.setBackground(roundRect(Color.rgb(25, 27, 45), 19));
+            tile.setContentDescription(label);
 
             ImageView icon = new ImageView(this);
             icon.setImageDrawable(app.loadIcon(getPackageManager()));
-            LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(42), dp(42));
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            icon.setBackground(roundRect(Color.rgb(48, 47, 75), 15));
+            icon.setPadding(dp(8), dp(8), dp(8), dp(8));
+            LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(46), dp(46));
             tile.addView(icon, iconParams);
 
-            TextView label = new TextView(this);
-            label.setText(app.loadLabel(getPackageManager()));
-            label.setTextColor(Color.WHITE);
-            label.setTextSize(11);
-            label.setGravity(Gravity.CENTER);
-            label.setMaxLines(1);
-            LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
+            TextView title = new TextView(this);
+            title.setText(label);
+            title.setTextColor(WHITE);
+            title.setTextSize(10);
+            title.setGravity(Gravity.CENTER);
+            title.setMaxLines(1);
+            title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            labelParams.topMargin = dp(7);
-            tile.addView(label, labelParams);
+            titleParams.topMargin = dp(7);
+            tile.addView(title, titleParams);
 
-            tile.setContentDescription(app.loadLabel(getPackageManager()));
             tile.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
@@ -162,15 +283,19 @@ public final class HomeActivity extends Activity {
             params.height = GridLayout.LayoutParams.WRAP_CONTENT;
             params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
             params.setMargins(dp(4), dp(4), dp(4), dp(4));
-            grid.addView(tile, params);
+            appGrid.addView(tile, params);
+            shown++;
         }
 
-        if (apps.isEmpty()) {
+        if (shown == 0) {
             TextView empty = new TextView(this);
-            empty.setText("Tus aplicaciones aparecerán aquí");
+            empty.setText(normalized.isEmpty()
+                    ? "Tus aplicaciones aparecerán aquí"
+                    : "No se han encontrado aplicaciones");
             empty.setTextColor(MUTED);
-            empty.setTextSize(14);
-            grid.addView(empty);
+            empty.setTextSize(12);
+            empty.setPadding(dp(8), dp(14), dp(8), dp(14));
+            appGrid.addView(empty);
         }
     }
 
@@ -178,6 +303,7 @@ public final class HomeActivity extends Activity {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(color);
         shape.setCornerRadius(dp(radiusDp));
+        shape.setStroke(dp(1), Color.argb(24, 255, 255, 255));
         return shape;
     }
 
