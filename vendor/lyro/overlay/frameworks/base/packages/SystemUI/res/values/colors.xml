@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LYRO accents for AOSP SystemUI.
+  Resource identifiers are defined by frameworks/base/packages/SystemUI/res/values/colors.xml.
+-->
+<resources>
+    <color name="system_bar_background_opaque">#FF0C0D18</color>
+    <color name="qs_tile_divider">#36B7A8FF</color>
+    <color name="status_bar_clock_color">#FFF8F7FF</color>
+    <color name="qs_tile_disabled_color">#FF85849A</color>
+    <color name="keyguard_shadow_color">#99060914</color>
+    <color name="kg_user_switcher_activated_background_color">#337B68D8</color>
+    <color name="navigation_bar_icon_color">#FFF8F7FF</color>
+    <color name="navigation_bar_home_handle_light_color">#FFF8F7FF</color>
+</resources>
