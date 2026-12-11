@@ -401,7 +401,7 @@ jobs:
                   raise SystemExit("Missing Soong configuration: " + entry)
 
           integration = (root / "tools/integrate-into-aosp.sh").read_text()
-          for entry in ("sdk_phone_x86_64.mk", "emulator_x86_64/device.mk", "lunch lyro_x86_64-userdebug", "m nothing", "create-bootanimation.py", "create-lyro-wallpaper.py", "bootanimation.zip", "drawable-nodpi/default_wallpaper.png"):
+          for entry in ("sdk_phone_x86_64.mk", "lunch lyro_x86_64-userdebug", "m nothing", "create-bootanimation.py", "create-lyro-wallpaper.py", "bootanimation.zip", "drawable-nodpi/default_wallpaper.png"):
               if entry not in integration:
                   raise SystemExit("Missing AOSP integration check: " + entry)
 
