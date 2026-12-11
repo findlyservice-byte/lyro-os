@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Verify that a booted LYRO Android emulator has completed startup and
-# selected the LYRO native HOME activity.
+# Verify Android boot, LYRO's privileged setup permission, first-run flow and HOME.
 #
 # Usage:
 #   adb start-server
@@ -41,12 +40,19 @@ VERSION="$("${ADB_BIN}" "${DEVICE_ARGS[@]}" shell getprop ro.lyro.version | tr -
 MODEL="$("${ADB_BIN}" "${DEVICE_ARGS[@]}" shell getprop ro.product.model | tr -d '\r')"
 PACKAGE_PATH="$("${ADB_BIN}" "${DEVICE_ARGS[@]}" shell pm path com.lyro.home 2>/dev/null | tr -d '\r')"
 HOME_RESOLUTION="$("${ADB_BIN}" "${DEVICE_ARGS[@]}" shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2>/dev/null | tr -d '\r' | tail -n 1)"
+PACKAGE_DETAILS="$("${ADB_BIN}" "${DEVICE_ARGS[@]}" shell dumpsys package com.lyro.home 2>/dev/null | tr -d '\r')"
+SECURE_PERMISSION="$(grep -m1 'android.permission.WRITE_SECURE_SETTINGS:' <<<"${PACKAGE_DETAILS}" || true)"
+DEVICE_PROVISIONED="$("${ADB_BIN}" "${DEVICE_ARGS[@]}" shell settings get global device_provisioned | tr -d '\r')"
+USER_SETUP_COMPLETE="$("${ADB_BIN}" "${DEVICE_ARGS[@]}" shell settings get secure user_setup_complete | tr -d '\r')"
 
 echo "Android boot: complete"
 echo "LYRO version: ${VERSION:-missing}"
 echo "Device model: ${MODEL:-unknown}"
 echo "Launcher package: ${PACKAGE_PATH:-missing}"
 echo "Resolved HOME: ${HOME_RESOLUTION:-missing}"
+echo "Secure settings permission: ${SECURE_PERMISSION:-missing}"
+echo "Device provisioned: ${DEVICE_PROVISIONED:-unknown}"
+echo "User setup complete: ${USER_SETUP_COMPLETE:-unknown}"
 
 if [[ "${VERSION}" != "0.1.0" ]]; then
     echo "ERROR: LYRO system property was not found or has the wrong version."
@@ -63,5 +69,27 @@ if [[ "${HOME_RESOLUTION}" != *"com.lyro.home"* ]]; then
     exit 6
 fi
 
+if [[ "${SECURE_PERMISSION}" != *"granted=true"* ]]; then
+    echo "ERROR: LyroHome does not have WRITE_SECURE_SETTINGS granted."
+    exit 7
+fi
+
 "${ADB_BIN}" "${DEVICE_ARGS[@]}" shell am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null
-echo "PASS: LYRO booted and Android resolved LYRO Home as the home screen."
+sleep 2
+ACTIVITY_STATE="$("${ADB_BIN}" "${DEVICE_ARGS[@]}" shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true)"
+
+if [[ "${DEVICE_PROVISIONED}" != "1" || "${USER_SETUP_COMPLETE}" != "1" ]]; then
+    if ! grep -q 'com.lyro.home/.SetupActivity' <<<"${ACTIVITY_STATE}"; then
+        echo "${ACTIVITY_STATE}"
+        echo "ERROR: The unprovisioned device did not open LYRO's first-run setup."
+        exit 8
+    fi
+    echo "PASS: LYRO first-run setup is active on the unprovisioned device."
+else
+    if ! grep -q 'com.lyro.home/.HomeActivity' <<<"${ACTIVITY_STATE}"; then
+        echo "${ACTIVITY_STATE}"
+        echo "ERROR: Android did not return to LYRO Home after setup."
+        exit 9
+    fi
+    echo "PASS: LYRO booted, is provisioned and resolved LYRO Home as the home screen."
+fi
