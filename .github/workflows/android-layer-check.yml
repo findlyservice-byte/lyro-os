@@ -53,7 +53,7 @@ jobs:
           with zipfile.ZipFile(path) as archive:
               names = archive.namelist()
               description = archive.read("desc.txt").decode("ascii").splitlines()
-              frames = sorted(name for name in names if re.fullmatch(r"part0/\\d+\\.png", name))
+              frames = sorted(name for name in names if re.fullmatch(r"part0/\d+\.png", name))
               if not description or description[0] != "240 533 24":
                   raise SystemExit("Generated animation has wrong phone dimensions or frame rate")
               if "p 0 0 part0" not in description:
@@ -62,7 +62,7 @@ jobs:
                   raise SystemExit(f"Expected 24 frames, got {len(frames)}")
               for frame in frames:
                   data = archive.read(frame)
-                  if not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+                  if not data.startswith(b"\x89PNG\r\n\x1a\n"):
                       raise SystemExit(f"Invalid PNG: {frame}")
                   width, height = struct.unpack(">II", data[16:24])
                   if (width, height) != (240, 533):
@@ -212,12 +212,12 @@ jobs:
                   raise SystemExit("Unexpected LYRO boot animation dimensions or frame rate")
               if "p 0 0 part0" not in description:
                   raise SystemExit("LYRO boot animation must loop until Android finishes booting")
-              frames = sorted(name for name in archive.namelist() if re.fullmatch(r"part0/\\d+\\.png", name))
+              frames = sorted(name for name in archive.namelist() if re.fullmatch(r"part0/\d+\.png", name))
               if not frames:
                   raise SystemExit("LYRO boot animation has no PNG frames")
               for frame in frames:
                   data = archive.read(frame)
-                  if not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+                  if not data.startswith(b"\x89PNG\r\n\x1a\n"):
                       raise SystemExit("Invalid PNG frame: " + frame)
                   width, height = struct.unpack(">II", data[16:24])
                   if (width, height) != (240, 533):
