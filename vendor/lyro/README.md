@@ -1,34 +1,42 @@
-# LYRO platform layer
+# LYRO OS platform layer
 
-This directory contains the first LYRO product definition, native launcher and
-framework resource overlay for an Android Open Source Project (AOSP) build.
+This is the native AOSP product layer for LYRO OS. It is not an Android app
+disguised as a system: the product makefiles add LYRO components to an AOSP
+system image.
 
-## Current implementation
+## Current native components
 
-- `products/lyro_x86_64.mk` defines the first virtual-device product from the
-  AOSP x86_64 emulator base and adds the standard handheld app set.
-- `apps/LyroHome/` is a native Android HOME activity installed as a privileged
-  system app. It lists and launches installed Android applications.
-- `overlay/frameworks/base/core/res/` supplies LYRO colors for AOSP's native
-  DeviceDefault themes, including dark and light surfaces and accent colors.
-- `AndroidProducts.mk` registers `lyro_x86_64-userdebug` as a lunch target.
+- `products/lyro_x86_64.mk` inherits AOSP's `sdk_phone_x86_64` emulator
+  product. That upstream product supplies the emulator board/vendor setup and
+  the handheld system components.
+- `AndroidProducts.mk` exposes the `lyro_x86_64-userdebug` lunch target.
+- `apps/LyroHome/` is LYRO's native HOME activity. It is built by Soong,
+  installed as a privileged system_ext app, searches installed launchable
+  Android apps and launches them.
+- The generic AOSP `Launcher3QuickStep` launcher is removed from this product
+  package list so LYRO Home is the only home-screen implementation supplied
+  by this product.
+- `overlay/frameworks/base/core/res/` overrides verified AOSP DeviceDefault
+  palette resources with LYRO colors. AOSP SystemUI and Keyguard remain native
+  AOSP components at this stage.
 
-## Build status
+## Build and boot status
 
-This is an AOSP product layer, not a complete copy of the Android source tree.
-It still needs to be integrated into a matching AOSP checkout, compiled and
-boot-tested on the x86_64 emulator. No bootable LYRO image has been produced
-or verified yet.
+The product configuration and launcher integration are present in this
+repository. They have not yet been compiled by Soong or booted in an Android
+emulator, so no bootable LYRO image is claimed.
 
-The development Codespace previously checked for this project does not have
-enough free disk space or memory for a full AOSP sync and build. Do not start
-a full source sync or build in that environment.
+A full AOSP checkout and build requires a much larger host than the project's
+previous Codespace. The official AOSP requirements currently specify at least
+400 GB free disk space and 64 GB RAM. Do not start a full sync/build in the
+small development Codespace.
 
-## Integration principles
+## Integration
 
-1. Keep LYRO changes separate from upstream AOSP wherever practical.
-2. Prefer supported product configuration and resource overlays to framework
-   source patches.
-3. Preserve Android platform services and only customize their supported
-   resources.
-4. Do not include proprietary assets or services without permission.
+Use `tools/integrate-into-aosp.sh` from an existing, matching AOSP source
+checkout. It copies `vendor/lyro`, loads the AOSP build environment and selects
+`lyro_x86_64-userdebug`. Pass `--build` only from a machine that meets the
+official AOSP requirements.
+
+Static CI validation checks XML, launcher wiring, product inheritance and
+resource names. It does not replace a real AOSP build or emulator boot test.
