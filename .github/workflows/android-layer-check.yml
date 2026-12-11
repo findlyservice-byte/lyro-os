@@ -84,7 +84,7 @@ jobs:
 
           path = Path(os.environ["RUNNER_TEMP"]) / "lyro-generated/default_wallpaper.png"
           data = path.read_bytes()
-          if not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+          if not data.startswith(b"\x89PNG\r\n\x1a\n"):
               raise SystemExit("Generated LYRO wallpaper is not PNG")
           width, height = struct.unpack(">II", data[16:24])
           if (width, height) != (1080, 2400):
