@@ -82,7 +82,11 @@ jobs:
           config = Path("vendor/lyro/overlay/frameworks/base/core/res/res/values/config.xml").read_text()
           assert 'name="default_lock_wallpaper"' in config
           assert "@drawable/default_wallpaper" in config
-          print("Native Android lock-screen wallpaper overlay is wired")
+          assert '<integer name="config_navBarInteractionMode">2</integer>' in config
+          assert '<bool name="config_navBarCanMove">false</bool>' in config
+          assert '<dimen name="config_backGestureInset">20dp</dimen>' in config
+          assert '<bool name="config_showGesturalNavigationHints">true</bool>' in config
+          print("Native lock-screen wallpaper and gesture navigation overlays are wired")
           PY
 
       - name: Check LYRO product and native launcher registration
