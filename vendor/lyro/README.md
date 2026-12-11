@@ -14,8 +14,10 @@ system.
 - `apps/LyroHome/` is LYRO's native HOME activity. It is built by Soong,
   installed in `system_ext`, searches installed Android launcher apps and
   launches them.
-- The AOSP `Launcher3QuickStep` module is removed from this product package
-  list so LYRO Home becomes the sole home-screen candidate in this image.
+- AOSP `Launcher3QuickStep` remains installed to provide Android's
+  Quickstep interaction and fallback recents service. LYRO Home has a higher
+  HOME intent priority, so it is selected as the default desktop while
+  Quickstep remains available for system navigation.
 - `overlay/frameworks/base/core/res/` supplies LYRO's Android
   DeviceDefault theme colors and the generated `default_wallpaper.png`
   resource used by the native Android wallpaper service.
