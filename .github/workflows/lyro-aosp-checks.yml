@@ -102,6 +102,18 @@ jobs:
 
           manifest = Path("vendor/lyro/apps/LyroHome/AndroidManifest.xml").read_text()
           assert '<intent-filter android:priority="1000">' in manifest
+          assert 'android.permission.WRITE_SECURE_SETTINGS' in manifest
+          assert 'android:name=".SetupActivity"' in manifest
+          setup = Path("vendor/lyro/apps/LyroHome/src/com/lyro/home/SetupActivity.java").read_text()
+          assert "Tu dispositivo." in setup
+          assert "Volver atrás" in setup
+          assert 'Settings.Global.DEVICE_PROVISIONED' in setup
+          assert '"user_setup_complete"' in setup
+          allowlist = Path("vendor/lyro/permissions/privapp-permissions-lyro.xml").read_text()
+          assert 'package="com.lyro.home"' in allowlist
+          assert 'android.permission.WRITE_SECURE_SETTINGS' in allowlist
+          product_common = Path("vendor/lyro/lyro.mk").read_text()
+          assert "privapp-permissions-lyro.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-lyro.xml" in product_common
           product = Path("vendor/lyro/products/lyro_x86_64.mk").read_text()
           assert "filter-out Launcher3QuickStep" not in product
           print("LYRO Home is the preferred HOME app; AOSP Quickstep remains installed")
