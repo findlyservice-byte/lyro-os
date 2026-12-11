@@ -14,6 +14,9 @@ PRODUCT_MANUFACTURER := LYRO
 PRODUCT_MODEL := LYRO Virtual Device
 PRODUCT_CHARACTERISTICS := phone
 
+# Match the relaxed artifact-path policy used by the upstream SDK emulator target.
+PRODUCT_ENFORCE_ARTIFACT_PATH_REQUIREMENTS := relaxed
+
 # Make Spanish the first-boot language while retaining English.
 PRODUCT_LOCALES := es_ES en_US
 
