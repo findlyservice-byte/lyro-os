@@ -11,18 +11,20 @@
 
     <application
         android:allowBackup="false"
-        android:label="LYRO Home"
+        android:icon="@drawable/lyro_ic_home"
+        android:label="LYRO OS"
         android:theme="@style/LyroTheme"
         android:usesCleartextTraffic="false">
 
         <activity
             android:name=".HomeActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:directBootAware="true"
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="unspecified">
 
-            <intent-filter>
+            <intent-filter android:priority="1000">
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
