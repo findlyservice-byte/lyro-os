@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LYRO OS framework palette.
+  These resource names are defined by AOSP frameworks/base/core/res.
+  The product overlay changes Android's DeviceDefault accent colors while
+  retaining the platform's native light/dark theme behavior.
+-->
+<resources>
+    <!-- Signature LYRO electric-violet / indigo palette -->
+    <color name="accent_device_default_light">#6547E8</color>
+    <color name="accent_device_default_dark">#B7A8FF</color>
+    <color name="accent_device_default">#6547E8</color>
+
+    <color name="accent_primary_device_default">#B7A8FF</color>
+    <color name="accent_secondary_device_default">#55C7F2</color>
+    <color name="accent_tertiary_device_default">#8C7BFA</color>
+
+    <color name="accent_primary_variant_light_device_default">#5135CE</color>
+    <color name="accent_secondary_variant_light_device_default">#087DA8</color>
+    <color name="accent_tertiary_variant_light_device_default">#6955D8</color>
+
+    <color name="accent_primary_variant_dark_device_default">#D0C6FF</color>
+    <color name="accent_secondary_variant_dark_device_default">#A5E5FA</color>
+    <color name="accent_tertiary_variant_dark_device_default">#C2B8FF</color>
+</resources>
