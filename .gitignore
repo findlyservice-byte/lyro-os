@@ -1,0 +1,13 @@
+# Build outputs
+out/
+
+# AOSP checkout and local workspace
+.repo/
+.repo-manifest.xml
+
+# IDE and local files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.log
