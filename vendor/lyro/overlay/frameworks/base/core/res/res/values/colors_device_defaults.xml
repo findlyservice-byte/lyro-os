@@ -1,25 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   LYRO OS framework palette.
-  These resource names are defined by AOSP frameworks/base/core/res.
-  The product overlay changes Android's DeviceDefault accent colors while
-  retaining the platform's native light/dark theme behavior.
+  Resource names are taken from the AOSP frameworks/base DeviceDefault palette.
+  These overrides recolor native DeviceDefault surfaces and controls; they do
+  not replace Android SystemUI or Keyguard implementation.
 -->
 <resources>
-    <!-- Signature LYRO electric-violet / indigo palette -->
+    <!-- Signature LYRO accent palette -->
     <color name="accent_device_default_light">#6547E8</color>
     <color name="accent_device_default_dark">#B7A8FF</color>
     <color name="accent_device_default">#6547E8</color>
-
     <color name="accent_primary_device_default">#B7A8FF</color>
     <color name="accent_secondary_device_default">#55C7F2</color>
     <color name="accent_tertiary_device_default">#8C7BFA</color>
 
+    <!-- Accent variants used by the native DeviceDefault themes -->
     <color name="accent_primary_variant_light_device_default">#5135CE</color>
     <color name="accent_secondary_variant_light_device_default">#087DA8</color>
     <color name="accent_tertiary_variant_light_device_default">#6955D8</color>
-
     <color name="accent_primary_variant_dark_device_default">#D0C6FF</color>
     <color name="accent_secondary_variant_dark_device_default">#A5E5FA</color>
     <color name="accent_tertiary_variant_dark_device_default">#C2B8FF</color>
+
+    <!-- Native DeviceDefault primary surfaces -->
+    <color name="primary_device_default_dark">#11111D</color>
+    <color name="primary_device_default_light">#F7F6FC</color>
+    <color name="primary_device_default_settings">#11111D</color>
+    <color name="primary_device_default_settings_light">#F7F6FC</color>
+    <color name="primary_dark_device_default_dark">#090A14</color>
+    <color name="primary_dark_device_default_light">#EAE7F6</color>
+    <color name="primary_dark_device_default_settings">#090A14</color>
+    <color name="primary_dark_device_default_settings_light">#EAE7F6</color>
+
+    <!-- Settings accents -->
+    <color name="secondary_device_default_settings">#B7A8FF</color>
+    <color name="secondary_device_default_settings_light">#6651C6</color>
+    <color name="tertiary_device_default_settings">#67D2F2</color>
+    <color name="quaternary_device_default_settings">#A99AFF</color>
+
+    <!-- Native backgrounds and surfaces -->
+    <color name="background_device_default_dark">#090A15</color>
+    <color name="background_device_default_light">#F7F6FC</color>
+    <color name="background_floating_device_default_dark">#17182A</color>
+    <color name="background_floating_device_default_light">#FFFFFF</color>
+    <color name="surface_header_dark">#1B1B2E</color>
+    <color name="surface_header_light">#ECEAF6</color>
+    <color name="surface_variant_dark">#29283D</color>
+    <color name="surface_variant_light">#E5E2F2</color>
+    <color name="surface_dark">#151624</color>
+    <color name="surface_highlight_light">#FFFFFF</color>
 </resources>
