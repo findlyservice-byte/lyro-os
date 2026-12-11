@@ -48,11 +48,6 @@ if [[ ! -f "${AOSP_ROOT}/build/target/product/sdk_phone_x86_64.mk" ]]; then
     exit 2
 fi
 
-if [[ ! -f "${AOSP_ROOT}/build/target/board/emulator_x86_64/device.mk" ]]; then
-    echo "ERROR: This AOSP checkout is missing the emulator_x86_64 board configuration."
-    exit 2
-fi
-
 if [[ ! -f "${LYRO_VENDOR_DIR}/AndroidProducts.mk" ]]; then
     echo "ERROR: LYRO product files are missing from ${LYRO_VENDOR_DIR}."
     exit 2
