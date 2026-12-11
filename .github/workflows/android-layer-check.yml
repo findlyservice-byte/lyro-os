@@ -22,7 +22,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate Android resources and product wiring
+      - name: Validate Android product, manifest and resources
         shell: bash
         run: |
           python3 - <<'PY'
@@ -31,82 +31,104 @@ jobs:
           import xml.etree.ElementTree as ET
 
           root = Path(".")
-          xml_files = [
-              root / "vendor/lyro/apps/LyroHome/AndroidManifest.xml",
-              root / "vendor/lyro/apps/LyroHome/res/drawable/lyro_ic_settings.xml",
-              root / "vendor/lyro/apps/LyroHome/res/values/colors.xml",
-              root / "vendor/lyro/apps/LyroHome/res/values/styles.xml",
-              root / "vendor/lyro/overlay/frameworks/base/core/res/res/values/colors_device_defaults.xml",
+          base = root / "vendor/lyro"
+          xml_paths = [
+              base / "apps/LyroHome/AndroidManifest.xml",
+              base / "apps/LyroHome/res/drawable/lyro_ic_home.xml",
+              base / "apps/LyroHome/res/drawable/lyro_ic_settings.xml",
+              base / "apps/LyroHome/res/values/colors.xml",
+              base / "apps/LyroHome/res/values/styles.xml",
+              base / "overlay/frameworks/base/core/res/res/values/colors_device_defaults.xml",
           ]
-          for path in xml_files:
+          for path in xml_paths:
               ET.parse(path)
               print(f"XML OK: {path}")
 
-          manifest = ET.parse(xml_files[0]).getroot()
-          android = "{http://schemas.android.com/apk/res/android}"
-          app = manifest.find("application")
-          if app is None:
-              raise SystemExit("AndroidManifest.xml has no application element")
-          if app.get(android + "theme") != "@style/LyroTheme":
-              raise SystemExit("LyroHome must use @style/LyroTheme")
-          if not any(
-              category.get(android + "name") == "android.intent.category.HOME"
-              for category in manifest.findall(".//category")
-          ):
-              raise SystemExit("LyroHome is not registered as a HOME activity")
+          android_ns = "{http://schemas.android.com/apk/res/android}"
+          manifest = ET.parse(base / "apps/LyroHome/AndroidManifest.xml").getroot()
+          application = manifest.find("application")
+          if application is None:
+              raise SystemExit("Launcher manifest has no application element")
+          if application.get(android_ns + "theme") != "@style/LyroTheme":
+              raise SystemExit("Launcher does not use @style/LyroTheme")
+          if application.get(android_ns + "icon") != "@drawable/lyro_ic_home":
+              raise SystemExit("Launcher does not use its LYRO app icon")
+          home_filters = [
+              f for f in manifest.findall(".//intent-filter")
+              if any(c.get(android_ns + "name") == "android.intent.category.HOME"
+                     for c in f.findall("category"))
+          ]
+          if not home_filters:
+              raise SystemExit("LYRO Home is not registered as an Android HOME activity")
 
-          app_colors = ET.parse(root / "vendor/lyro/apps/LyroHome/res/values/colors.xml").getroot()
-          defined_colors = {node.get("name") for node in app_colors.findall("color")}
-          java = (root / "vendor/lyro/apps/LyroHome/src/com/lyro/home/HomeActivity.java").read_text()
+          app_colors_root = ET.parse(base / "apps/LyroHome/res/values/colors.xml").getroot()
+          defined_colors = {node.get("name") for node in app_colors_root.findall("color")}
+          java = (base / "apps/LyroHome/src/com/lyro/home/HomeActivity.java").read_text()
           used_colors = set(re.findall(r"R\.color\.(lyro_[a-z_]+)", java))
-          missing_colors = sorted(used_colors - defined_colors)
-          if missing_colors:
-              raise SystemExit("Missing LYRO app colors: " + ", ".join(missing_colors))
+          if used_colors - defined_colors:
+              raise SystemExit("Undefined launcher colors: " + ", ".join(sorted(used_colors - defined_colors)))
 
-          overlay = ET.parse(root / "vendor/lyro/overlay/frameworks/base/core/res/res/values/colors_device_defaults.xml").getroot()
-          overlay_names = {node.get("name") for node in overlay.findall("color")}
-          allowed_aosp_names = {
-              "accent_device_default_light", "accent_device_default_dark", "accent_device_default",
-              "accent_primary_device_default", "accent_secondary_device_default", "accent_tertiary_device_default",
-              "accent_primary_variant_light_device_default", "accent_secondary_variant_light_device_default",
-              "accent_tertiary_variant_light_device_default", "accent_primary_variant_dark_device_default",
-              "accent_secondary_variant_dark_device_default", "accent_tertiary_variant_dark_device_default",
+          styles_root = ET.parse(base / "apps/LyroHome/res/values/styles.xml").getroot()
+          style_text = "".join(styles_root.itertext())
+          style_colors = set(re.findall(r"@color/(lyro_[a-z_]+)", style_text))
+          if style_colors - defined_colors:
+              raise SystemExit("Undefined theme colors: " + ", ".join(sorted(style_colors - defined_colors)))
+
+          overlay_root = ET.parse(base / "overlay/frameworks/base/core/res/res/values/colors_device_defaults.xml").getroot()
+          overlay_names = {node.get("name") for node in overlay_root.findall("color")}
+          verified_aosp_names = {
               "primary_device_default_dark", "primary_device_default_light",
               "primary_device_default_settings", "primary_device_default_settings_light",
               "primary_dark_device_default_dark", "primary_dark_device_default_light",
               "primary_dark_device_default_settings", "primary_dark_device_default_settings_light",
               "secondary_device_default_settings", "secondary_device_default_settings_light",
               "tertiary_device_default_settings", "quaternary_device_default_settings",
+              "accent_device_default_light", "accent_device_default_dark", "accent_device_default",
+              "accent_primary_device_default", "accent_secondary_device_default",
+              "accent_tertiary_device_default",
+              "accent_primary_variant_light_device_default",
+              "accent_secondary_variant_light_device_default",
+              "accent_tertiary_variant_light_device_default",
+              "accent_primary_variant_dark_device_default",
+              "accent_secondary_variant_dark_device_default",
+              "accent_tertiary_variant_dark_device_default",
               "background_device_default_dark", "background_device_default_light",
               "background_floating_device_default_dark", "background_floating_device_default_light",
               "surface_header_dark", "surface_header_light", "surface_variant_dark",
               "surface_variant_light", "surface_dark", "surface_highlight_light",
+              "foreground_device_default_light", "foreground_device_default_dark",
           }
-          unknown = sorted(overlay_names - allowed_aosp_names)
+          unknown = sorted(overlay_names - verified_aosp_names)
           if unknown:
-              raise SystemExit("Unverified AOSP overlay resource names: " + ", ".join(unknown))
+              raise SystemExit("Unverified DeviceDefault resource names: " + ", ".join(unknown))
 
-          product = (root / "vendor/lyro/products/lyro_x86_64.mk").read_text()
-          for required in (
-              "product/aosp_x86_64.mk",
-              "product/handheld_product.mk",
+          product = (base / "products/lyro_x86_64.mk").read_text()
+          required_product_entries = (
+              "product/sdk_phone_x86_64.mk",
               "vendor/lyro/lyro.mk",
               "PRODUCT_NAME := lyro_x86_64",
-              "PRODUCT_DEVICE := generic_x86_64",
-              "Settings",
-              "SystemUI",
-          ):
-              if required not in product:
-                  raise SystemExit("Missing product integration entry: " + required)
+              "PRODUCT_DEVICE := emulator_x86_64",
+              "PRODUCT_BRAND := LYRO",
+              "PRODUCT_LOCALES := es_ES en_US",
+              "filter-out Launcher3QuickStep Launcher3",
+          )
+          for item in required_product_entries:
+              if item not in product:
+                  raise SystemExit("Missing AOSP product entry: " + item)
 
-          products = (root / "vendor/lyro/AndroidProducts.mk").read_text()
+          products = (base / "AndroidProducts.mk").read_text()
           if "lyro_x86_64-userdebug" not in products:
               raise SystemExit("LYRO lunch target is not registered")
 
-          blueprint = (root / "vendor/lyro/apps/LyroHome/Android.bp").read_text()
-          if "name: \"LyroHome\"" not in blueprint or "android_app {" not in blueprint:
-              raise SystemExit("LyroHome is not declared as a Soong android_app")
+          shared = (base / "lyro.mk").read_text()
+          if "PRODUCT_PACKAGES += LyroHome" not in shared:
+              raise SystemExit("LyroHome is not included in the product package list")
+
+          blueprint = (base / "apps/LyroHome/Android.bp").read_text()
+          for entry in ('name: "LyroHome"', "android_app {", "privileged: true", "system_ext_specific: true"):
+              if entry not in blueprint:
+                  raise SystemExit("Missing Soong configuration: " + entry)
 
           print("LYRO Android layer static validation passed.")
-          print("Note: this is not an AOSP compile or emulator boot test.")
+          print("The full AOSP compile and emulator boot still need to be run on an AOSP-capable host.")
           PY
