@@ -41,8 +41,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Check integration script syntax
-        run: bash -n tools/integrate-into-aosp.sh
+      - name: Check integration and boot-verification script syntax
+        run: |
+          bash -n tools/integrate-into-aosp.sh
+          bash -n tools/verify-lyro-boot.sh
 
       - name: Check Python generator syntax
         run: python -m py_compile tools/create-bootanimation.py tools/create-lyro-wallpaper.py
