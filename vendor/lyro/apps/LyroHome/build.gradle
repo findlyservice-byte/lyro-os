@@ -14,13 +14,17 @@ android {
         versionName '0.1.0'
     }
 
+    // Share the exact manifest, Java and resources with the AOSP Soong module.
+    sourceSets {
+        main {
+            manifest.srcFile file("${projectDir}/AndroidManifest.xml")
+            java.srcDirs = [file("${projectDir}/src")]
+            res.srcDirs = [file("${projectDir}/res")]
+        }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
 }
-
-// LYRO shares one source tree between Gradle APK checks and AOSP Soong.
-android.sourceSets.getByName('main').manifest.srcFile = file('AndroidManifest.xml')
-android.sourceSets.getByName('main').java.setSrcDirs([file('src')])
-android.sourceSets.getByName('main').res.setSrcDirs([file('res')])
