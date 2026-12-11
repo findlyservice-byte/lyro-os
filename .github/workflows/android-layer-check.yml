@@ -9,6 +9,9 @@ on:
       - "tools/create-bootanimation.py"
       - "tools/create-lyro-wallpaper.py"
       - ".github/workflows/android-layer-check.yml"
+      - "tools/integrate-into-aosp.sh"
+      - "tools/run-lyro-emulator.sh"
+      - "tools/verify-lyro-boot.sh"
   workflow_dispatch:
 
 permissions:
