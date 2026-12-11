@@ -1,10 +1,13 @@
 package com.lyro.home;
 
 import android.app.Activity;
+import android.app.WallpaperManager;
 import android.content.Intent;
 import android.content.pm.ResolveInfo;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.Editable;
@@ -45,6 +48,7 @@ public final class HomeActivity extends Activity {
 
     private final List<ResolveInfo> installedApps = new ArrayList<>();
     private GridLayout appGrid;
+    private LinearLayout homeRoot;
     private String currentQuery = "";
 
     @Override
@@ -63,10 +67,35 @@ public final class HomeActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (homeRoot != null) {
+            applyWallpaperBackground();
+        }
         if (appGrid != null) {
             loadInstalledApps();
             renderApps(currentQuery);
         }
+    }
+
+    private void applyWallpaperBackground() {
+        if (homeRoot == null) return;
+
+        try {
+            Drawable wallpaper = WallpaperManager.getInstance(this).getDrawable();
+            if (wallpaper != null) {
+                GradientDrawable dimLayer = new GradientDrawable(
+                        GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[]{0x55090A18, 0xC9090A18});
+                homeRoot.setBackground(new LayerDrawable(
+                        new Drawable[]{wallpaper, dimLayer}));
+                return;
+            }
+        } catch (Exception ignored) {
+            // Keep the launcher usable on devices that do not expose a wallpaper drawable.
+        }
+
+        homeRoot.setBackground(new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{BACKDROP_TOP, BG, BACKDROP_BOTTOM}));
     }
 
     private void loadPalette() {
@@ -92,9 +121,8 @@ public final class HomeActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(22), dp(18), dp(22), dp(12));
-        root.setBackground(new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{BACKDROP_TOP, BG, BACKDROP_BOTTOM}));
+        homeRoot = root;
+        applyWallpaperBackground();
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
