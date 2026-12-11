@@ -20,6 +20,5 @@ PRODUCT_ENFORCE_ARTIFACT_PATH_REQUIREMENTS := relaxed
 # Make Spanish the first-boot language while retaining English.
 PRODUCT_LOCALES := es_ES en_US
 
-# LYRO Home replaces the generic AOSP launcher for this product.
-# sdk_phone_x86_64 inherits Launcher3QuickStep from handheld_system_ext.mk.
-PRODUCT_PACKAGES := $(filter-out Launcher3QuickStep Launcher3,$(PRODUCT_PACKAGES))
+# Keep AOSP Launcher3QuickStep installed for Android's recents and
+# gesture interaction service. LyroHome wins the HOME role by intent priority.
