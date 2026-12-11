@@ -22,8 +22,19 @@ jobs:
     name: Validate LYRO native Android product
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout LYRO OS
-        uses: actions/checkout@v4
+      - name: Download repository snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          curl --fail --location --silent --show-error \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/main" \
+            --output "${RUNNER_TEMP}/lyro-main.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/lyro-main.tar.gz" \
+            --strip-components=1 -C "${GITHUB_WORKSPACE}"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -87,6 +98,12 @@ jobs:
           assert '<dimen name="config_backGestureInset">20dp</dimen>' in config
           assert '<bool name="config_showGesturalNavigationHints">true</bool>' in config
           print("Native lock-screen wallpaper and gesture navigation overlays are wired")
+
+          manifest = Path("vendor/lyro/apps/LyroHome/AndroidManifest.xml").read_text()
+          assert '<intent-filter android:priority="1000">' in manifest
+          product = Path("vendor/lyro/products/lyro_x86_64.mk").read_text()
+          assert "filter-out Launcher3QuickStep" not in product
+          print("LYRO Home is the preferred HOME app; AOSP Quickstep remains installed")
           PY
 
       - name: Check LYRO product and native launcher registration
@@ -99,4 +116,5 @@ jobs:
           grep -q 'TextClock' vendor/lyro/apps/LyroHome/src/com/lyro/home/HomeActivity.java
           grep -q 'queryIntentActivities' vendor/lyro/apps/LyroHome/src/com/lyro/home/HomeActivity.java
           grep -q 'Settings.ACTION_SETTINGS' vendor/lyro/apps/LyroHome/src/com/lyro/home/HomeActivity.java
+          grep -q 'quick_settings_tiles_default' vendor/lyro/overlay/frameworks/base/packages/SystemUI/res/values/config.xml
           echo "LYRO AOSP product and launcher checks passed"
