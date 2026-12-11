@@ -22,11 +22,19 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout latest main
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 1
+      - name: Download repository snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          curl --fail --location --silent --show-error \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/main" \
+            --output "${RUNNER_TEMP}/lyro-main.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/lyro-main.tar.gz" \
+            --strip-components=1 -C "${GITHUB_WORKSPACE}"
 
       - name: Validate preview
         shell: bash
@@ -38,7 +46,7 @@ jobs:
           import tempfile
 
           html = Path("preview/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
+          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
           if not scripts:
               raise SystemExit("No JavaScript block found in preview/index.html")
 
@@ -47,7 +55,7 @@ jobs:
           if missing:
               raise SystemExit("Missing required preview elements: " + ", ".join(missing))
 
-          for index, script in enumerate(scripts):
+          for script in scripts:
               with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as file:
                   file.write(script)
                   file.flush()
