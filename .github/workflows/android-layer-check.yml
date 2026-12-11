@@ -243,6 +243,7 @@ jobs:
           base = root / "vendor/lyro"
           xml_paths = [
               base / "apps/LyroHome/AndroidManifest.xml",
+              base / "permissions/privapp-permissions-lyro.xml",
               base / "apps/LyroHome/res/drawable/lyro_ic_home.xml",
               base / "apps/LyroHome/res/drawable/lyro_ic_settings.xml",
               base / "apps/LyroHome/res/values/colors.xml",
@@ -275,6 +276,30 @@ jobs:
           priorities = [int(item.get(android_ns + "priority", "0")) for item in home_filters]
           if max(priorities) != 1000:
               raise SystemExit("LYRO Home must have priority 1000 so it is selected over AOSP Quickstep")
+
+          manifest_text = (base / "apps/LyroHome/AndroidManifest.xml").read_text()
+          if 'android.permission.WRITE_SECURE_SETTINGS' not in manifest_text:
+              raise SystemExit("LyroHome does not request the provisioning permission")
+          if 'android:name=".SetupActivity"' not in manifest_text:
+              raise SystemExit("LYRO's native SetupActivity is not registered")
+          setup_java = (base / "apps/LyroHome/src/com/lyro/home/SetupActivity.java").read_text()
+          for entry in ("Tu dispositivo.", "Muévete con", "Volver atrás",
+                        "Settings.Global.DEVICE_PROVISIONED", '"user_setup_complete"'):
+              if entry not in setup_java:
+                  raise SystemExit("Missing LYRO first-run setup behavior: " + entry)
+
+          permission_file = ET.parse(base / "permissions/privapp-permissions-lyro.xml").getroot()
+          granted = {
+              permission.get("name")
+              for package in permission_file.findall("privapp-permissions")
+              if package.get("package") == "com.lyro.home"
+              for permission in package.findall("permission")
+          }
+          if "android.permission.WRITE_SECURE_SETTINGS" not in granted:
+              raise SystemExit("LyroHome is not allowlisted for secure device provisioning")
+          app_product = (base / "lyro.mk").read_text()
+          if "privapp-permissions-lyro.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-lyro.xml" not in app_product:
+              raise SystemExit("LYRO provisioning permission allowlist is not copied into system_ext")
 
           app_colors_root = ET.parse(base / "apps/LyroHome/res/values/colors.xml").getroot()
           defined_colors = {node.get("name") for node in app_colors_root.findall("color")}
