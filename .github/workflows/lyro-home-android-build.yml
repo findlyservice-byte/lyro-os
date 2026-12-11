@@ -103,19 +103,39 @@ jobs:
           fi
 
           adb install -r vendor/lyro/apps/LyroHome/build/outputs/apk/debug/app-debug.apk
+
+          # Simulate a clean first boot and confirm the native setup screen is shown.
+          adb shell settings put global device_provisioned 0
+          adb shell settings put secure user_setup_complete 0
+          adb shell am start -W -n com.lyro.home/.HomeActivity
+          sleep 3
+
+          SETUP_STATE="$(adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true)"
+          if ! grep -q 'com.lyro.home/.SetupActivity' <<<"${SETUP_STATE}"; then
+            echo "${SETUP_STATE}"
+            adb logcat -d -t 300 || true
+            echo "LYRO first-run setup did not become the foreground activity."
+            exit 1
+          fi
+          echo "PASS: LYRO first-run setup is shown on an unprovisioned Android device."
+
+          # Complete the emulator's provisioning flags, then confirm normal HOME launches.
+          adb shell settings put global device_provisioned 1
+          adb shell settings put secure user_setup_complete 1
+          adb shell am force-stop com.lyro.home
           adb shell am start -W -n com.lyro.home/.HomeActivity
           sleep 3
 
           PID="$(adb shell pidof com.lyro.home | tr -d '\r')"
-          ACTIVITY_STATE="$(adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true)"
-          if [[ -z "${PID}" ]] || ! grep -q 'com.lyro.home' <<<"${ACTIVITY_STATE}"; then
-            echo "${ACTIVITY_STATE}"
+          HOME_STATE="$(adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true)"
+          if [[ -z "${PID}" ]] || ! grep -q 'com.lyro.home/.HomeActivity' <<<"${HOME_STATE}"; then
+            echo "${HOME_STATE}"
             adb logcat -d -t 300 || true
-            echo "LyroHome did not remain in the foreground on Android."
+            echo "LYRO Home did not become the foreground activity after setup."
             exit 1
           fi
 
-          echo "PASS: LyroHome is foregrounded in Android API 35 (PID ${PID})."
+          echo "PASS: LYRO setup and native HOME both opened in Android API 35 (PID ${PID})."
 
       - name: Upload launcher APK
         uses: actions/upload-artifact@v4
