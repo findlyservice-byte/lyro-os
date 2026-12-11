@@ -58,7 +58,7 @@ jobs:
           app_colors = ET.parse(root / "vendor/lyro/apps/LyroHome/res/values/colors.xml").getroot()
           defined_colors = {node.get("name") for node in app_colors.findall("color")}
           java = (root / "vendor/lyro/apps/LyroHome/src/com/lyro/home/HomeActivity.java").read_text()
-          used_colors = set(re.findall(r"R\\.color\\.(lyro_[a-z_]+)", java))
+          used_colors = set(re.findall(r"R\.color\.(lyro_[a-z_]+)", java))
           missing_colors = sorted(used_colors - defined_colors)
           if missing_colors:
               raise SystemExit("Missing LYRO app colors: " + ", ".join(missing_colors))
