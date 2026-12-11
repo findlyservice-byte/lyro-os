@@ -10,10 +10,10 @@ import zipfile
 import zlib
 from pathlib import Path
 
-WIDTH = 320
-HEIGHT = 640
-FPS = 18
-FRAME_COUNT = 18
+WIDTH = 240
+HEIGHT = 533
+FPS = 24
+FRAME_COUNT = 24
 
 # LYRO's wordmark as clean vector-like line segments.
 WORDMARK = [
@@ -80,8 +80,8 @@ def render_frame(frame: int) -> bytes:
     pulse = 1.0 + 0.035 * math.sin(phase)
     center_x = WIDTH / 2.0
     center_y = HEIGHT / 2.0
-    ring_rx = 132.0 * pulse
-    ring_ry = 91.0 * pulse
+    ring_rx = 108.0 * pulse
+    ring_ry = 87.0 * pulse
     pixels: list[bytes] = []
 
     for y in range(HEIGHT):
