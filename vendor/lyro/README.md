@@ -17,7 +17,8 @@ system.
 - The AOSP `Launcher3QuickStep` module is removed from this product package
   list so LYRO Home becomes the sole home-screen candidate in this image.
 - `overlay/frameworks/base/core/res/` supplies LYRO's Android
-  DeviceDefault theme colors.
+  DeviceDefault theme colors and the generated `default_wallpaper.png`
+  resource used by the native Android wallpaper service.
 - `overlay/frameworks/base/packages/SystemUI/` customizes the native
   Android status bar, quick-settings colors and Spanish lock-screen strings.
   AOSP SystemUI, Keyguard, authentication and system services remain the
@@ -46,5 +47,10 @@ checkout. It checks for the x86_64 phone emulator product and board, copies
 - `--check`: run `m nothing` to validate the product and Soong module graph.
 - `--build`: start a full AOSP build, but only on a host meeting the official
   hardware requirements.
+
+The integration script also creates the LYRO boot animation and default
+wallpaper in the copied product overlay. Both are generated locally from
+standard-library Python scripts; the build does not download proprietary
+artwork.
 
 Static CI validation does not replace a real AOSP build or emulator boot test.
