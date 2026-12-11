@@ -93,6 +93,7 @@ jobs:
           config = Path("vendor/lyro/overlay/frameworks/base/core/res/res/values/config.xml").read_text()
           assert 'name="default_lock_wallpaper"' in config
           assert "@drawable/default_wallpaper" in config
+          assert '<integer name="config_defaultNightMode">2</integer>' in config
           assert '<integer name="config_navBarInteractionMode">2</integer>' in config
           assert '<bool name="config_navBarCanMove">false</bool>' in config
           assert '<dimen name="config_backGestureInset">20dp</dimen>' in config
