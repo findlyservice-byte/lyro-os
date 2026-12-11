@@ -9,8 +9,12 @@ PRODUCT_PACKAGE_OVERLAYS += vendor/lyro/overlay
 PRODUCT_COPY_FILES += \
     vendor/lyro/bootanimation/bootanimation.zip:$(TARGET_COPY_OUT_SYSTEM)/media/bootanimation.zip
 
-# LYRO's own home screen is installed as a privileged system package.
+# LYRO's own home screen and first-run setup are privileged system packages.
 PRODUCT_PACKAGES += LyroHome
+
+# Allow LyroHome to mark Android device/user provisioning complete after setup.
+PRODUCT_COPY_FILES += \
+    vendor/lyro/permissions/privapp-permissions-lyro.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-lyro.xml
 
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.lyro.version=0.1.0 \
