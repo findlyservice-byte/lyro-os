@@ -5,6 +5,9 @@
 
 PRODUCT_PACKAGE_OVERLAYS += vendor/lyro/overlay
 
+# LYRO's own home screen is installed as a privileged system package.
+PRODUCT_PACKAGES += LyroHome
+
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.lyro.version=0.1.0 \
     ro.lyro.codename=first-light \
