@@ -1,0 +1,68 @@
+name: Build LYRO native launcher
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "vendor/lyro/apps/LyroHome/**"
+      - ".github/workflows/lyro-home-android-build.yml"
+  pull_request:
+    paths:
+      - "vendor/lyro/apps/LyroHome/**"
+      - ".github/workflows/lyro-home-android-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "lyro-home-build"
+  cancel-in-progress: true
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download repository snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          curl --fail --location --silent --show-error \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/main" \
+            --output "${RUNNER_TEMP}/lyro-main.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/lyro-main.tar.gz" \
+            --strip-components=1 -C "${GITHUB_WORKSPACE}"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 35 SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Compile LYRO Home
+        working-directory: vendor/lyro/apps/LyroHome
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload launcher APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: lyro-home-debug-apk
+          path: vendor/lyro/apps/LyroHome/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
