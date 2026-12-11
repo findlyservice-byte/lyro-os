@@ -6,15 +6,6 @@ android {
     namespace 'com.lyro.home'
     compileSdk 35
 
-    // Keep the Android Studio/Gradle source layout aligned with the AOSP Soong module.
-    sourceSets {
-        main {
-            manifest.srcFile 'AndroidManifest.xml'
-            java.srcDirs = ['src']
-            res.srcDirs = ['res']
-        }
-    }
-
     defaultConfig {
         applicationId 'com.lyro.home'
         minSdk 29
@@ -23,18 +14,13 @@ android {
         versionName '0.1.0'
     }
 
-    // Keep a single source tree shared with the AOSP Soong module.
-    // The launcher manifest and resources live at the project root.
-    sourceSets {
-        main {
-            manifest.srcFile 'AndroidManifest.xml'
-            java.srcDirs = ['src']
-            res.srcDirs = ['res']
-        }
-    }
-
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+// LYRO shares one source tree between Gradle APK checks and AOSP Soong.
+android.sourceSets.getByName('main').manifest.srcFile = file('AndroidManifest.xml')
+android.sourceSets.getByName('main').java.setSrcDirs([file('src')])
+android.sourceSets.getByName('main').res.setSrcDirs([file('res')])
