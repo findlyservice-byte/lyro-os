@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Curated native Android Quick Settings order for LYRO OS. -->
+    <string name="quick_settings_tiles_default" translatable="false">
+        internet,bt,flashlight,dnd,airplane,rotation,battery,saver,dark,location,hotspot,screenrecord,cast
+    </string>
+</resources>
