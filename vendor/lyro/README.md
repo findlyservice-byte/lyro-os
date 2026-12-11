@@ -1,23 +1,34 @@
 # LYRO platform layer
 
-This directory is reserved for LYRO's product configuration, resource overlays and platform integration.
+This directory contains the first LYRO product definition, native launcher and
+framework resource overlay for an Android Open Source Project (AOSP) build.
 
-Current status: **scaffold only**. These files are not yet a complete Android product and cannot produce a bootable image by themselves.
+## Current implementation
 
-## Planned contents
+- `products/lyro_x86_64.mk` defines the first virtual-device product from the
+  AOSP x86_64 emulator base and adds the standard handheld app set.
+- `apps/LyroHome/` is a native Android HOME activity installed as a privileged
+  system app. It lists and launches installed Android applications.
+- `overlay/frameworks/base/core/res/` supplies LYRO colors for AOSP's native
+  DeviceDefault themes, including dark and light surfaces and accent colors.
+- `AndroidProducts.mk` registers `lyro_x86_64-userdebug` as a lunch target.
 
-- `products/` — LYRO product makefiles and product registration.
-- `overlay/` — resource overlays for approved system UI customisations.
-- `permissions/` — only the platform permissions and allowlists actually required.
-- `config/` — LYRO defaults and configuration, with upstream-compatible licensing.
+## Build status
 
-## Integration rules
+This is an AOSP product layer, not a complete copy of the Android source tree.
+It still needs to be integrated into a matching AOSP checkout, compiled and
+boot-tested on the x86_64 emulator. No bootable LYRO image has been produced
+or verified yet.
 
-1. Start from a documented AOSP release and a supported virtual-device target.
-2. Keep LYRO changes separate from upstream AOSP wherever practical.
-3. Prefer resource overlays and supported product configuration over invasive framework patches.
-4. Document every framework modification and its reason.
-5. Verify that each setting and control is backed by a real platform capability.
-6. Do not add proprietary or third-party assets without permission and compatible licensing.
+The development Codespace previously checked for this project does not have
+enough free disk space or memory for a full AOSP sync and build. Do not start
+a full source sync or build in that environment.
 
-No product makefile is added until the exact AOSP manifest and virtual-device target are checked against the selected source tree.
+## Integration principles
+
+1. Keep LYRO changes separate from upstream AOSP wherever practical.
+2. Prefer supported product configuration and resource overlays to framework
+   source patches.
+3. Preserve Android platform services and only customize their supported
+   resources.
+4. Do not include proprietary assets or services without permission.
