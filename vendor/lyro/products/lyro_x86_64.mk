@@ -1,20 +1,22 @@
-# LYRO OS — x86_64 AOSP emulator product.
+# LYRO OS — x86_64 Android emulator product.
 #
-# This target is the first runnable development target for a virtual device.
-# It builds on the official AOSP x86_64 emulator product and adds the
-# standard handheld application set plus LYRO's own native home screen.
+# Use AOSP's phone emulator product as the hardware/platform foundation.
+# This pulls in the goldfish emulator vendor configuration, emulator board,
+# handheld system components and telephony system components.
 
-$(call inherit-product, $(SRC_TARGET_DIR)/product/aosp_x86_64.mk)
-$(call inherit-product, $(SRC_TARGET_DIR)/product/handheld_product.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/sdk_phone_x86_64.mk)
 $(call inherit-product, vendor/lyro/lyro.mk)
 
 PRODUCT_NAME := lyro_x86_64
-PRODUCT_DEVICE := generic_x86_64
+PRODUCT_DEVICE := emulator_x86_64
 PRODUCT_BRAND := LYRO
 PRODUCT_MANUFACTURER := LYRO
 PRODUCT_MODEL := LYRO Virtual Device
+PRODUCT_CHARACTERISTICS := phone
 
-# Keep the core Android shell present in the first LYRO system image.
-PRODUCT_PACKAGES += \
-    Settings \
-    SystemUI
+# Make Spanish the first-boot language while retaining English.
+PRODUCT_LOCALES := es_ES en_US
+
+# LYRO Home replaces the generic AOSP launcher for this product.
+# sdk_phone_x86_64 inherits Launcher3QuickStep from handheld_system_ext.mk.
+PRODUCT_PACKAGES := $(filter-out Launcher3QuickStep Launcher3,$(PRODUCT_PACKAGES))
