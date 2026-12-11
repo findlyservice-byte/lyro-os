@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <!-- LyroHome completes Android's first-run provisioning after the user finishes setup. -->
+    <privapp-permissions package="com.lyro.home">
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+    </privapp-permissions>
+</permissions>
