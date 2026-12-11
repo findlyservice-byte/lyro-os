@@ -16,19 +16,54 @@ concurrency:
 
 jobs:
   deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout latest main
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Validate preview
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+          import tempfile
+
+          html = Path("preview/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
+          if not scripts:
+              raise SystemExit("No JavaScript block found in preview/index.html")
+
+          required_ids = ("lockscreen", "lockclock", "unlock", "quickPanel", "appScreen", "grid")
+          missing = [item for item in required_ids if not re.search(r'id=["\\']' + re.escape(item) + r'["\\']', html)]
+          if missing:
+              raise SystemExit("Missing required preview elements: " + ", ".join(missing))
+
+          for index, script in enumerate(scripts):
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as file:
+                  file.write(script)
+                  file.flush()
+                  subprocess.run(["node", "--check", file.name], check=True)
+
+          print("LYRO preview validation passed.")
+          PY
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
+
       - name: Upload preview
         uses: actions/upload-pages-artifact@v3
         with:
           path: preview
+
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
