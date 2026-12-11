@@ -19,12 +19,11 @@
         <activity
             android:name=".HomeActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
-            android:directBootAware="true"
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="unspecified">
 
-            <intent-filter android:priority="1000">
+            <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
