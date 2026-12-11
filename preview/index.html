@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0c18">
+<title>LYRO OS — Vista previa</title>
+<style>
+:root{color-scheme:dark;--bg:#090a14;--panel:#17182a;--panel2:#20213a;--muted:#a4a6c0;--accent:#9a85ff;--cyan:#67d7f4;--white:#f7f6ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#292052 0,transparent 55%),var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,64px);border-bottom:1px solid #ffffff12;background:#090a1490;backdrop-filter:blur(16px);position:sticky;top:0;z-index:5}
+.brand{font-weight:850;letter-spacing:.28em;font-size:15px}.brand span{color:var(--accent)}.status{font-size:11px;letter-spacing:.12em;color:#b8f5d2;border:1px solid #b8f5d244;background:#1a493322;padding:8px 11px;border-radius:99px}
+main{max-width:1180px;margin:auto;padding:44px 24px 70px}.intro{text-align:center;margin:0 auto 34px}.eyebrow{color:var(--accent);font-size:11px;letter-spacing:.22em;font-weight:750}.intro h1{font-size:clamp(28px,5vw,46px);margin:12px 0 8px;letter-spacing:-.04em}.intro p{margin:0;color:var(--muted);font-size:14px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:32px;align-items:center;max-width:900px;margin:auto}
+.device-wrap{display:flex;justify-content:center}.device{width:min(100%,390px);aspect-ratio:9/18.8;border:1px solid #77728f;border-radius:44px;padding:10px;background:linear-gradient(145deg,#38344e,#090a12 40%);box-shadow:0 35px 100px #000b,0 0 55px #7656ff20;position:relative}
+.screen{height:100%;border-radius:35px;overflow:hidden;position:relative;padding:23px 20px 17px;background:radial-gradient(ellipse at 5% 0%,#42366e 0,transparent 46%),linear-gradient(160deg,#17152b,#0c1020 70%,#090d18);display:flex;flex-direction:column}
+.notch{position:absolute;z-index:2;top:10px;left:50%;transform:translateX(-50%);width:92px;height:20px;border-radius:20px;background:#05050a}
+.sysbar{display:flex;justify-content:space-between;font-size:10px;color:#dddced;padding:0 3px;margin-top:3px}
+.wordmark{font-size:12px;letter-spacing:.28em;font-weight:850;margin-top:27px}
+.clock{font-size:66px;line-height:1;font-weight:250;letter-spacing:-.065em;margin-top:34px}
+.date{font-size:12px;color:#b8b6d0;margin-top:8px}
+.section{font-size:9px;color:#b6a8ff;letter-spacing:.18em;font-weight:800;margin:34px 0 13px}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px}
+.app{border:1px solid #ffffff0b;background:#ffffff0c;border-radius:17px;padding:12px 3px 9px;text-align:center;cursor:pointer;transition:.18s}
+.app:hover{background:#ffffff19;transform:translateY(-2px);border-color:#a994ff66}
+.app-icon{width:37px;height:37px;border-radius:12px;margin:0 auto 7px;display:grid;place-items:center;font-size:19px;background:linear-gradient(145deg,#7560dc,#312b5c);box-shadow:inset 0 1px #ffffff50}
+.app:nth-child(2n) .app-icon{background:linear-gradient(145deg,#3a9fc1,#23405e)}.app:nth-child(3n) .app-icon{background:linear-gradient(145deg,#8c6bd8,#4b356b)}
+.app-name{font-size:9px;color:#f2efff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock{margin-top:auto;display:flex;justify-content:center;gap:10px;padding:10px;background:#ffffff12;border:1px solid #ffffff13;border-radius:22px}
+.dock .app{padding:7px;border:0;background:transparent}.dock .app-icon{margin:0;width:38px;height:38px}
+.dock .app-name{display:none}.home-indicator{width:94px;height:4px;border-radius:8px;background:#fff;margin:12px auto 0}
+.side h2{font-size:18px;margin:0 0 8px}.side p{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 20px}
+.feature{display:flex;gap:12px;padding:14px 0;border-top:1px solid #ffffff12}.feature-icon{width:34px;height:34px;flex:none;border-radius:11px;background:#9a85ff20;color:#c4b8ff;display:grid;place-items:center}.feature strong{font-size:12px;display:block;margin:1px 0 4px}.feature small{font-size:11px;color:var(--muted);line-height:1.45;display:block}
+.version{margin-top:20px;border:1px solid #ffffff15;background:#ffffff08;border-radius:14px;padding:13px;font-size:11px;color:var(--muted);line-height:1.6}.version b{color:#e9e5ff}
+.toast{position:absolute;left:50%;bottom:85px;transform:translate(-50%,12px);background:#292541ee;border:1px solid #b8a8ff55;color:white;padding:11px 15px;border-radius:13px;font-size:11px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:#696b85;font-size:11px;margin-top:34px}
+@media(max-width:760px){main{padding:32px 16px 48px}.stage{grid-template-columns:1fr;gap:28px}.side{max-width:390px;margin:auto}.device{width:min(88vw,360px)}.intro{margin-bottom:26px}}
+</style>
+</head>
+<body>
+<header><div class="brand">LYRO<span>.</span></div><div class="status">● VISTA PREVIA EN VIVO</div></header>
+<main>
+<section class="intro"><div class="eyebrow">FIRST LIGHT · BUILD 0.1.0</div><h1>Así empieza LYRO.</h1><p>Una primera mirada a la experiencia propia del sistema.</p></section>
+<section class="stage">
+<div class="device-wrap"><div class="device"><div class="screen">
+<div class="notch"></div><div class="sysbar"><span id="statusTime">9:41</span><span>◆  ▰  ▰</span></div>
+<div class="wordmark">LYRO</div><div class="clock" id="clock">09:41</div><div class="date" id="date">Cargando fecha…</div>
+<div class="section">TUS APLICACIONES</div>
+<div class="apps" id="apps"></div>
+<div class="dock" id="dock"></div><div class="home-indicator"></div>
+<div class="toast" id="toast"></div>
+</div></div></div>
+<aside class="side"><h2>LYRO Home</h2><p>La pantalla de inicio inicial: reloj dinámico, identidad visual violeta y acceso a las aplicaciones disponibles en el dispositivo.</p>
+<div class="feature"><div class="feature-icon">◷</div><div><strong>Reloj y fecha</strong><small>Hora y fecha actualizadas automáticamente.</small></div></div>
+<div class="feature"><div class="feature-icon">▦</div><div><strong>Cuadrícula de aplicaciones</strong><small>En el sistema real, los iconos se obtienen de las aplicaciones instaladas.</small></div></div>
+<div class="feature"><div class="feature-icon">✦</div><div><strong>Identidad LYRO</strong><small>Paleta nocturna, violeta eléctrico y acentos azulados.</small></div></div>
+<div class="version"><b>Estado del proyecto</b><br>Interfaz web demostrativa. No es todavía una imagen arrancable de AOSP. Las funciones nuevas aparecerán aquí a medida que se implementen y publiquen.</div>
+</aside>
+</section>
+<footer>LYRO OS · FIRST LIGHT · PROYECTO EN DESARROLLO</footer>
+</main>
+<script>
+const icons=[["◉","Cámara"],["▣","Galería"],["♫","Música"],["⚙","Ajustes"],["✉","Mensajes"],["◎","Navegador"],["▤","Archivos"],["☏","Teléfono"],["◷","Reloj"],["⌁","Calendario"],["◇","Notas"],["⊙","Clima"]];
+const apps=document.getElementById("apps"),dock=document.getElementById("dock");
+icons.forEach((item,i)=>{const el=document.createElement("button");el.className="app";el.innerHTML='<div class="app-icon">'+item[0]+'</div><div class="app-name">'+item[1]+'</div>';el.setAttribute("aria-label",item[1]);el.addEventListener("click",()=>showToast(item[1]+" · Vista de ejemplo"));(i<8?apps:dock).appendChild(el)});
+function showToast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),1500)}
+function updateClock(){const d=new Date();document.getElementById("clock").textContent=d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",hour12:false});document.getElementById("statusTime").textContent=d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",hour12:false});document.getElementById("date").textContent=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})}
+updateClock();setInterval(updateClock,15000);
+</script>
+</body></html>
