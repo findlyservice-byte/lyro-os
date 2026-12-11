@@ -16,6 +16,5 @@ PRODUCT_MODEL := LYRO Virtual Device
 
 # Keep the core Android shell present in the first LYRO system image.
 PRODUCT_PACKAGES += \
-    LyroHome \
     Settings \
     SystemUI
