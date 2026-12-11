@@ -3,8 +3,12 @@
 #
 # Usage:
 #   AOSP_ROOT=/path/to/aosp bash tools/integrate-into-aosp.sh
+#   AOSP_ROOT=/path/to/aosp bash tools/integrate-into-aosp.sh --check
 #   AOSP_ROOT=/path/to/aosp bash tools/integrate-into-aosp.sh --build
 #
+# --check validates the product and Soong module graph with "m nothing".
+# --build starts a complete AOSP build and should only be used on a
+# workstation meeting the official AOSP hardware requirements.
 # This script does not download AOSP or install host packages.
 
 set -Eeuo pipefail
@@ -12,6 +16,15 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 LYRO_VENDOR_DIR="${REPO_ROOT}/vendor/lyro"
+MODE="${1:-}"
+
+case "${MODE}" in
+    ""|--check|--build) ;;
+    *)
+        echo "Usage: AOSP_ROOT=/path/to/aosp $0 [--check|--build]"
+        exit 2
+        ;;
+esac
 
 if [[ -z "${AOSP_ROOT:-}" ]]; then
     echo "ERROR: AOSP_ROOT is not set."
@@ -26,6 +39,17 @@ AOSP_ROOT="$(cd -- "${AOSP_ROOT}" 2>/dev/null && pwd)" || {
 
 if [[ ! -f "${AOSP_ROOT}/build/envsetup.sh" ]]; then
     echo "ERROR: ${AOSP_ROOT} is not an AOSP source tree (build/envsetup.sh missing)."
+    exit 2
+fi
+
+if [[ ! -f "${AOSP_ROOT}/build/target/product/sdk_phone_x86_64.mk" ]]; then
+    echo "ERROR: This AOSP checkout has no sdk_phone_x86_64 emulator product."
+    echo "LYRO's first target requires the AOSP x86_64 phone emulator product."
+    exit 2
+fi
+
+if [[ ! -f "${AOSP_ROOT}/build/target/board/emulator_x86_64/device.mk" ]]; then
+    echo "ERROR: This AOSP checkout is missing the emulator_x86_64 board configuration."
     exit 2
 fi
 
@@ -47,11 +71,31 @@ source build/envsetup.sh
 echo "Selecting LYRO target..."
 lunch lyro_x86_64-userdebug
 
-if [[ "${1:-}" == "--build" ]]; then
-    echo "Starting LYRO build..."
-    m
-else
-    echo
-    echo "Integration complete. No build was started."
-    echo "When the build host is ready, run this script again with --build."
+ACTUAL_PRODUCT="$(get_build_var TARGET_PRODUCT)"
+ACTUAL_VARIANT="$(get_build_var TARGET_BUILD_VARIANT)"
+if [[ "${ACTUAL_PRODUCT}" != "lyro_x86_64" || "${ACTUAL_VARIANT}" != "userdebug" ]]; then
+    echo "ERROR: AOSP did not select the expected LYRO product."
+    echo "Resolved product: ${ACTUAL_PRODUCT}"
+    echo "Resolved variant: ${ACTUAL_VARIANT}"
+    exit 3
 fi
+
+echo "Resolved target: ${ACTUAL_PRODUCT}-${ACTUAL_VARIANT}"
+
+case "${MODE}" in
+    --check)
+        echo "Checking product and Soong module graph (m nothing)..."
+        m nothing
+        echo "LYRO product configuration passed the AOSP graph check."
+        ;;
+    --build)
+        echo "Starting full LYRO AOSP build..."
+        m
+        ;;
+    *)
+        echo
+        echo "Integration complete. No compile was started."
+        echo "Run with --check to validate the product graph."
+        echo "Run with --build only on a host that meets AOSP requirements."
+        ;;
+esac
