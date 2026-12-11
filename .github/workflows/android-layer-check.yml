@@ -44,6 +44,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           bash -n tools/integrate-into-aosp.sh
+          bash -n tools/verify-lyro-boot.sh
           python3 -m py_compile tools/create-bootanimation.py
           python3 tools/create-bootanimation.py --output "${RUNNER_TEMP}/lyro-generated/bootanimation.zip"
           python3 - <<'PY'
@@ -433,6 +434,13 @@ jobs:
           for entry in ("sdk_phone_x86_64.mk", "lunch lyro_x86_64-userdebug", "m nothing", "create-bootanimation.py", "create-lyro-wallpaper.py", "bootanimation.zip", "drawable-nodpi/default_wallpaper.png"):
               if entry not in integration:
                   raise SystemExit("Missing AOSP integration check: " + entry)
+
+          boot_verifier = (root / "tools/verify-lyro-boot.sh").read_text()
+          for entry in ("sys.boot_completed", "ro.lyro.version", "WRITE_SECURE_SETTINGS",
+                        "device_provisioned", "user_setup_complete",
+                        "com.lyro.home/.SetupActivity", "com.lyro.home/.HomeActivity"):
+              if entry not in boot_verifier:
+                  raise SystemExit("Missing LYRO boot verification: " + entry)
 
           print("LYRO Android layer static validation passed.")
           print("This is static validation, not a full AOSP compile or emulator boot test.")
