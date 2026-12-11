@@ -146,6 +146,9 @@ jobs:
             "${AOSP_BASE}/core/res/res/values/colors_device_defaults.xml" \
             --output "${RUNNER_TEMP}/aosp-device-default-colors.xml"
           curl --fail --location --silent --show-error \
+            "${AOSP_BASE}/core/res/res/values/config.xml" \
+            --output "${RUNNER_TEMP}/aosp-core-config.xml"
+          curl --fail --location --silent --show-error \
             "${AOSP_BASE}/packages/SystemUI/res/values/colors.xml" \
             --output "${RUNNER_TEMP}/aosp-systemui-colors.xml"
           curl --fail --location --silent --show-error \
@@ -167,6 +170,30 @@ jobs:
                   temp / "aosp-device-default-colors.xml",
                   "color",
                   "AOSP DeviceDefault colors",
+              ),
+              (
+                  root / "vendor/lyro/overlay/frameworks/base/core/res/res/values/config.xml",
+                  temp / "aosp-core-config.xml",
+                  "item",
+                  "AOSP core default resource items",
+              ),
+              (
+                  root / "vendor/lyro/overlay/frameworks/base/core/res/res/values/config.xml",
+                  temp / "aosp-core-config.xml",
+                  "integer",
+                  "AOSP core integers",
+              ),
+              (
+                  root / "vendor/lyro/overlay/frameworks/base/core/res/res/values/config.xml",
+                  temp / "aosp-core-config.xml",
+                  "bool",
+                  "AOSP core booleans",
+              ),
+              (
+                  root / "vendor/lyro/overlay/frameworks/base/core/res/res/values/config.xml",
+                  temp / "aosp-core-config.xml",
+                  "dimen",
+                  "AOSP core dimensions",
               ),
               (
                   root / "vendor/lyro/overlay/frameworks/base/packages/SystemUI/res/values/colors.xml",
@@ -218,6 +245,7 @@ jobs:
               base / "apps/LyroHome/res/values/colors.xml",
               base / "apps/LyroHome/res/values/styles.xml",
               base / "overlay/frameworks/base/core/res/res/values/colors_device_defaults.xml",
+              base / "overlay/frameworks/base/core/res/res/values/config.xml",
               base / "overlay/frameworks/base/packages/SystemUI/res/values/colors.xml",
               base / "overlay/frameworks/base/packages/SystemUI/res/values/strings.xml",
           ]
@@ -327,6 +355,20 @@ jobs:
           qs_tiles = next((node.text or "" for node in qs_config.findall("string") if node.get("name") == "quick_settings_tiles_default"), "")
           if not qs_tiles.strip():
               raise SystemExit("LYRO Quick Settings defaults are missing")
+
+          core_config = ET.parse(base / "overlay/frameworks/base/core/res/res/values/config.xml").getroot()
+          core_values = {(node.tag, node.get("name")): (node.text or "").strip() for node in core_config}
+          required_core_values = {
+              ("item", "default_lock_wallpaper"): "@drawable/default_wallpaper",
+              ("integer", "config_navBarInteractionMode"): "2",
+              ("bool", "config_navBarCanMove"): "false",
+              ("bool", "config_navBarTapThrough"): "true",
+              ("dimen", "config_backGestureInset"): "20dp",
+              ("bool", "config_showGesturalNavigationHints"): "true",
+          }
+          for key, expected in required_core_values.items():
+              if core_values.get(key) != expected:
+                  raise SystemExit(f"Incorrect LYRO core overlay value for {key}: {core_values.get(key)!r}")
 
           products = (base / "AndroidProducts.mk").read_text()
           if "lyro_x86_64-userdebug" not in products:
