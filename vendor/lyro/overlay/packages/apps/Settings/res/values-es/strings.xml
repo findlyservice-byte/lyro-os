@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Identidad de la aplicación Ajustes nativa de LYRO OS. -->
+    <string name="settings_label">Ajustes LYRO</string>
+    <string name="settings_label_launcher">Ajustes LYRO</string>
+    <string name="about_settings_summary">Información, estado y versión del software LYRO</string>
+    <string name="firmware_version">Versión de LYRO</string>
+</resources>
