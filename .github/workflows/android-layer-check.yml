@@ -42,6 +42,8 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
+          import struct
+          import zipfile
           import xml.etree.ElementTree as ET
 
           root = Path(".")
@@ -124,6 +126,7 @@ jobs:
               "PRODUCT_DEVICE := emulator_x86_64",
               "PRODUCT_BRAND := LYRO",
               "PRODUCT_LOCALES := es_ES en_US",
+              "PRODUCT_ENFORCE_ARTIFACT_PATH_REQUIREMENTS := relaxed",
               "filter-out Launcher3QuickStep Launcher3",
           )
           for item in required_product_entries:
@@ -137,6 +140,32 @@ jobs:
           shared = (base / "lyro.mk").read_text()
           if "PRODUCT_PACKAGES += LyroHome" not in shared:
               raise SystemExit("LyroHome is not included in the product package list")
+          boot_copy = "vendor/lyro/bootanimation/bootanimation.zip:$(TARGET_COPY_OUT_SYSTEM)/media/bootanimation.zip"
+          if boot_copy not in shared:
+              raise SystemExit("LYRO boot animation is not copied into /system/media")
+
+          boot_path = base / "bootanimation/bootanimation.zip"
+          with zipfile.ZipFile(boot_path) as archive:
+              bad_member = archive.testzip()
+              if bad_member:
+                  raise SystemExit("Corrupt boot animation archive member: " + bad_member)
+              description = archive.read("desc.txt").decode("ascii").splitlines()
+              if not description or description[0] != "240 533 24":
+                  raise SystemExit("Unexpected LYRO boot animation dimensions or frame rate")
+              if "p 0 0 part0" not in description:
+                  raise SystemExit("LYRO boot animation must loop until Android finishes booting")
+              frames = sorted(name for name in archive.namelist() if re.fullmatch(r"part0/\\d+\\.png", name))
+              if not frames:
+                  raise SystemExit("LYRO boot animation has no PNG frames")
+              for frame in frames:
+                  data = archive.read(frame)
+                  if not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+                      raise SystemExit("Invalid PNG frame: " + frame)
+                  width, height = struct.unpack(">II", data[16:24])
+                  if (width, height) != (240, 533):
+                      raise SystemExit("Unexpected frame size: " + frame)
+
+          print(f"LYRO boot animation archive OK ({len(frames)} frame(s)).")
 
           blueprint = (base / "apps/LyroHome/Android.bp").read_text()
           for entry in ('name: "LyroHome"', "android_app {", "privileged: true", "system_ext_specific: true"):
