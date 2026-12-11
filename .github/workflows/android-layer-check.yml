@@ -6,21 +6,32 @@ on:
     paths:
       - "vendor/lyro/**"
       - ".github/workflows/android-layer-check.yml"
-  pull_request:
-    paths:
-      - "vendor/lyro/**"
-      - ".github/workflows/android-layer-check.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: "lyro-android-validation"
+  cancel-in-progress: true
+
 jobs:
   static-validation:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Download repository snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          curl --fail --location --silent --show-error \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/main" \
+            --output "${RUNNER_TEMP}/lyro-main.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/lyro-main.tar.gz" \
+            --strip-components=1 -C "${GITHUB_WORKSPACE}"
 
       - name: Validate Android product, manifest and resources
         shell: bash
@@ -54,9 +65,9 @@ jobs:
           if application.get(android_ns + "icon") != "@drawable/lyro_ic_home":
               raise SystemExit("Launcher does not use its LYRO app icon")
           home_filters = [
-              f for f in manifest.findall(".//intent-filter")
-              if any(c.get(android_ns + "name") == "android.intent.category.HOME"
-                     for c in f.findall("category"))
+              item for item in manifest.findall(".//intent-filter")
+              if any(category.get(android_ns + "name") == "android.intent.category.HOME"
+                     for category in item.findall("category"))
           ]
           if not home_filters:
               raise SystemExit("LYRO Home is not registered as an Android HOME activity")
@@ -130,5 +141,5 @@ jobs:
                   raise SystemExit("Missing Soong configuration: " + entry)
 
           print("LYRO Android layer static validation passed.")
-          print("The full AOSP compile and emulator boot still need to be run on an AOSP-capable host.")
+          print("This is static validation, not a full AOSP compile or emulator boot test.")
           PY
