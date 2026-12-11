@@ -7,6 +7,7 @@ on:
       - "vendor/lyro/**"
       - "tools/integrate-into-aosp.sh"
       - "tools/create-bootanimation.py"
+      - "tools/create-lyro-wallpaper.py"
       - ".github/workflows/android-layer-check.yml"
   workflow_dispatch:
 
@@ -68,6 +69,27 @@ jobs:
                   if (width, height) != (240, 533):
                       raise SystemExit(f"Invalid frame dimensions: {frame}")
           print("Generated LYRO bootanimation.zip is valid (240x533, 24 fps, 24 frames).")
+          PY
+
+      - name: Generate and validate LYRO default wallpaper
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 -m py_compile tools/create-lyro-wallpaper.py
+          python3 tools/create-lyro-wallpaper.py --output "${RUNNER_TEMP}/lyro-generated/default_wallpaper.png"
+          python3 - <<'PY'
+          import os
+          import struct
+          from pathlib import Path
+
+          path = Path(os.environ["RUNNER_TEMP"]) / "lyro-generated/default_wallpaper.png"
+          data = path.read_bytes()
+          if not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+              raise SystemExit("Generated LYRO wallpaper is not PNG")
+          width, height = struct.unpack(">II", data[16:24])
+          if (width, height) != (1080, 2400):
+              raise SystemExit(f"Unexpected LYRO wallpaper dimensions: {width}x{height}")
+          print("LYRO default wallpaper is valid (1080x2400).")
           PY
 
       - name: Set up Java 17
@@ -276,7 +298,7 @@ jobs:
                   raise SystemExit("Missing Soong configuration: " + entry)
 
           integration = (root / "tools/integrate-into-aosp.sh").read_text()
-          for entry in ("sdk_phone_x86_64.mk", "emulator_x86_64/device.mk", "lunch lyro_x86_64-userdebug", "m nothing", "create-bootanimation.py", "bootanimation.zip"):
+          for entry in ("sdk_phone_x86_64.mk", "emulator_x86_64/device.mk", "lunch lyro_x86_64-userdebug", "m nothing", "create-bootanimation.py", "create-lyro-wallpaper.py", "bootanimation.zip", "drawable-nodpi/default_wallpaper.png"):
               if entry not in integration:
                   raise SystemExit("Missing AOSP integration check: " + entry)
 
