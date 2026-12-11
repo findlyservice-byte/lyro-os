@@ -137,6 +137,59 @@ jobs:
           test -f "${TMP}/classes/com/lyro/home/HomeActivity.class"
           echo "LyroHome Java and resources compiled successfully against Android API 35."
 
+      - name: Verify native overlays against current AOSP resources
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          AOSP_BASE="https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/master"
+          curl --fail --location --silent --show-error \
+            "${AOSP_BASE}/core/res/res/values/colors_device_defaults.xml" \
+            --output "${RUNNER_TEMP}/aosp-device-default-colors.xml"
+          curl --fail --location --silent --show-error \
+            "${AOSP_BASE}/packages/SystemUI/res/values/colors.xml" \
+            --output "${RUNNER_TEMP}/aosp-systemui-colors.xml"
+          curl --fail --location --silent --show-error \
+            "${AOSP_BASE}/packages/SystemUI/res/values/strings.xml" \
+            --output "${RUNNER_TEMP}/aosp-systemui-strings.xml"
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          root = Path(".")
+          temp = Path(os.environ["RUNNER_TEMP"])
+          checks = [
+              (
+                  root / "vendor/lyro/overlay/frameworks/base/core/res/res/values/colors_device_defaults.xml",
+                  temp / "aosp-device-default-colors.xml",
+                  "color",
+                  "AOSP DeviceDefault colors",
+              ),
+              (
+                  root / "vendor/lyro/overlay/frameworks/base/packages/SystemUI/res/values/colors.xml",
+                  temp / "aosp-systemui-colors.xml",
+                  "color",
+                  "AOSP SystemUI colors",
+              ),
+              (
+                  root / "vendor/lyro/overlay/frameworks/base/packages/SystemUI/res/values/strings.xml",
+                  temp / "aosp-systemui-strings.xml",
+                  "string",
+                  "AOSP SystemUI strings",
+              ),
+          ]
+
+          for overlay_path, upstream_path, tag, label in checks:
+              overlay_root = ET.parse(overlay_path).getroot()
+              upstream_root = ET.parse(upstream_path).getroot()
+              overlay_names = {node.get("name") for node in overlay_root.findall(tag)}
+              upstream_names = {node.get("name") for node in upstream_root.findall(tag)}
+              missing = sorted(overlay_names - upstream_names)
+              if missing:
+                  raise SystemExit(f"{label} no longer defines: " + ", ".join(missing))
+              print(f"{label}: {len(overlay_names)} LYRO resource names verified against upstream.")
+          PY
+
       - name: Validate Android product, manifest and resources
         shell: bash
         run: |
