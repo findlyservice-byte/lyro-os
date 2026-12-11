@@ -27,11 +27,22 @@ import java.util.List;
 import java.util.Locale;
 
 public final class HomeActivity extends Activity {
-    private static final int BG = Color.rgb(12, 13, 24);
-    private static final int PANEL = Color.rgb(25, 27, 45);
-    private static final int MUTED = Color.rgb(166, 169, 190);
-    private static final int ACCENT = Color.rgb(183, 168, 255);
-    private static final int WHITE = Color.rgb(248, 247, 255);
+    private int BG;
+    private int PANEL;
+    private int MUTED;
+    private int ACCENT;
+    private int WHITE;
+    private int BACKDROP_TOP;
+    private int BACKDROP_BOTTOM;
+    private int SETTINGS_SURFACE;
+    private int CARD_START;
+    private int CARD_END;
+    private int SECONDARY_TEXT;
+    private int SEARCH_SURFACE;
+    private int SEARCH_HINT;
+    private int FOOTER_TEXT;
+    private int ICON_SURFACE;
+    private int BORDER;
 
     private final List<ResolveInfo> installedApps = new ArrayList<>();
     private GridLayout appGrid;
@@ -39,6 +50,7 @@ public final class HomeActivity extends Activity {
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
+        loadPalette();
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
         getWindow().getDecorView().setSystemUiVisibility(0);
@@ -47,13 +59,33 @@ public final class HomeActivity extends Activity {
         renderApps("");
     }
 
+
+    private void loadPalette() {
+        BG = getColor(R.color.lyro_background);
+        PANEL = getColor(R.color.lyro_panel);
+        MUTED = getColor(R.color.lyro_muted);
+        ACCENT = getColor(R.color.lyro_accent);
+        WHITE = getColor(R.color.lyro_text);
+        BACKDROP_TOP = getColor(R.color.lyro_backdrop_top);
+        BACKDROP_BOTTOM = getColor(R.color.lyro_backdrop_bottom);
+        SETTINGS_SURFACE = getColor(R.color.lyro_settings_surface);
+        CARD_START = getColor(R.color.lyro_card_start);
+        CARD_END = getColor(R.color.lyro_card_end);
+        SECONDARY_TEXT = getColor(R.color.lyro_text_secondary);
+        SEARCH_SURFACE = getColor(R.color.lyro_search_surface);
+        SEARCH_HINT = getColor(R.color.lyro_search_hint);
+        FOOTER_TEXT = getColor(R.color.lyro_footer);
+        ICON_SURFACE = getColor(R.color.lyro_icon_surface);
+        BORDER = getColor(R.color.lyro_border);
+    }
+
     private View buildHome() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(22), dp(18), dp(22), dp(12));
         root.setBackground(new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.rgb(29, 27, 52), BG, Color.rgb(10, 17, 30)}));
+                new int[]{BACKDROP_TOP, BG, BACKDROP_BOTTOM}));
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -73,7 +105,7 @@ public final class HomeActivity extends Activity {
         settingsButton.setColorFilter(WHITE);
         settingsButton.setScaleType(ImageView.ScaleType.FIT_CENTER);
         settingsButton.setPadding(dp(11), dp(11), dp(11), dp(11));
-        settingsButton.setBackground(roundRect(Color.rgb(49, 47, 76), 15));
+        settingsButton.setBackground(roundRect(SETTINGS_SURFACE, 15));
         settingsButton.setContentDescription("Abrir Ajustes del dispositivo");
         header.addView(settingsButton, new LinearLayout.LayoutParams(dp(42), dp(42)));
         settingsButton.setOnClickListener(new View.OnClickListener() {
@@ -125,7 +157,7 @@ public final class HomeActivity extends Activity {
         featureCard.setPadding(dp(16), dp(13), dp(16), dp(13));
         featureCard.setBackground(new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.rgb(55, 49, 89), Color.rgb(28, 35, 57)}));
+                new int[]{CARD_START, CARD_END}));
         TextView featureLabel = new TextView(this);
         featureLabel.setText("TU ESPACIO");
         featureLabel.setTextColor(ACCENT);
@@ -143,7 +175,7 @@ public final class HomeActivity extends Activity {
         featureCard.addView(featureTitle, featureTitleParams);
         TextView featureSubtitle = new TextView(this);
         featureSubtitle.setText("Un nuevo día. A tu manera.");
-        featureSubtitle.setTextColor(Color.rgb(195, 190, 215));
+        featureSubtitle.setTextColor(SECONDARY_TEXT);
         featureSubtitle.setTextSize(10);
         LinearLayout.LayoutParams featureSubtitleParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -158,10 +190,10 @@ public final class HomeActivity extends Activity {
         search.setSingleLine(true);
         search.setTextSize(13);
         search.setTextColor(WHITE);
-        search.setHintTextColor(Color.rgb(135, 137, 163));
+        search.setHintTextColor(SEARCH_HINT);
         search.setHint("Buscar aplicaciones");
         search.setPadding(dp(15), 0, dp(15), 0);
-        search.setBackground(roundRect(Color.rgb(29, 31, 49), 14));
+        search.setBackground(roundRect(SEARCH_SURFACE, 14));
         search.setCompoundDrawablePadding(dp(8));
         search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
         LinearLayout.LayoutParams searchParams = new LinearLayout.LayoutParams(
@@ -200,7 +232,7 @@ public final class HomeActivity extends Activity {
 
         TextView footer = new TextView(this);
         footer.setText("FIRST LIGHT  •  0.1.0");
-        footer.setTextColor(Color.rgb(105, 108, 132));
+        footer.setTextColor(FOOTER_TEXT);
         footer.setTextSize(9);
         footer.setGravity(Gravity.CENTER);
         footer.setLetterSpacing(0.13f);
@@ -240,13 +272,13 @@ public final class HomeActivity extends Activity {
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER);
             tile.setPadding(dp(4), dp(10), dp(4), dp(11));
-            tile.setBackground(roundRect(Color.rgb(25, 27, 45), 19));
+            tile.setBackground(roundRect(PANEL, 19));
             tile.setContentDescription(label);
 
             ImageView icon = new ImageView(this);
             icon.setImageDrawable(app.loadIcon(getPackageManager()));
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            icon.setBackground(roundRect(Color.rgb(48, 47, 75), 15));
+            icon.setBackground(roundRect(ICON_SURFACE, 15));
             icon.setPadding(dp(8), dp(8), dp(8), dp(8));
             LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(46), dp(46));
             tile.addView(icon, iconParams);
@@ -303,7 +335,7 @@ public final class HomeActivity extends Activity {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(color);
         shape.setCornerRadius(dp(radiusDp));
-        shape.setStroke(dp(1), Color.argb(24, 255, 255, 255));
+        shape.setStroke(dp(1), BORDER);
         return shape;
     }
 
