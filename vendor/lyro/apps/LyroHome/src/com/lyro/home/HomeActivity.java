@@ -58,6 +58,15 @@ public final class HomeActivity extends Activity {
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
         getWindow().getDecorView().setSystemUiVisibility(0);
+
+        // LyroHome is the first visible surface on a clean AOSP installation.
+        // Show LYRO's native setup flow until Android marks device and user ready.
+        if (!isSetupComplete()) {
+            startActivity(new Intent(this, SetupActivity.class));
+            finish();
+            return;
+        }
+
         loadInstalledApps();
         setContentView(buildHome());
         renderApps("");
@@ -74,6 +83,14 @@ public final class HomeActivity extends Activity {
             loadInstalledApps();
             renderApps(currentQuery);
         }
+    }
+
+    private boolean isSetupComplete() {
+        int deviceReady = Settings.Global.getInt(
+                getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 0);
+        int userReady = Settings.Secure.getInt(
+                getContentResolver(), "user_setup_complete", 0);
+        return deviceReady == 1 && userReady == 1;
     }
 
     private void applyWallpaperBackground() {
