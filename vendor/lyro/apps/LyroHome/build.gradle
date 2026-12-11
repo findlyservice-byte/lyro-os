@@ -6,6 +6,15 @@ android {
     namespace 'com.lyro.home'
     compileSdk 35
 
+    // Keep the Android Studio/Gradle source layout aligned with the AOSP Soong module.
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+        }
+    }
+
     defaultConfig {
         applicationId 'com.lyro.home'
         minSdk 29
