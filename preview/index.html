@@ -14,7 +14,7 @@ main{max-width:1120px;margin:auto;padding:38px 24px 60px}.heading{text-align:cen
 .phone-screen{height:100%;border-radius:39px;overflow:hidden;position:relative;padding:16px 21px 13px;background:#111322;background-image:radial-gradient(ellipse at 78% 18%,#7861c45c,transparent 42%),radial-gradient(ellipse at 8% 52%,#263d6b66,transparent 43%),linear-gradient(155deg,#25213d 0%,#14182c 47%,#0b1020 100%);display:flex;flex-direction:column}
 .phone-screen:before{content:"";position:absolute;width:270px;height:370px;border:1px solid #c9baff12;border-radius:48% 52% 62% 38%;transform:rotate(32deg);top:120px;right:-175px;box-shadow:0 0 70px #9d83ff13;pointer-events:none}
 .island{position:absolute;z-index:4;top:8px;left:50%;transform:translateX(-50%);height:22px;width:95px;border-radius:20px;background:#05050a;box-shadow:0 1px 2px #ffffff18}
-.statusbar{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:650;padding:0 3px;color:#f1efff;position:relative;z-index:2}
+.lockscreen{position:absolute;inset:0;z-index:6;padding:62px 25px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;background:radial-gradient(ellipse at 50% 20%,#8170c966,transparent 42%),linear-gradient(155deg,#292642 0%,#171a31 55%,#090f20 100%);transition:opacity .35s,transform .35s}.lockscreen.hidden{opacity:0;pointer-events:none;transform:translateY(-12px)}.lock-kicker{font-size:9px;letter-spacing:.24em;color:#d0c7ff;margin-top:24px}.lock-time{font-size:76px;font-weight:250;letter-spacing:-.08em;margin-top:34px;line-height:1}.lock-date{font-size:12px;color:#d4cee9;margin-top:8px;text-transform:capitalize}.lock-notice{margin-top:42px;width:100%;border:1px solid #ffffff24;background:#ffffff13;border-radius:17px;padding:14px;text-align:left}.lock-notice b{font-size:11px;display:block;margin-bottom:5px}.lock-notice span{font-size:10px;color:#c5c0d8}.unlock{margin-top:auto;border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:30px;padding:12px 25px;font:600 11px inherit;letter-spacing:.08em;cursor:pointer;backdrop-filter:blur(15px)}.lock-hint{font-size:9px;color:#c5bfdc;margin-top:11px}.lock-trigger{border:0;background:#ffffff14;color:#e5ddff;border:1px solid #ffffff25;border-radius:20px;padding:5px 9px;font-size:9px;cursor:pointer}.statusbar{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:650;padding:0 3px;color:#f1efff;position:relative;z-index:2}
 .status-icons{letter-spacing:2px;font-size:9px}
 .greeting{margin-top:37px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
 .wordmark{font-size:12px;letter-spacing:.3em;font-weight:850}.profile{height:30px;width:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#c1b6ff,#6652bd);color:#17132a;font-size:12px;font-weight:800;box-shadow:0 3px 14px #0005}
@@ -46,7 +46,7 @@ footer{text-align:center;margin-top:35px;font-size:10px;color:#6e6c85;letter-spa
 <div class="layout">
 <div class="phone-shell"><div class="phone-screen">
 <div class="island"></div>
-<div class="statusbar"><span id="smalltime">09:41</span><span class="status-icons">● &nbsp; ▮▮ &nbsp; ▰</span></div>
+<div class="statusbar"><span id="smalltime">09:41</span><span class="status-icons">● &nbsp; ▮▮ &nbsp; ▰ &nbsp; <button class="lock-trigger" id="locktrigger">BLOQUEAR</button></span></div>
 <div class="greeting"><div class="wordmark">LYRO</div><div class="profile">L</div></div>
 <div class="time" id="clock">09:41</div><div class="date" id="date">miércoles, 11 de diciembre</div>
 <div class="widget"><div><div class="widget-label">TU ESPACIO</div><div class="widget-title">Todo en su sitio.</div><div class="widget-sub">Un nuevo día. A tu manera.</div></div><div class="weather">✧</div></div>
@@ -55,7 +55,7 @@ footer{text-align:center;margin-top:35px;font-size:10px;color:#6e6c85;letter-spa
 <div class="dock" id="dock"></div><div class="homebar"></div><div class="notice" id="notice"></div>
 </div></div>
 <aside class="info"><h2>LYRO Home</h2><p>Una interfaz más cuidada: jerarquía visual clara, iconos vectoriales propios, superficies translúcidas y una paleta nocturna con acentos violeta.</p>
-<div class="row"><div class="glyph">◷</div><div><b>Información en directo</b><small>Reloj y fecha sincronizados con tu navegador.</small></div></div>
+<div class="row"><div class="glyph">⌑</div><div><b>Pantalla de bloqueo</b><small>Bloquea y desbloquea la vista para probar el flujo inicial.</small></div></div>\n<div class="row"><div class="glyph">◷</div><div><b>Información en directo</b><small>Reloj y fecha sincronizados con tu navegador.</small></div></div>
 <div class="row"><div class="glyph">◇</div><div><b>Iconografía vectorial</b><small>Iconos SVG nítidos y coherentes, sin emojis como iconos de aplicaciones.</small></div></div>
 <div class="row"><div class="glyph">▦</div><div><b>Inicio y dock</b><small>Accesos organizados y una base inferior de favoritos.</small></div></div>
 <div class="row"><div class="glyph">✦</div><div><b>Lenguaje visual LYRO</b><small>Capas de profundidad, bordes sutiles y contraste refinado.</small></div></div>
@@ -83,7 +83,7 @@ const data=[['camera','Cámara','c1'],['gallery','Fotos','c2'],['music','Música
 function makeApp(item){const [id,label,color]=item;const b=document.createElement('button');b.className='app';b.innerHTML='<span class="app-icon '+color+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+paths[id]+'</svg></span><span class="app-label">'+label+'</span>';b.addEventListener('click',()=>toast(label+' · demostración'));return b}
 const grid=document.getElementById('grid'),dock=document.getElementById('dock');data.slice(0,8).forEach(x=>grid.appendChild(makeApp(x)));[data[8],data[9],data[10],data[11]].forEach(x=>dock.appendChild(makeApp(x)));
 function toast(s){const n=document.getElementById('notice');n.textContent=s;n.classList.add('show');clearTimeout(window._notice);window._notice=setTimeout(()=>n.classList.remove('show'),1400)}
-function tick(){const d=new Date(),t=d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',hour12:false});document.getElementById('clock').textContent=t;document.getElementById('smalltime').textContent=t;document.getElementById('date').textContent=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}
-tick();setInterval(tick,15000);
+function tick(){const d=new Date(),t=d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',hour12:false});document.getElementById('clock').textContent=t;document.getElementById('smalltime').textContent=t;document.getElementById('date').textContent=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});document.getElementById('lockclock').textContent=t;document.getElementById('lockdate').textContent=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}
+document.getElementById('unlock').addEventListener('click',()=>document.getElementById('lockscreen').classList.add('hidden'));document.getElementById('locktrigger').addEventListener('click',()=>document.getElementById('lockscreen').classList.remove('hidden'));tick();setInterval(tick,15000);
 </script>
 </body></html>
