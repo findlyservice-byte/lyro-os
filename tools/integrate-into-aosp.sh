@@ -65,6 +65,10 @@ echo "Generating LYRO's native Android boot animation..."
 python3 "${REPO_ROOT}/tools/create-bootanimation.py" \
     --output "${AOSP_ROOT}/vendor/lyro/bootanimation/bootanimation.zip"
 
+echo "Generating LYRO's native Android default wallpaper..."
+python3 "${REPO_ROOT}/tools/create-lyro-wallpaper.py" \
+    --output "${AOSP_ROOT}/vendor/lyro/overlay/frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png"
+
 echo "LYRO product layer copied into: ${AOSP_ROOT}/vendor/lyro"
 echo "Loading AOSP build environment..."
 
