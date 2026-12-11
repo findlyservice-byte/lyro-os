@@ -38,12 +38,12 @@ jobs:
           import tempfile
 
           html = Path("preview/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
+          scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
           if not scripts:
               raise SystemExit("No JavaScript block found in preview/index.html")
 
           required_ids = ("lockscreen", "lockclock", "unlock", "quickPanel", "appScreen", "grid")
-          missing = [item for item in required_ids if not re.search(r'id=["\\']' + re.escape(item) + r'["\\']', html)]
+          missing = [item for item in required_ids if ('id="' + item + '"') not in html]
           if missing:
               raise SystemExit("Missing required preview elements: " + ", ".join(missing))
 
