@@ -161,6 +161,10 @@ jobs:
           curl --fail --location --silent --show-error \
             "${AOSP_BASE}/packages/SystemUI/res/values/config.xml" \
             --output "${RUNNER_TEMP}/aosp-systemui-config.xml"
+          AOSP_SETTINGS_BASE="https://raw.githubusercontent.com/aosp-mirror/platform_packages_apps_settings/master"
+          curl --fail --location --silent --show-error \
+            "${AOSP_SETTINGS_BASE}/res/values/strings.xml" \
+            --output "${RUNNER_TEMP}/aosp-settings-strings.xml"
           python3 - <<'PY'
           import os
           import xml.etree.ElementTree as ET
@@ -217,6 +221,18 @@ jobs:
                   "string",
                   "AOSP SystemUI config strings",
               ),
+              (
+                  root / "vendor/lyro/overlay/packages/apps/Settings/res/values/strings.xml",
+                  temp / "aosp-settings-strings.xml",
+                  "string",
+                  "AOSP Settings strings",
+              ),
+              (
+                  root / "vendor/lyro/overlay/packages/apps/Settings/res/values-es/strings.xml",
+                  temp / "aosp-settings-strings.xml",
+                  "string",
+                  "AOSP Settings Spanish strings",
+              ),
           ]
 
           for overlay_path, upstream_path, tag, label in checks:
@@ -253,6 +269,8 @@ jobs:
               base / "overlay/frameworks/base/core/res/res/values/config.xml",
               base / "overlay/frameworks/base/packages/SystemUI/res/values/colors.xml",
               base / "overlay/frameworks/base/packages/SystemUI/res/values/strings.xml",
+              base / "overlay/packages/apps/Settings/res/values/strings.xml",
+              base / "overlay/packages/apps/Settings/res/values-es/strings.xml",
           ]
           for path in xml_paths:
               ET.parse(path)
