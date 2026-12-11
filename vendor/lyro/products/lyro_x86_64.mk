@@ -23,3 +23,8 @@ PRODUCT_LOCALES := es_ES en_US
 # LYRO Home replaces the generic AOSP launcher for this product.
 # sdk_phone_x86_64 inherits Launcher3QuickStep from handheld_system_ext.mk.
 PRODUCT_PACKAGES := $(filter-out Launcher3QuickStep Launcher3,$(PRODUCT_PACKAGES))
+
+# Branded native Android startup animation. The integration script generates
+# this ZIP before the AOSP product makefiles are evaluated.
+PRODUCT_COPY_FILES += \
+    vendor/lyro/bootanimation/bootanimation.zip:$(TARGET_COPY_OUT_SYSTEM)/media/bootanimation.zip
