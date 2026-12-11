@@ -1,0 +1,89 @@
+name: LYRO AOSP validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "vendor/lyro/**"
+      - "tools/**"
+      - ".github/workflows/lyro-aosp-checks.yml"
+  pull_request:
+    paths:
+      - "vendor/lyro/**"
+      - "tools/**"
+      - ".github/workflows/lyro-aosp-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-product:
+    name: Validate LYRO native Android product
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout LYRO OS
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check integration script syntax
+        run: bash -n tools/integrate-into-aosp.sh
+
+      - name: Check Python generator syntax
+        run: python -m py_compile tools/create-bootanimation.py tools/create-lyro-wallpaper.py
+
+      - name: Validate Android XML resources
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          files = sorted(Path("vendor/lyro").rglob("*.xml"))
+          if not files:
+              raise SystemExit("No Android XML resources found")
+          for path in files:
+              ET.parse(path)
+              print(f"XML OK: {path}")
+          print(f"Validated {len(files)} XML files")
+          PY
+
+      - name: Generate and validate native boot animation
+        run: |
+          python tools/create-bootanimation.py --output /tmp/lyro-bootanimation.zip
+          unzip -t /tmp/lyro-bootanimation.zip
+          python - <<'PY'
+          from zipfile import ZipFile
+          with ZipFile("/tmp/lyro-bootanimation.zip") as archive:
+              description = archive.read("desc.txt").decode("ascii").splitlines()
+              assert description[0] == "240 533 24", description[0]
+              frames = [name for name in archive.namelist() if name.endswith(".png")]
+              assert len(frames) == 24, len(frames)
+              assert all(archive.read(name).startswith(b"\\x89PNG\\r\\n\\x1a\\n") for name in frames)
+          print("LYRO boot animation archive validated")
+          PY
+
+      - name: Generate and validate default wallpaper
+        run: |
+          python tools/create-lyro-wallpaper.py --output /tmp/lyro-wallpaper.png
+          python - <<'PY'
+          from pathlib import Path
+          import struct
+          path = Path("/tmp/lyro-wallpaper.png")
+          data = path.read_bytes()
+          assert data.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+          width, height = struct.unpack(">II", data[16:24])
+          assert (width, height) == (1080, 2400), (width, height)
+          print(f"LYRO wallpaper validated: {width}x{height}, {len(data)} bytes")
+          PY
+
+      - name: Check LYRO product registration
+        run: |
+          grep -q 'lyro_x86_64-userdebug' vendor/lyro/AndroidProducts.mk
+          grep -q 'sdk_phone_x86_64.mk' vendor/lyro/products/lyro_x86_64.mk
+          grep -q 'PRODUCT_PACKAGES += LyroHome' vendor/lyro/lyro.mk
+          grep -q 'android.intent.category.HOME' vendor/lyro/apps/LyroHome/AndroidManifest.xml
+          echo "LYRO AOSP product registration checks passed"
