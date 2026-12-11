@@ -33,6 +33,9 @@ jobs:
           tar -xzf "${RUNNER_TEMP}/lyro-main.tar.gz" \
             --strip-components=1 -C "${GITHUB_WORKSPACE}"
 
+      - name: Check AOSP integration script syntax
+        run: bash -n tools/integrate-into-aosp.sh
+
       - name: Validate Android product, manifest and resources
         shell: bash
         run: |
@@ -139,6 +142,11 @@ jobs:
           for entry in ('name: "LyroHome"', "android_app {", "privileged: true", "system_ext_specific: true"):
               if entry not in blueprint:
                   raise SystemExit("Missing Soong configuration: " + entry)
+
+          integration = (root / "tools/integrate-into-aosp.sh").read_text()
+          for entry in ("sdk_phone_x86_64.mk", "emulator_x86_64/device.mk", "lunch lyro_x86_64-userdebug", "m nothing"):
+              if entry not in integration:
+                  raise SystemExit("Missing AOSP integration check: " + entry)
 
           print("LYRO Android layer static validation passed.")
           print("This is static validation, not a full AOSP compile or emulator boot test.")
