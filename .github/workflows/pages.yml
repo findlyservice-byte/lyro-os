@@ -46,7 +46,7 @@ jobs:
           import tempfile
 
           html = Path("preview/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
+          scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
           if not scripts:
               raise SystemExit("No JavaScript block found in preview/index.html")
 
