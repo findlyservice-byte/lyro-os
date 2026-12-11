@@ -298,20 +298,6 @@ jobs:
               "primary_dark_device_default_settings", "primary_dark_device_default_settings_light",
               "secondary_device_default_settings", "secondary_device_default_settings_light",
               "tertiary_device_default_settings", "quaternary_device_default_settings",
-              "accent_device_default_light", "accent_device_default_dark", "accent_device_default",
-              "accent_primary_device_default", "accent_secondary_device_default",
-              "accent_tertiary_device_default",
-              "accent_primary_variant_light_device_default",
-              "accent_secondary_variant_light_device_default",
-              "accent_tertiary_variant_light_device_default",
-              "accent_primary_variant_dark_device_default",
-              "accent_secondary_variant_dark_device_default",
-              "accent_tertiary_variant_dark_device_default",
-              "background_device_default_dark", "background_device_default_light",
-              "background_floating_device_default_dark", "background_floating_device_default_light",
-              "surface_header_dark", "surface_header_light", "surface_variant_dark",
-              "surface_variant_light", "surface_dark", "surface_highlight_light",
-              "foreground_device_default_light", "foreground_device_default_dark",
           }
           unknown = sorted(overlay_names - verified_aosp_names)
           if unknown:
