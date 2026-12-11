@@ -89,6 +89,23 @@ case "${MODE}" in
         echo "LYRO product configuration passed the AOSP graph check."
         ;;
     --build)
+        REQUIRED_MEMORY_KB=$((64 * 1024 * 1024))
+        REQUIRED_DISK_KB=$((400 * 1024 * 1024))
+        TOTAL_MEMORY_KB="$(awk '/MemTotal:/ {print $2}' /proc/meminfo)"
+        FREE_DISK_KB="$(df -Pk "${AOSP_ROOT}" | awk 'NR == 2 {print $4}')"
+
+        if [[ "${TOTAL_MEMORY_KB:-0}" -lt "${REQUIRED_MEMORY_KB}" ]]; then
+            echo "ERROR: Full AOSP build needs at least 64 GiB RAM."
+            echo "Detected: $((${TOTAL_MEMORY_KB:-0} / 1024 / 1024)) GiB."
+            exit 4
+        fi
+        if [[ "${FREE_DISK_KB:-0}" -lt "${REQUIRED_DISK_KB}" ]]; then
+            echo "ERROR: Full AOSP build needs at least 400 GiB free disk space."
+            echo "Detected: $((${FREE_DISK_KB:-0} / 1024 / 1024)) GiB free."
+            exit 4
+        fi
+
+        echo "Build host meets the basic AOSP memory and disk checks."
         echo "Starting full LYRO AOSP build..."
         m
         ;;
