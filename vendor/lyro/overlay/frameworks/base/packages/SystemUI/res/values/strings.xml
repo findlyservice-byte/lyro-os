@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_label">Interfaz de LYRO</string>
+    <string name="keyguard_unlock">Desliza hacia arriba para desbloquear</string>
+    <string name="keyguard_unlock_press">Pulsa el icono para desbloquear</string>
+    <string name="keyguard_retry">Desliza hacia arriba para intentarlo de nuevo</string>
+    <string name="notification_tap_again">Pulsa otra vez para abrir</string>
+    <string name="tap_again">Pulsa otra vez</string>
+</resources>
