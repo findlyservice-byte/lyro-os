@@ -14,6 +14,16 @@ android {
         versionName '0.1.0'
     }
 
+    // Keep a single source tree shared with the AOSP Soong module.
+    // The launcher manifest and resources live at the project root.
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+        }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
