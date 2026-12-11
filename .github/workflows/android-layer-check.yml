@@ -55,6 +55,8 @@ jobs:
               base / "apps/LyroHome/res/values/colors.xml",
               base / "apps/LyroHome/res/values/styles.xml",
               base / "overlay/frameworks/base/core/res/res/values/colors_device_defaults.xml",
+              base / "overlay/frameworks/base/packages/SystemUI/res/values/colors.xml",
+              base / "overlay/frameworks/base/packages/SystemUI/res/values/strings.xml",
           ]
           for path in xml_paths:
               ET.parse(path)
@@ -117,6 +119,26 @@ jobs:
           unknown = sorted(overlay_names - verified_aosp_names)
           if unknown:
               raise SystemExit("Unverified DeviceDefault resource names: " + ", ".join(unknown))
+
+          systemui_colors_root = ET.parse(base / "overlay/frameworks/base/packages/SystemUI/res/values/colors.xml").getroot()
+          systemui_color_names = {node.get("name") for node in systemui_colors_root.findall("color")}
+          verified_systemui_colors = {
+              "system_bar_background_opaque", "qs_tile_divider",
+              "status_bar_clock_color", "qs_tile_disabled_color",
+              "keyguard_shadow_color", "kg_user_switcher_activated_background_color",
+              "navigation_bar_icon_color", "navigation_bar_home_handle_light_color",
+          }
+          if systemui_color_names - verified_systemui_colors:
+              raise SystemExit("Unverified SystemUI color names: " + ", ".join(sorted(systemui_color_names - verified_systemui_colors)))
+
+          systemui_strings_root = ET.parse(base / "overlay/frameworks/base/packages/SystemUI/res/values/strings.xml").getroot()
+          systemui_string_names = {node.get("name") for node in systemui_strings_root.findall("string")}
+          verified_systemui_strings = {
+              "app_label", "keyguard_unlock", "keyguard_unlock_press",
+              "keyguard_retry", "notification_tap_again", "tap_again",
+          }
+          if systemui_string_names - verified_systemui_strings:
+              raise SystemExit("Unverified SystemUI string names: " + ", ".join(sorted(systemui_string_names - verified_systemui_strings)))
 
           product = (base / "products/lyro_x86_64.mk").read_text()
           required_product_entries = (
