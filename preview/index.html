@@ -1,70 +1,89 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b0c18">
-<title>LYRO OS — Vista previa</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080914">
+<title>LYRO OS — Preview</title>
 <style>
-:root{color-scheme:dark;--bg:#090a14;--panel:#17182a;--panel2:#20213a;--muted:#a4a6c0;--accent:#9a85ff;--cyan:#67d7f4;--white:#f7f6ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#292052 0,transparent 55%),var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,64px);border-bottom:1px solid #ffffff12;background:#090a1490;backdrop-filter:blur(16px);position:sticky;top:0;z-index:5}
-.brand{font-weight:850;letter-spacing:.28em;font-size:15px}.brand span{color:var(--accent)}.status{font-size:11px;letter-spacing:.12em;color:#b8f5d2;border:1px solid #b8f5d244;background:#1a493322;padding:8px 11px;border-radius:99px}
-main{max-width:1180px;margin:auto;padding:44px 24px 70px}.intro{text-align:center;margin:0 auto 34px}.eyebrow{color:var(--accent);font-size:11px;letter-spacing:.22em;font-weight:750}.intro h1{font-size:clamp(28px,5vw,46px);margin:12px 0 8px;letter-spacing:-.04em}.intro p{margin:0;color:var(--muted);font-size:14px}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:32px;align-items:center;max-width:900px;margin:auto}
-.device-wrap{display:flex;justify-content:center}.device{width:min(100%,390px);aspect-ratio:9/18.8;border:1px solid #77728f;border-radius:44px;padding:10px;background:linear-gradient(145deg,#38344e,#090a12 40%);box-shadow:0 35px 100px #000b,0 0 55px #7656ff20;position:relative}
-.screen{height:100%;border-radius:35px;overflow:hidden;position:relative;padding:23px 20px 17px;background:radial-gradient(ellipse at 5% 0%,#42366e 0,transparent 46%),linear-gradient(160deg,#17152b,#0c1020 70%,#090d18);display:flex;flex-direction:column}
-.notch{position:absolute;z-index:2;top:10px;left:50%;transform:translateX(-50%);width:92px;height:20px;border-radius:20px;background:#05050a}
-.sysbar{display:flex;justify-content:space-between;font-size:10px;color:#dddced;padding:0 3px;margin-top:3px}
-.wordmark{font-size:12px;letter-spacing:.28em;font-weight:850;margin-top:27px}
-.clock{font-size:66px;line-height:1;font-weight:250;letter-spacing:-.065em;margin-top:34px}
-.date{font-size:12px;color:#b8b6d0;margin-top:8px}
-.section{font-size:9px;color:#b6a8ff;letter-spacing:.18em;font-weight:800;margin:34px 0 13px}
-.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px}
-.app{border:1px solid #ffffff0b;background:#ffffff0c;border-radius:17px;padding:12px 3px 9px;text-align:center;cursor:pointer;transition:.18s}
-.app:hover{background:#ffffff19;transform:translateY(-2px);border-color:#a994ff66}
-.app-icon{width:37px;height:37px;border-radius:12px;margin:0 auto 7px;display:grid;place-items:center;font-size:19px;background:linear-gradient(145deg,#7560dc,#312b5c);box-shadow:inset 0 1px #ffffff50}
-.app:nth-child(2n) .app-icon{background:linear-gradient(145deg,#3a9fc1,#23405e)}.app:nth-child(3n) .app-icon{background:linear-gradient(145deg,#8c6bd8,#4b356b)}
-.app-name{font-size:9px;color:#f2efff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dock{margin-top:auto;display:flex;justify-content:center;gap:10px;padding:10px;background:#ffffff12;border:1px solid #ffffff13;border-radius:22px}
-.dock .app{padding:7px;border:0;background:transparent}.dock .app-icon{margin:0;width:38px;height:38px}
-.dock .app-name{display:none}.home-indicator{width:94px;height:4px;border-radius:8px;background:#fff;margin:12px auto 0}
-.side h2{font-size:18px;margin:0 0 8px}.side p{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 20px}
-.feature{display:flex;gap:12px;padding:14px 0;border-top:1px solid #ffffff12}.feature-icon{width:34px;height:34px;flex:none;border-radius:11px;background:#9a85ff20;color:#c4b8ff;display:grid;place-items:center}.feature strong{font-size:12px;display:block;margin:1px 0 4px}.feature small{font-size:11px;color:var(--muted);line-height:1.45;display:block}
-.version{margin-top:20px;border:1px solid #ffffff15;background:#ffffff08;border-radius:14px;padding:13px;font-size:11px;color:var(--muted);line-height:1.6}.version b{color:#e9e5ff}
-.toast{position:absolute;left:50%;bottom:85px;transform:translate(-50%,12px);background:#292541ee;border:1px solid #b8a8ff55;color:white;padding:11px 15px;border-radius:13px;font-size:11px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
-footer{text-align:center;color:#696b85;font-size:11px;margin-top:34px}
-@media(max-width:760px){main{padding:32px 16px 48px}.stage{grid-template-columns:1fr;gap:28px}.side{max-width:390px;margin:auto}.device{width:min(88vw,360px)}.intro{margin-bottom:26px}}
+:root{--ink:#f7f5ff;--muted:#a6a4bd;--violet:#a99aff;--line:#ffffff18}
+*{box-sizing:border-box}body{margin:0;background:#080914;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;background-image:radial-gradient(ellipse at 50% -22%,#44347866,transparent 58%),linear-gradient(180deg,#0b0b19,#080914 70%)}
+.top{height:68px;padding:0 clamp(20px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12;background:#090a16c9;backdrop-filter:blur(20px);position:sticky;top:0;z-index:5}
+.logo{font-size:15px;letter-spacing:.34em;font-weight:850}.logo i{color:#9e8cff;font-style:normal}.live{font-size:10px;letter-spacing:.13em;color:#c5bbff;border:1px solid #a99aff44;padding:8px 12px;border-radius:30px;background:#a99aff0c}
+main{max-width:1120px;margin:auto;padding:38px 24px 60px}.heading{text-align:center;margin-bottom:32px}.kicker{font-size:10px;letter-spacing:.24em;color:#aa9aff;font-weight:750}.heading h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.055em;font-weight:650;margin:10px 0 7px}.heading p{color:var(--muted);font-size:13px;margin:0}
+.layout{display:grid;grid-template-columns:minmax(320px,410px) 310px;justify-content:center;align-items:center;gap:64px}
+.phone-shell{width:100%;max-width:390px;aspect-ratio:9/19.2;padding:9px;border-radius:48px;background:linear-gradient(145deg,#8c879d,#343144 18%,#151522 48%,#5a566b);box-shadow:0 36px 100px #000b,0 0 0 1px #ffffff20;position:relative;margin:auto}
+.phone-screen{height:100%;border-radius:39px;overflow:hidden;position:relative;padding:16px 21px 13px;background:#111322;background-image:radial-gradient(ellipse at 78% 18%,#7861c45c,transparent 42%),radial-gradient(ellipse at 8% 52%,#263d6b66,transparent 43%),linear-gradient(155deg,#25213d 0%,#14182c 47%,#0b1020 100%);display:flex;flex-direction:column}
+.phone-screen:before{content:"";position:absolute;width:270px;height:370px;border:1px solid #c9baff12;border-radius:48% 52% 62% 38%;transform:rotate(32deg);top:120px;right:-175px;box-shadow:0 0 70px #9d83ff13;pointer-events:none}
+.island{position:absolute;z-index:4;top:8px;left:50%;transform:translateX(-50%);height:22px;width:95px;border-radius:20px;background:#05050a;box-shadow:0 1px 2px #ffffff18}
+.statusbar{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:650;padding:0 3px;color:#f1efff;position:relative;z-index:2}
+.status-icons{letter-spacing:2px;font-size:9px}
+.greeting{margin-top:37px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.wordmark{font-size:12px;letter-spacing:.3em;font-weight:850}.profile{height:30px;width:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#c1b6ff,#6652bd);color:#17132a;font-size:12px;font-weight:800;box-shadow:0 3px 14px #0005}
+.time{font-size:67px;line-height:.98;font-weight:260;letter-spacing:-.075em;margin-top:27px;position:relative;z-index:1}.date{font-size:12px;color:#d0cbe2;margin-top:8px;text-transform:capitalize;position:relative;z-index:1}
+.widget{margin-top:23px;border:1px solid #ffffff20;background:linear-gradient(125deg,#ffffff18,#ffffff08);backdrop-filter:blur(18px);border-radius:19px;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;box-shadow:0 10px 28px #0002}
+.widget-label{font-size:9px;color:#c3b9eb;letter-spacing:.13em;text-transform:uppercase}.widget-title{font-size:13px;font-weight:650;margin-top:5px}.widget-sub{font-size:10px;color:#c0bdd2;margin-top:3px}.weather{font-size:28px;color:#e5dcff;margin-right:3px}
+.section{font-size:9px;letter-spacing:.17em;font-weight:750;color:#c0b3ff;margin:25px 0 13px;position:relative;z-index:1}
+.app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px 8px;position:relative;z-index:1}
+.app{border:0;background:transparent;color:inherit;padding:0;cursor:pointer;min-width:0;text-align:center;font:inherit}
+.app-icon{height:49px;width:49px;margin:0 auto 7px;border-radius:15px;display:grid;place-items:center;border:1px solid #ffffff40;box-shadow:inset 0 1px 1px #ffffff50,0 7px 17px #0004;transition:transform .18s,filter .18s}
+.app:hover .app-icon{transform:translateY(-3px);filter:brightness(1.13)}
+.app-icon svg{width:23px;height:23px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #0003)}
+.c1{background:linear-gradient(145deg,#8d7aff,#4d3b9d)}.c2{background:linear-gradient(145deg,#63b7db,#28618b)}.c3{background:linear-gradient(145deg,#e18dba,#914a83)}.c4{background:linear-gradient(145deg,#7185a7,#35415f)}.c5{background:linear-gradient(145deg,#e7a36f,#a65b48)}.c6{background:linear-gradient(145deg,#5fc4b0,#26776e)}.c7{background:linear-gradient(145deg,#a89bdb,#62518e)}.c8{background:linear-gradient(145deg,#8ba8d5,#405d91)}
+.app-label{font-size:9px;font-weight:550;color:#f2efff;text-shadow:0 1px 5px #0008;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock{margin-top:auto;position:relative;z-index:1;border:1px solid #ffffff20;background:#ffffff16;backdrop-filter:blur(22px);border-radius:22px;padding:10px 12px;display:flex;justify-content:space-around;gap:7px;box-shadow:0 8px 25px #0003}
+.dock .app-icon{height:43px;width:43px;border-radius:14px;margin:0}.dock .app-label{display:none}.homebar{height:4px;width:90px;border-radius:5px;background:#fff;margin:12px auto 0;opacity:.88;position:relative;z-index:1}
+.notice{position:absolute;z-index:8;bottom:80px;left:50%;transform:translate(-50%,10px);opacity:0;transition:.2s;background:#211e36ed;border:1px solid #b7a8ff55;padding:10px 14px;border-radius:12px;font-size:11px;white-space:nowrap}.notice.show{opacity:1;transform:translate(-50%,0)}
+.info h2{font-size:20px;letter-spacing:-.03em;margin:0 0 8px}.info>p{font-size:13px;line-height:1.65;color:var(--muted);margin:0 0 22px}
+.row{display:flex;gap:13px;padding:15px 0;border-top:1px solid var(--line);align-items:center}.glyph{width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#9b88ff35,#5a4ba51c);border:1px solid #b5a5ff30;display:grid;place-items:center;color:#c9bdff;font-size:16px;flex:none}.row b{font-size:12px;display:block;margin-bottom:4px}.row small{color:var(--muted);font-size:11px;line-height:1.5;display:block}
+.disclaimer{margin-top:20px;border:1px solid #ffffff17;background:#ffffff08;border-radius:14px;padding:13px 14px;color:#a6a4bd;font-size:10px;line-height:1.65}.disclaimer strong{color:#e6e1ff}
+footer{text-align:center;margin-top:35px;font-size:10px;color:#6e6c85;letter-spacing:.13em}
+@media(max-width:760px){main{padding:30px 16px 45px}.layout{grid-template-columns:1fr;gap:32px}.phone-shell{max-width:355px}.info{max-width:355px;margin:auto}.heading{margin-bottom:26px}}
 </style>
 </head>
 <body>
-<header><div class="brand">LYRO<span>.</span></div><div class="status">● VISTA PREVIA EN VIVO</div></header>
+<header class="top"><div class="logo">LYRO<i>.</i></div><div class="live">● &nbsp; PREVIEW INTERACTIVA</div></header>
 <main>
-<section class="intro"><div class="eyebrow">FIRST LIGHT · BUILD 0.1.0</div><h1>Así empieza LYRO.</h1><p>Una primera mirada a la experiencia propia del sistema.</p></section>
-<section class="stage">
-<div class="device-wrap"><div class="device"><div class="screen">
-<div class="notch"></div><div class="sysbar"><span id="statusTime">9:41</span><span>◆  ▰  ▰</span></div>
-<div class="wordmark">LYRO</div><div class="clock" id="clock">09:41</div><div class="date" id="date">Cargando fecha…</div>
-<div class="section">TUS APLICACIONES</div>
-<div class="apps" id="apps"></div>
-<div class="dock" id="dock"></div><div class="home-indicator"></div>
-<div class="toast" id="toast"></div>
-</div></div></div>
-<aside class="side"><h2>LYRO Home</h2><p>La pantalla de inicio inicial: reloj dinámico, identidad visual violeta y acceso a las aplicaciones disponibles en el dispositivo.</p>
-<div class="feature"><div class="feature-icon">◷</div><div><strong>Reloj y fecha</strong><small>Hora y fecha actualizadas automáticamente.</small></div></div>
-<div class="feature"><div class="feature-icon">▦</div><div><strong>Cuadrícula de aplicaciones</strong><small>En el sistema real, los iconos se obtienen de las aplicaciones instaladas.</small></div></div>
-<div class="feature"><div class="feature-icon">✦</div><div><strong>Identidad LYRO</strong><small>Paleta nocturna, violeta eléctrico y acentos azulados.</small></div></div>
-<div class="version"><b>Estado del proyecto</b><br>Interfaz web demostrativa. No es todavía una imagen arrancable de AOSP. Las funciones nuevas aparecerán aquí a medida que se implementen y publiquen.</div>
+<div class="heading"><div class="kicker">FIRST LIGHT &nbsp; / &nbsp; 0.1.0</div><h1>Diseñado para sentirse tuyo.</h1><p>La primera experiencia visual de LYRO OS.</p></div>
+<div class="layout">
+<div class="phone-shell"><div class="phone-screen">
+<div class="island"></div>
+<div class="statusbar"><span id="smalltime">09:41</span><span class="status-icons">● &nbsp; ▮▮ &nbsp; ▰</span></div>
+<div class="greeting"><div class="wordmark">LYRO</div><div class="profile">L</div></div>
+<div class="time" id="clock">09:41</div><div class="date" id="date">miércoles, 11 de diciembre</div>
+<div class="widget"><div><div class="widget-label">TU ESPACIO</div><div class="widget-title">Todo en su sitio.</div><div class="widget-sub">Un nuevo día. A tu manera.</div></div><div class="weather">✧</div></div>
+<div class="section">APLICACIONES</div>
+<div class="app-grid" id="grid"></div>
+<div class="dock" id="dock"></div><div class="homebar"></div><div class="notice" id="notice"></div>
+</div></div>
+<aside class="info"><h2>LYRO Home</h2><p>Una interfaz más cuidada: jerarquía visual clara, iconos vectoriales propios, superficies translúcidas y una paleta nocturna con acentos violeta.</p>
+<div class="row"><div class="glyph">◷</div><div><b>Información en directo</b><small>Reloj y fecha sincronizados con tu navegador.</small></div></div>
+<div class="row"><div class="glyph">◇</div><div><b>Iconografía vectorial</b><small>Iconos SVG nítidos y coherentes, sin emojis como iconos de aplicaciones.</small></div></div>
+<div class="row"><div class="glyph">▦</div><div><b>Inicio y dock</b><small>Accesos organizados y una base inferior de favoritos.</small></div></div>
+<div class="row"><div class="glyph">✦</div><div><b>Lenguaje visual LYRO</b><small>Capas de profundidad, bordes sutiles y contraste refinado.</small></div></div>
+<div class="disclaimer"><strong>Vista previa de diseño.</strong><br>Los accesos son demostrativos. Esta página no ejecuta todavía el sistema AOSP compilado.</div>
 </aside>
-</section>
-<footer>LYRO OS · FIRST LIGHT · PROYECTO EN DESARROLLO</footer>
+</div>
+<footer>LYRO OS &nbsp; · &nbsp; FIRST LIGHT &nbsp; · &nbsp; EN DESARROLLO</footer>
 </main>
 <script>
-const icons=[["◉","Cámara"],["▣","Galería"],["♫","Música"],["⚙","Ajustes"],["✉","Mensajes"],["◎","Navegador"],["▤","Archivos"],["☏","Teléfono"],["◷","Reloj"],["⌁","Calendario"],["◇","Notas"],["⊙","Clima"]];
-const apps=document.getElementById("apps"),dock=document.getElementById("dock");
-icons.forEach((item,i)=>{const el=document.createElement("button");el.className="app";el.innerHTML='<div class="app-icon">'+item[0]+'</div><div class="app-name">'+item[1]+'</div>';el.setAttribute("aria-label",item[1]);el.addEventListener("click",()=>showToast(item[1]+" · Vista de ejemplo"));(i<8?apps:dock).appendChild(el)});
-function showToast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),1500)}
-function updateClock(){const d=new Date();document.getElementById("clock").textContent=d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",hour12:false});document.getElementById("statusTime").textContent=d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",hour12:false});document.getElementById("date").textContent=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})}
-updateClock();setInterval(updateClock,15000);
+const paths={
+camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+gallery:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.3"/><path d="m5 17 5-5 3 3 2-2 4 4"/>',
+music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.6.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.6.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2z" transform="translate(-1 -1) scale(1.08)"/>',
+messages:'<path d="M4 5h16v12H9l-5 3z"/><path d="M8 10h8M8 13h5"/>',
+browser:'<circle cx="12" cy="12" r="8.5"/><path d="M3.8 9h16.4M8 4.5c2.4 2.2 2.4 12.8 0 15M16 4.5c-2.4 2.2-2.4 12.8 0 15"/>',
+files:'<path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9H4z"/><path d="M4 10h16"/>',
+phone:'<path d="M7 4 4.8 6.2c-.8.8.4 4.4 3.5 7.5s6.7 4.3 7.5 3.5L18 15l-3.2-2.3-2 2a13 13 0 0 1-5.5-5.5l2-2z"/>',
+clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h2M14 14h2"/>',
+notes:'<path d="M6 4h12v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/>',
+weather:'<path d="M7 16a4 4 0 1 1 .8-7.9A5 5 0 0 1 18 10a3 3 0 0 1-.5 6z"/><path d="M12 2v2M4.9 4.9l1.4 1.4M19.1 4.9l-1.4 1.4"/>'
+};
+const data=[['camera','Cámara','c1'],['gallery','Fotos','c2'],['music','Música','c3'],['settings','Ajustes','c4'],['messages','Mensajes','c5'],['browser','Navegador','c6'],['files','Archivos','c7'],['phone','Teléfono','c8'],['clock','Reloj','c4'],['calendar','Calendario','c2'],['notes','Notas','c1'],['weather','Tiempo','c6']];
+function makeApp(item){const [id,label,color]=item;const b=document.createElement('button');b.className='app';b.innerHTML='<span class="app-icon '+color+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+paths[id]+'</svg></span><span class="app-label">'+label+'</span>';b.addEventListener('click',()=>toast(label+' · demostración'));return b}
+const grid=document.getElementById('grid'),dock=document.getElementById('dock');data.slice(0,8).forEach(x=>grid.appendChild(makeApp(x)));[data[8],data[9],data[10],data[11]].forEach(x=>dock.appendChild(makeApp(x)));
+function toast(s){const n=document.getElementById('notice');n.textContent=s;n.classList.add('show');clearTimeout(window._notice);window._notice=setTimeout(()=>n.classList.remove('show'),1400)}
+function tick(){const d=new Date(),t=d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',hour12:false});document.getElementById('clock').textContent=t;document.getElementById('smalltime').textContent=t;document.getElementById('date').textContent=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}
+tick();setInterval(tick,15000);
 </script>
 </body></html>
