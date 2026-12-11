@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Use LYRO's generated brand wallpaper on the native Android keyguard. -->
+    <item name="default_lock_wallpaper" type="drawable">@drawable/default_wallpaper</item>
+</resources>
