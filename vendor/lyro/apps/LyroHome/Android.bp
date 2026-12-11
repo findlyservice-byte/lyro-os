@@ -1,0 +1,8 @@
+android_app {
+    name: "LyroHome",
+    manifest: "AndroidManifest.xml",
+    srcs: ["src/**/*.java"],
+    platform_apis: true,
+    certificate: "platform",
+    privileged: true,
+}
