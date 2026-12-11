@@ -61,6 +61,10 @@ fi
 mkdir -p "${AOSP_ROOT}/vendor/lyro"
 cp -a "${LYRO_VENDOR_DIR}/." "${AOSP_ROOT}/vendor/lyro/"
 
+echo "Generating LYRO's native Android boot animation..."
+python3 "${REPO_ROOT}/tools/create-bootanimation.py" \
+    --output "${AOSP_ROOT}/vendor/lyro/bootanimation/bootanimation.zip"
+
 echo "LYRO product layer copied into: ${AOSP_ROOT}/vendor/lyro"
 echo "Loading AOSP build environment..."
 
