@@ -44,10 +44,13 @@ This is not the same host/toolchain as Android 17 QPR2. Do not try to build the 
 
 The device tree and kernel are not enough. Camera, modem/radio, graphics, audio and sensor hardware rely on proprietary vendor files that are specific to the phone model and firmware.
 
-The build expects:
-vendor/samsung/gprimeltezt/gprimeltezt-vendor.mk
+The legacy device makefiles inherit three proprietary layers:
 
-That file must be created from the matching SM-G530MU handset or exact matching stock firmware using the device tree's extraction scripts. LYRO does not fabricate vendor binaries or silently use a different regional variant. The build stops when those files are absent.
+- `vendor/samsung/gprimeltezt/gprimeltezt-vendor.mk`
+- `vendor/samsung/gprimelte-common/gprimelte-common-vendor.mk`
+- `vendor/samsung/msm8916-common/msm8916-common-vendor.mk`
+
+The corresponding device/common extraction scripts and firmware provenance must be checked for the exact SM-G530MU and compatible shared components. Existing upstream proprietary-file lists include headers referencing G530FZ and J500H firmware; those references are **not proof** that the binaries are correct for SM-G530MU. Do not substitute them blindly. LYRO does not fabricate proprietary binaries or silently mix regional variants. The build stops when any required vendor makefile is absent.
 
 ## 5. Build the candidate
 
