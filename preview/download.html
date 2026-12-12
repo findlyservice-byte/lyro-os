@@ -65,10 +65,10 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
       <span class="status" id="releaseStatus">COMPROBANDO VERSIONES…</span>
     </div>
     <div class="release-body">
-      <h2 class="version" id="versionTitle">LYRO OS · x86_64</h2>
-      <p class="status-copy" id="releaseCopy">Consultando las publicaciones de GitHub para localizar la primera imagen completa de LYRO OS.</p>
+      <h2 class="version" id="versionTitle">LYRO OS · ARM64 GSI</h2>
+      <p class="status-copy" id="releaseCopy">Consultando las publicaciones oficiales para localizar la primera GSI móvil ARM64 de LYRO OS.</p>
       <div id="noAssets" class="no-assets" hidden>
-        <b>La primera imagen completa aún no está publicada.</b>
+        <b>La primera imagen móvil aún no está publicada.</b>
         <p>La compilación AOSP ARM64 todavía está pendiente y aún no hemos validado LYRO en un modelo físico concreto. El proyecto ya contiene el proceso para compilar, empaquetar y publicar la GSI, pero todavía no existe un ZIP móvil descargable. No confundas esta versión con el APK de inicio ni con la vista previa web.</p>
       </div>
       <div id="assetList" class="downloads"></div>
@@ -124,7 +124,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
     statusEl.textContent = label || "PENDIENTE";
     statusEl.style.borderColor = "#e5bc7855";
     statusEl.style.color = "#e5bc78";
-    copyEl.textContent = message || "Todavía no hay una imagen AOSP completa publicada para descargar.";
+    copyEl.textContent = message || "Todavía no hay una imagen GSI móvil ARM64 publicada para descargar.";
     noneEl.hidden = false;
   }
   function addAsset(asset){
@@ -159,7 +159,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
         return names.some(function(name){ return name === prefix + ".zip" || /^LYRO-OS-Android-17-QPR2-x86_64-userdebug\.zip\.part-\d+$/.test(name); });
       });
       if(!release){
-        showUnavailable("La publicación automática está preparada, pero la compilación completa y el arranque de verificación todavía no han generado una imagen descargable.");
+        showUnavailable("La publicación automática está preparada, pero todavía no se ha compilado ni publicado la imagen GSI ARM64 de LYRO.");
         return;
       }
       const assets = (release.assets || []).filter(function(asset){ return asset.name.indexOf(prefix) === 0; });
@@ -178,7 +178,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
       statusEl.style.color = "#76d7b1";
       titleEl.textContent = release.name || release.tag_name;
       const date = release.published_at ? new Date(release.published_at).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}) : "";
-      copyEl.textContent = "Publicada " + date + ". Versión de desarrollo AOSP userdebug para móvil ARM64 compatible. Descarga el archivo de imagen y conserva los ficheros SHA-256 para verificarlo.";
+      copyEl.textContent = "Publicada " + date + ". Versión de desarrollo AOSP userdebug para móvil ARM64 compatible. Descarga la GSI y conserva los ficheros SHA-256 para verificarla.";
       assets.forEach(addAsset);
       if(assets.some(function(asset){ return asset.name.indexOf(".zip.part-") !== -1; })){
         const partNote = document.createElement("p");
