@@ -76,14 +76,7 @@ repo sync -c -j"${SYNC_JOBS}"
 
 LYRO_SAMSUNG_MODEL="${LYRO_SAMSUNG_MODEL}" \
     bash "${REPO_ROOT}/tools/check-grand-prime-device.sh" \
-    --source-tree "${AOSP_ROOT}"
-
-if [[ ! -s "${AOSP_ROOT}/${GP_VENDOR_FILE}" ]]; then
-    echo "ERROR: Proprietary files for the exact SM-G530MU firmware are missing."
-    echo "The matching gprimeltezt extraction script must populate ${GP_VENDOR_FILE}."
-    echo "The build stops rather than substituting camera, radio or hardware libraries from another variant."
-    exit 6
-fi
+    --source-tree "${AOSP_ROOT}" --require-vendor
 
 cd "${AOSP_ROOT}"
 # shellcheck disable=SC1091
@@ -100,6 +93,10 @@ if [[ "${RESOLVED_PRODUCT}" != "${GP_PRODUCT}" ||
     echo "Resolved: ${RESOLVED_PRODUCT} / ${RESOLVED_DEVICE} / ${RESOLVED_ARCH}"
     exit 7
 fi
+
+LEGACY_WALLPAPER="${REPO_ROOT}/vendor/lyro/legacy/overlay/frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png"
+python3 "${REPO_ROOT}/tools/create-lyro-wallpaper.py" \
+    --width 270 --height 480 --output "${LEGACY_WALLPAPER}"
 
 echo "Building LYRO for ${GP_MODEL} (${GP_DEVICE})..."
 mka bacon
