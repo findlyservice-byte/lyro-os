@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.lyro.home">
 
+    <uses-sdk android:minSdkVersion="25" android:targetSdkVersion="25" />
+
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
 
     <application
