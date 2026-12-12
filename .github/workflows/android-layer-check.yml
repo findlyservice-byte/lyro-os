@@ -150,6 +150,7 @@ jobs:
           source build/aosp-source.env
           AOSP_BASE="https://android.googlesource.com/platform/frameworks/base/+/${AOSP_MANIFEST_BRANCH}"
           AOSP_SETTINGS_BASE="https://android.googlesource.com/platform/packages/apps/Settings/+/${AOSP_MANIFEST_BRANCH}"
+          AOSP_GOLDFISH_BASE="https://android.googlesource.com/device/generic/goldfish/+/${AOSP_MANIFEST_BRANCH}"
 
           fetch_gitiles_text() {
             local url="$1"
@@ -170,6 +171,12 @@ jobs:
             "${RUNNER_TEMP}/aosp-systemui-config.xml"
           fetch_gitiles_text "${AOSP_SETTINGS_BASE}/res/values/strings.xml" \
             "${RUNNER_TEMP}/aosp-settings-strings.xml"
+          fetch_gitiles_text "${AOSP_GOLDFISH_BASE}/AndroidProducts.mk" \
+            "${RUNNER_TEMP}/aosp-goldfish-products.mk"
+          fetch_gitiles_text "${AOSP_GOLDFISH_BASE}/64bitonly/product/sdk_phone64_x86_64.mk" \
+            "${RUNNER_TEMP}/aosp-goldfish-phone.mk"
+          fetch_gitiles_text "${AOSP_GOLDFISH_BASE}/emulator64_x86_64/device.mk" \
+            "${RUNNER_TEMP}/aosp-goldfish-device.mk"
           python3 - <<'PY'
           import os
           import xml.etree.ElementTree as ET
@@ -249,6 +256,17 @@ jobs:
               if missing:
                   raise SystemExit(f"{label} no longer defines: " + ", ".join(missing))
               print(f"{label}: {len(overlay_names)} LYRO resource names verified against upstream.")
+
+          goldfish_products = (temp / "aosp-goldfish-products.mk").read_text()
+          goldfish_phone = (temp / "aosp-goldfish-phone.mk").read_text()
+          goldfish_device = (temp / "aosp-goldfish-device.mk").read_text()
+          if "64bitonly/product/sdk_phone64_x86_64.mk" not in goldfish_products:
+              raise SystemExit("Pinned AOSP Goldfish tree does not register sdk_phone64_x86_64.")
+          if "device/generic/goldfish/emulator64_x86_64/device.mk" not in goldfish_phone:
+              raise SystemExit("Pinned Goldfish 64-bit phone product does not inherit emulator64_x86_64.")
+          if "emulator64_x86_64" not in goldfish_device:
+              raise SystemExit("Pinned Goldfish emulator device file does not describe emulator64_x86_64.")
+          print("LYRO base emulator product verified against pinned AOSP Goldfish sources.")
           PY
 
       - name: Validate Android product, manifest and resources
@@ -387,10 +405,10 @@ jobs:
 
           product = (base / "products/lyro_x86_64.mk").read_text()
           required_product_entries = (
-              "product/sdk_phone_x86_64.mk",
+              "device/generic/goldfish/64bitonly/product/sdk_phone64_x86_64.mk",
               "vendor/lyro/lyro.mk",
               "PRODUCT_NAME := lyro_x86_64",
-              "PRODUCT_DEVICE := emulator_x86_64",
+              "PRODUCT_DEVICE := emulator64_x86_64",
               "PRODUCT_BRAND := LYRO",
               "PRODUCT_LOCALES := es_ES en_US",
               "PRODUCT_ENFORCE_ARTIFACT_PATH_REQUIREMENTS := relaxed",
@@ -464,8 +482,11 @@ jobs:
 
           integration = (root / "tools/integrate-into-aosp.sh").read_text()
           for entry in (
-              "sdk_phone_x86_64.mk",
+              "sdk_phone64_x86_64.mk",
               'lunch "${LYRO_AOSP_PRODUCT}-${LYRO_AOSP_VARIANT}"',
+              "LYRO_AOSP_BASE_PRODUCT",
+              "LYRO_AOSP_DEVICE",
+              "emulator64_x86_64",
               "AOSP_MANIFEST_BRANCH",
               "m nothing",
               "create-bootanimation.py",
@@ -482,6 +503,8 @@ jobs:
               'AOSP_PLATFORM_RELEASE="Android 17 QPR2"',
               'AOSP_API_LEVEL="37.2"',
               'LYRO_AOSP_PRODUCT="lyro_x86_64"',
+              'LYRO_AOSP_DEVICE="emulator64_x86_64"',
+              'LYRO_AOSP_BASE_PRODUCT="device/generic/goldfish/64bitonly/product/sdk_phone64_x86_64.mk"',
               'LYRO_AOSP_VARIANT="userdebug"',
           ):
               if entry not in source_config:
