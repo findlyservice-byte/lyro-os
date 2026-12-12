@@ -145,26 +145,31 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          AOSP_BASE="https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/master"
-          curl --fail --location --silent --show-error \
-            "${AOSP_BASE}/core/res/res/values/colors_device_defaults.xml" \
-            --output "${RUNNER_TEMP}/aosp-device-default-colors.xml"
-          curl --fail --location --silent --show-error \
-            "${AOSP_BASE}/core/res/res/values/config.xml" \
-            --output "${RUNNER_TEMP}/aosp-core-config.xml"
-          curl --fail --location --silent --show-error \
-            "${AOSP_BASE}/packages/SystemUI/res/values/colors.xml" \
-            --output "${RUNNER_TEMP}/aosp-systemui-colors.xml"
-          curl --fail --location --silent --show-error \
-            "${AOSP_BASE}/packages/SystemUI/res/values/strings.xml" \
-            --output "${RUNNER_TEMP}/aosp-systemui-strings.xml"
-          curl --fail --location --silent --show-error \
-            "${AOSP_BASE}/packages/SystemUI/res/values/config.xml" \
-            --output "${RUNNER_TEMP}/aosp-systemui-config.xml"
-          AOSP_SETTINGS_BASE="https://raw.githubusercontent.com/aosp-mirror/platform_packages_apps_settings/master"
-          curl --fail --location --silent --show-error \
-            "${AOSP_SETTINGS_BASE}/res/values/strings.xml" \
-            --output "${RUNNER_TEMP}/aosp-settings-strings.xml"
+          # Validate against the exact release branch that LYRO will build.
+          # Gitiles serves source files as base64 when format=TEXT is used.
+          source build/aosp-source.env
+          AOSP_BASE="https://android.googlesource.com/platform/frameworks/base/+/${AOSP_MANIFEST_BRANCH}"
+          AOSP_SETTINGS_BASE="https://android.googlesource.com/platform/packages/apps/Settings/+/${AOSP_MANIFEST_BRANCH}"
+
+          fetch_gitiles_text() {
+            local url="$1"
+            local output="$2"
+            curl --fail --location --silent --show-error "${url}?format=TEXT" \
+              | base64 --decode > "${output}"
+          }
+
+          fetch_gitiles_text "${AOSP_BASE}/core/res/res/values/colors_device_defaults.xml" \
+            "${RUNNER_TEMP}/aosp-device-default-colors.xml"
+          fetch_gitiles_text "${AOSP_BASE}/core/res/res/values/config.xml" \
+            "${RUNNER_TEMP}/aosp-core-config.xml"
+          fetch_gitiles_text "${AOSP_BASE}/packages/SystemUI/res/values/colors.xml" \
+            "${RUNNER_TEMP}/aosp-systemui-colors.xml"
+          fetch_gitiles_text "${AOSP_BASE}/packages/SystemUI/res/values/strings.xml" \
+            "${RUNNER_TEMP}/aosp-systemui-strings.xml"
+          fetch_gitiles_text "${AOSP_BASE}/packages/SystemUI/res/values/config.xml" \
+            "${RUNNER_TEMP}/aosp-systemui-config.xml"
+          fetch_gitiles_text "${AOSP_SETTINGS_BASE}/res/values/strings.xml" \
+            "${RUNNER_TEMP}/aosp-settings-strings.xml"
           python3 - <<'PY'
           import os
           import xml.etree.ElementTree as ET
