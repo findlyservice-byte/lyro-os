@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         applicationId 'com.lyro.home'
-        minSdk 29
+        minSdk 25
         targetSdk 32
         versionCode 1
         versionName '0.1.0'
