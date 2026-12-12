@@ -3,6 +3,10 @@ package com.lyro.home;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Typeface;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -37,14 +41,14 @@ public final class SettingsActivity extends Activity {
         final String group;
         final String title;
         final String summary;
-        final String symbol;
+        final String iconName;
         final String action;
 
-        SettingItem(String group, String title, String summary, String symbol, String action) {
+        SettingItem(String group, String title, String summary, String iconName, String action) {
             this.group = group;
             this.title = title;
             this.summary = summary;
-            this.symbol = symbol;
+            this.iconName = iconName;
             this.action = action;
         }
 
@@ -75,23 +79,23 @@ public final class SettingsActivity extends Activity {
 
     private void populateItems() {
         items.add(new SettingItem("Conectividad", "Wi-Fi e internet",
-                "Redes, conexión y datos", "⌁", Settings.ACTION_WIFI_SETTINGS));
+                "Redes, conexión y datos", "wifi", Settings.ACTION_WIFI_SETTINGS));
         items.add(new SettingItem("Conectividad", "Bluetooth",
-                "Dispositivos y accesorios cercanos", "ᛒ", Settings.ACTION_BLUETOOTH_SETTINGS));
+                "Dispositivos y accesorios cercanos", "bluetooth", Settings.ACTION_BLUETOOTH_SETTINGS));
         items.add(new SettingItem("Experiencia", "Pantalla",
-                "Brillo, tamaño y modo oscuro", "▣", Settings.ACTION_DISPLAY_SETTINGS));
+                "Brillo, tamaño y modo oscuro", "display", Settings.ACTION_DISPLAY_SETTINGS));
         items.add(new SettingItem("Experiencia", "Sonido y vibración",
-                "Volumen, tonos y respuesta táctil", "◖", Settings.ACTION_SOUND_SETTINGS));
+                "Volumen, tonos y respuesta táctil", "sound", Settings.ACTION_SOUND_SETTINGS));
         items.add(new SettingItem("Experiencia", "Notificaciones",
-                "Avisos y preferencias de aplicaciones", "◉", Settings.ACTION_ALL_APPS_NOTIFICATION_SETTINGS));
+                "Avisos y preferencias de aplicaciones", "notifications", Settings.ACTION_ALL_APPS_NOTIFICATION_SETTINGS));
         items.add(new SettingItem("Dispositivo", "Aplicaciones",
-                "Permisos, aplicaciones predeterminadas y uso", "▦", Settings.ACTION_APPLICATION_SETTINGS));
+                "Permisos, aplicaciones predeterminadas y uso", "apps", Settings.ACTION_APPLICATION_SETTINGS));
         items.add(new SettingItem("Dispositivo", "Batería",
-                "Consumo y ahorro de energía", "▰", Settings.ACTION_BATTERY_SAVER_SETTINGS));
+                "Consumo y ahorro de energía", "battery", Settings.ACTION_BATTERY_SAVER_SETTINGS));
         items.add(new SettingItem("Dispositivo", "Seguridad",
-                "Bloqueo de pantalla y protección", "◇", Settings.ACTION_SECURITY_SETTINGS));
+                "Bloqueo de pantalla y protección", "security", Settings.ACTION_SECURITY_SETTINGS));
         items.add(new SettingItem("Dispositivo", "Acerca del dispositivo",
-                "Información, versión y estado de LYRO", "ⓘ", Settings.ACTION_DEVICE_INFO_SETTINGS));
+                "Información, versión y estado de LYRO", "info", Settings.ACTION_DEVICE_INFO_SETTINGS));
     }
 
     private View buildScreen() {
@@ -233,10 +237,9 @@ public final class SettingsActivity extends Activity {
         row.setFocusable(true);
         row.setContentDescription(item.title + ". " + item.summary);
 
-        TextView symbol = text(item.symbol, accent, 20);
-        symbol.setGravity(Gravity.CENTER);
-        symbol.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        SettingsIconView symbol = new SettingsIconView(this, item.iconName, accent);
         symbol.setBackground(roundRect(0x263B2C7D, 13));
+        symbol.setContentDescription(item.title);
         row.addView(symbol, new LinearLayout.LayoutParams(dp(43), dp(43)));
 
         LinearLayout copy = new LinearLayout(this);
@@ -281,6 +284,128 @@ public final class SettingsActivity extends Activity {
                 Toast.makeText(this, "Este panel no está disponible en esta compilación.",
                         Toast.LENGTH_LONG).show();
             }
+        }
+    }
+
+
+    /**
+     * Crisp, original line icons drawn natively so Settings never depends on
+     * platform emoji fonts or inconsistent Unicode symbol glyphs.
+     */
+    private static final class SettingsIconView extends View {
+        private final String icon;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path = new Path();
+        private final int tint;
+
+        SettingsIconView(Activity context, String icon, int tint) {
+            super(context);
+            this.icon = icon;
+            this.tint = tint;
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float unit = Math.min(getWidth(), getHeight()) / 24f;
+            canvas.save();
+            canvas.translate((getWidth() - 24f * unit) / 2f, (getHeight() - 24f * unit) / 2f);
+            canvas.scale(unit, unit);
+            paint.setColor(tint);
+            paint.setStrokeWidth(1.75f);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setPathEffect(null);
+            path.reset();
+
+            switch (icon) {
+                case "wifi":
+                    path.moveTo(3.2f, 8.7f);
+                    path.quadTo(12f, 1.8f, 20.8f, 8.7f);
+                    path.moveTo(6.7f, 12.2f);
+                    path.quadTo(12f, 8f, 17.3f, 12.2f);
+                    path.moveTo(10f, 15.5f);
+                    path.quadTo(12f, 13.9f, 14f, 15.5f);
+                    canvas.drawPath(path, paint);
+                    paint.setStyle(Paint.Style.FILL);
+                    canvas.drawCircle(12f, 19.1f, 1.15f, paint);
+                    break;
+                case "bluetooth":
+                    path.moveTo(12f, 2.5f);
+                    path.lineTo(12f, 21.5f);
+                    path.moveTo(7f, 6.5f);
+                    path.lineTo(17f, 17.5f);
+                    path.lineTo(12f, 21.5f);
+                    path.lineTo(12f, 14.2f);
+                    path.lineTo(17f, 6.5f);
+                    path.lineTo(12f, 2.5f);
+                    path.lineTo(7f, 9f);
+                    canvas.drawPath(path, paint);
+                    break;
+                case "display":
+                    canvas.drawRoundRect(new RectF(3f, 3.5f, 21f, 17.5f), 2f, 2f, paint);
+                    path.moveTo(8f, 21f); path.lineTo(16f, 21f);
+                    path.moveTo(12f, 17.5f); path.lineTo(12f, 21f);
+                    canvas.drawPath(path, paint);
+                    break;
+                case "sound":
+                    path.moveTo(3f, 9f); path.lineTo(7f, 9f);
+                    path.lineTo(12f, 5f); path.lineTo(12f, 19f);
+                    path.lineTo(7f, 15f); path.lineTo(3f, 15f); path.close();
+                    canvas.drawPath(path, paint);
+                    canvas.drawArc(new RectF(10f, 7f, 19f, 17f), -60f, 120f, false, paint);
+                    canvas.drawArc(new RectF(10f, 3.5f, 23f, 20.5f), -58f, 116f, false, paint);
+                    break;
+                case "notifications":
+                    path.moveTo(5f, 17f);
+                    path.quadTo(7f, 14.5f, 7f, 10.5f);
+                    path.cubicTo(7f, 3.2f, 17f, 3.2f, 17f, 10.5f);
+                    path.quadTo(17f, 14.5f, 19f, 17f);
+                    path.close();
+                    canvas.drawPath(path, paint);
+                    canvas.drawLine(4.5f, 17f, 19.5f, 17f, paint);
+                    canvas.drawArc(new RectF(9f, 18f, 15f, 22f), 0f, 180f, false, paint);
+                    break;
+                case "apps":
+                    canvas.drawRoundRect(new RectF(3f, 3f, 10f, 10f), 1.4f, 1.4f, paint);
+                    canvas.drawRoundRect(new RectF(14f, 3f, 21f, 10f), 1.4f, 1.4f, paint);
+                    canvas.drawRoundRect(new RectF(3f, 14f, 10f, 21f), 1.4f, 1.4f, paint);
+                    canvas.drawRoundRect(new RectF(14f, 14f, 21f, 21f), 1.4f, 1.4f, paint);
+                    break;
+                case "battery":
+                    canvas.drawRoundRect(new RectF(3f, 6f, 19f, 18f), 2f, 2f, paint);
+                    canvas.drawRoundRect(new RectF(19.5f, 10f, 21.5f, 14f), 0.8f, 0.8f, paint);
+                    path.moveTo(12.5f, 7.8f); path.lineTo(9f, 12.5f);
+                    path.lineTo(12f, 12.5f); path.lineTo(10.8f, 16.2f);
+                    canvas.drawPath(path, paint);
+                    break;
+                case "security":
+                    path.moveTo(12f, 2.7f);
+                    path.lineTo(20f, 5.7f);
+                    path.lineTo(19f, 13.7f);
+                    path.quadTo(17.5f, 18.5f, 12f, 21f);
+                    path.quadTo(6.5f, 18.5f, 5f, 13.7f);
+                    path.lineTo(4f, 5.7f);
+                    path.close();
+                    canvas.drawPath(path, paint);
+                    path.reset();
+                    path.moveTo(8.5f, 12f); path.lineTo(10.8f, 14.3f);
+                    path.lineTo(15.8f, 9.3f);
+                    canvas.drawPath(path, paint);
+                    break;
+                case "info":
+                    canvas.drawCircle(12f, 12f, 9f, paint);
+                    canvas.drawLine(12f, 10.5f, 12f, 16.5f, paint);
+                    paint.setStyle(Paint.Style.FILL);
+                    canvas.drawCircle(12f, 7.3f, 1.1f, paint);
+                    break;
+                default:
+                    canvas.drawCircle(12f, 12f, 8.5f, paint);
+                    break;
+            }
+            canvas.restore();
         }
     }
 
