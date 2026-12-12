@@ -72,16 +72,43 @@ jobs:
           print("LYRO preview and downloads validation passed.")
           PY
 
+      - name: Check whether GitHub Pages is already enabled
+        id: pages-check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          status="$(curl --silent --show-error \
+            --output "${RUNNER_TEMP}/pages-site.json" \
+            --write-out "%{http_code}" \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages")"
+
+          if [[ "${status}" == "200" ]]; then
+            echo "enabled=true" >> "${GITHUB_OUTPUT}"
+            echo "GitHub Pages is enabled; deploying the validated preview."
+          elif [[ "${status}" == "404" ]]; then
+            echo "enabled=false" >> "${GITHUB_OUTPUT}"
+            echo "::notice title=GitHub Pages not enabled::The preview is validated but not published. Enable Pages in repository Settings > Pages and select GitHub Actions as the source."
+          else
+            cat "${RUNNER_TEMP}/pages-site.json"
+            echo "ERROR: GitHub Pages status check returned HTTP ${status}."
+            exit 1
+          fi
+
       - name: Configure Pages
+        if: steps.pages-check.outputs.enabled == 'true'
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload preview
+        if: steps.pages-check.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: preview
 
       - name: Deploy
+        if: steps.pages-check.outputs.enabled == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
