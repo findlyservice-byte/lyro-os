@@ -39,8 +39,10 @@ if [[ "${1:-}" == "--source-tree" ]]; then
         "device/samsung/gprimeltezt/device.mk"
         "device/samsung/gprimelte-common/BoardConfigCommon.mk"
         "device/samsung/msm8916-common/BoardConfigCommon.mk"
+        "device/samsung/msm8916-common/board/kernel.mk"
         "device/samsung/qcom-common/BoardConfigCommon.mk"
         "kernel/samsung/msm8916/Makefile"
+        "kernel/samsung/msm8916/arch/arm/configs/${GP_KERNEL_DEFCONFIG}"
     )
     for relative in "${required_files[@]}"; do
         [[ -s "${AOSP_ROOT}/${relative}" ]] || {
@@ -57,8 +59,12 @@ if [[ "${1:-}" == "--source-tree" ]]; then
         echo "ERROR: Device tree model is not ${GP_MODEL}."
         exit 5
     }
-    grep -Fq "${GP_KERNEL_DEFCONFIG}" "${AOSP_ROOT}/device/samsung/gprimeltezt/BoardConfig.mk" || {
-        echo "ERROR: Device tree does not select the SM-G530MU kernel configuration."
+    grep -Fq "TARGET_KERNEL_VARIANT_CONFIG := ${GP_KERNEL_DEFCONFIG}" "${AOSP_ROOT}/device/samsung/gprimeltezt/BoardConfig.mk" || {
+        echo "ERROR: Device tree does not select the SM-G530MU kernel variant configuration."
+        exit 5
+    }
+    grep -Fq "TARGET_KERNEL_SOURCE := kernel/samsung/msm8916" "${AOSP_ROOT}/device/samsung/msm8916-common/board/kernel.mk" || {
+        echo "ERROR: Shared board configuration does not point to the matching MSM8916 kernel."
         exit 5
     }
     grep -Fq "TARGET_ARCH := arm" "${AOSP_ROOT}/device/samsung/qcom-common/BoardConfigCommon.mk" || {
