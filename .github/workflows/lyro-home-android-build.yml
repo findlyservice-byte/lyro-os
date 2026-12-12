@@ -168,7 +168,14 @@ jobs:
             exit 1
           fi
 
-          adb install -r vendor/lyro/apps/LyroHome/build/outputs/apk/debug/app-debug.apk
+          APK_PATH="$(find vendor/lyro/apps/LyroHome/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          if [[ -z "${APK_PATH}" || ! -f "${APK_PATH}" ]]; then
+            echo "LYRO APK was not found after the successful Gradle build."
+            find vendor/lyro/apps/LyroHome -type f -name '*.apk' -print || true
+            exit 1
+          fi
+          echo "Installing LYRO package: ${APK_PATH}"
+          adb install -r "${APK_PATH}"
 
           # Simulate a clean first boot and confirm the native setup screen is shown.
           adb shell settings put global device_provisioned 0
