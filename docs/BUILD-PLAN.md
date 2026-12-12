@@ -1,77 +1,68 @@
 # LYRO OS build plan
 
-## Milestone 0 — validate the build host
+## Milestone 0 — validate the build environment
 
-**Completed for the development environment.** The Codespace inspected earlier has Linux x86_64, 4 logical CPUs, about 15 GiB RAM and roughly 12 GiB free workspace storage. It can edit LYRO and build/test the standalone app layer, but it cannot sync or compile the complete AOSP platform.
+**Tooling prepared.** The current Codespace has enough resources for the LYRO app/product layer and CI checks, but not a full AOSP source checkout and compile. The reusable preflight checks Linux x86_64, 64 GiB RAM, 400 GiB free before source sync and at least 150 GiB free after sync.
 
-The full AOSP build path now has a reusable preflight script. It checks Linux x86_64, at least 64 GiB RAM, 400 GiB free before source sync and at least 150 GiB free after sync.
+## Milestone 1 — mobile ARM64 GSI product
 
-## Milestone 1 — pin AOSP and select the correct emulator product
+**Configuration prepared; full AOSP graph check pending.**
 
-**Completed in the repository.**
+The project is pinned to Android 17 QPR2, branch `android17-qpr2-release`, SDK 37.2. LYRO now registers `lyro_gsi_arm64-userdebug`, inheriting AOSP's `gsi_arm64` base. The existing x86_64 emulator product remains secondary.
 
-The source is pinned to Android 17 QPR2, branch `android17-qpr2-release`, SDK 37.2. The earlier product base `sdk_phone_x86_64.mk` was removed upstream. LYRO now inherits the modern Goldfish 64-bit product `device/generic/goldfish/64bitonly/product/sdk_phone64_x86_64.mk`, with device `emulator64_x86_64`.
+New mobile files:
+- `build/aosp-gsi-source.env` — pinned mobile target.
+- `vendor/lyro/products/lyro_gsi_arm64.mk` — GSI product definition.
+- `tools/integrate-lyro-gsi.sh` — branch/product/overlay validation, integration and `m nothing` / full build.
+- `tools/build-lyro-gsi.sh` — full source sync and GSI build.
+- `tools/package-lyro-gsi.sh` — system partition package, source lock and checksums.
+- `.github/workflows/lyro-aosp-image.yml` — manual mobile GSI build and prerelease publication.
 
-The integration script checks the AOSP Goldfish product registry and device tree before copying the LYRO layer or entering the build.
+## Milestone 2 — compile and package the mobile image
 
-## Milestone 2 — build and boot the full emulator system
+**Pending a qualified builder.**
 
-**Tooling prepared; complete build not yet run.**
+Still required:
+1. Sync the pinned full AOSP source tree.
+2. Run `m nothing` for `lyro_gsi_arm64-userdebug`.
+3. Fix any real Soong/product/overlay errors produced by that exact branch.
+4. Build the GSI system image.
+5. Inspect image contents and package checksums.
+6. Publish only after the package passes integrity checks.
 
-The repository now has:
-- `tools/check-aosp-build-host.sh` — refuses to start on an undersized machine.
-- `tools/build-lyro-aosp.sh` — initializes/verifies the pinned repo manifest, syncs all AOSP projects, integrates LYRO, builds and calls the packager.
-- `tools/integrate-into-aosp.sh` — validates the modern Goldfish base, selects LYRO and runs `m nothing` or `m -jN`.
-- `tools/run-lyro-emulator.sh` — selects the configured target and starts a locally built emulator image.
-- `tools/package-lyro-image.sh` — gathers partition images and boot files, records the exact source manifest and creates checksums.
+A suitable builder needs roughly 64 GiB RAM and 400 GiB free disk before initial sync. The workflow expects a self-hosted Linux x64 runner labelled `lyro-aosp-builder`; it has not executed a full GSI build yet.
 
-Still required on a qualified Linux build host:
-1. Run the full source sync.
-2. Resolve any AOSP Soong/product/overlay errors produced by the real Android 17 QPR2 build graph.
-3. Complete the LYRO userdebug image build.
-4. Boot it with Android Emulator and run the LYRO boot verifier.
-5. Only then publish the first emulator release.
+## Milestone 3 — validate one real phone
 
-The successful API 35 app smoke tests in GitHub Actions prove the LYRO app layer; they do not prove that the complete Android 17 QPR2 image builds or boots.
+**Not started. Exact model required.**
 
-## Milestone 3 — LYRO experience
+A GSI can run only on a compatible device. Before installation, confirm ARM64, full Project Treble support, original launch version/API, VNDK compatibility, partition layout, AVB and the manufacturer's recovery/install procedure. A generic ARM64 image is not universal firmware.
 
-**In progress.** Implemented in the product layer:
-- Native first-run setup flow.
-- LYRO home screen with clock, date, app discovery, search and launch.
-- Branded Settings hub with functional Android settings intents and native line icons.
-- LYRO color/resource overlays, boot animation, default wallpaper and lock-screen wallpaper link.
-- Initial SystemUI color and Quick Settings tile-order overlays.
-- Gesture-navigation defaults.
+The first real-device test must verify boot, display, touch, Wi-Fi, Bluetooth, audio, telephony, cameras, sensors, charging and suspend/resume. Do not mark the phone supported until these checks pass.
 
-Still to build and validate in the complete AOSP image: deeper lock-screen customization, notification shade and Quick Settings polish, first-party apps and consistent interaction/animation behavior.
+## Milestone 4 — LYRO experience
 
-## Milestone 4 — test and publish a downloadable image
+**Product layer in progress.**
 
-**Release pipeline prepared; waiting for a build machine.**
+Implemented:
+- Native first-run Setup.
+- LYRO Home app with launcher role.
+- Branded Settings hub and native settings intents.
+- Color/resource overlays, default wallpaper, lock-screen wallpaper link and boot animation.
+- Initial SystemUI/Quick Settings configuration.
 
-The intended release is a prerelease GitHub Release containing:
-- x86_64 emulator image ZIP.
-- Exact AOSP `manifest-lock.xml`.
-- Build metadata and run instructions.
-- SHA-256 checksums.
+Still required in a booted GSI and on physical hardware: lock screen polish, notification shade/Quick Settings, first-party apps and consistent interaction/animation behavior.
 
-The packager splits an image archive that exceeds the GitHub per-asset size limit into parts below 2 GiB. It also retains checksums so the downloaded package can be verified after reassembly.
+## Milestone 5 — release and updates
 
-The workflow is manual and targets a self-hosted runner labelled `lyro-aosp-builder`. This runner must be Linux x64 and have the AOSP disk/RAM requirements. It is not currently configured or included in the repository. A standard GitHub-hosted runner is not sufficient for this full build.
+**Release tooling prepared; no mobile image published yet.**
 
-Images are development/test `userdebug` emulator images, not production-signed physical-device packages.
+The download page reads actual GitHub Release assets and will display the ARM64 GSI only after publication. The release includes the image, manifest lock, build metadata and SHA-256 checksums. GitHub Pages still requires the repository's Pages source to be set to GitHub Actions once.
 
-## Milestone 5 — physical-device port
-
-Not started. Select one supported phone only after checking its exact model and variant, bootloader unlock policy, kernel source, device tree and required vendor components. No physical-device compatibility is claimed.
-
-## Web preview
-
-The interactive design preview is `preview/index.html`. The Pages workflow is validated, but the repository does not yet have a GitHub Pages site enabled. Configure **Settings → Pages → Source: GitHub Actions** once in the repository.
+No production signing, OTA system or physical-device compatibility is claimed.
 
 ## Principles
 
-- Do not claim a full OS image until AOSP compiles and the image boots.
-- Do not label an emulator image as a phone installer.
-- Keep the exact AOSP manifest for reproducibility.
+- The mobile GSI is the primary target; emulator images are secondary engineering aids.
+- Do not claim a GSI boots on a phone before testing that exact model and variant.
+- Do not label the Home APK or web preview as a complete OS.
