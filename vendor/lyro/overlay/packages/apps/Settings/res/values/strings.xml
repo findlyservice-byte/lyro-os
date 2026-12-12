@@ -3,6 +3,7 @@
     <!-- Native AOSP Settings app identity for LYRO OS. -->
     <string name="settings_label">LYRO Settings</string>
     <string name="settings_label_launcher">LYRO Settings</string>
+    <string name="build_number">LYRO build number</string>
     <string name="about_settings_summary">Device status, information and LYRO software version</string>
-    <string name="firmware_version">LYRO version</string>
+
 </resources>
