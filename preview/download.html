@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090914">
+<meta name="description" content="Descargas oficiales de LYRO OS. Imágenes de desarrollo AOSP y verificaciones SHA-256.">
+<title>Descargas — LYRO OS</title>
+<style>
+:root{color-scheme:dark;--bg:#090914;--panel:#151526;--panel2:#1d1b32;--line:#ffffff18;--text:#f7f5ff;--muted:#aaa7c1;--violet:#a895ff;--violet2:#7059d6;--green:#76d7b1;--amber:#e5bc78}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#57428b55,transparent 58%),linear-gradient(180deg,#0b0a18,#080811 72%);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}
+.top{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,6vw,88px);background:#090914df;backdrop-filter:blur(20px)}
+.brand{font-weight:850;font-size:15px;letter-spacing:.34em}.brand span{color:var(--violet)}
+.nav{font-size:10px;letter-spacing:.12em;color:#d4cdf5;border:1px solid #a895ff44;padding:10px 14px;border-radius:30px;background:#a895ff0b}
+main{width:min(980px,calc(100% - 36px));margin:0 auto;padding:66px 0 70px}
+.eyebrow{font-size:10px;font-weight:750;letter-spacing:.25em;color:var(--violet);text-transform:uppercase}
+h1{font-size:clamp(35px,6vw,58px);letter-spacing:-.065em;line-height:1.04;font-weight:650;margin:15px 0 14px}
+.lead{max-width:640px;color:var(--muted);font-size:15px;line-height:1.7;margin:0}
+.release{margin-top:42px;border:1px solid #a895ff38;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#201c39e8,#111120f5 65%);box-shadow:0 25px 90px #0006}
+.release-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:22px 24px;border-bottom:1px solid var(--line)}
+.release-head b{font-size:13px;letter-spacing:.05em}
+.status{font-size:9px;letter-spacing:.12em;text-transform:uppercase;border:1px solid #e5bc7855;color:var(--amber);background:#e5bc780f;padding:8px 11px;border-radius:30px;white-space:nowrap}
+.release-body{padding:27px 24px 25px}
+.version{font-size:23px;letter-spacing:-.035em;font-weight:650;margin:0 0 9px}
+.status-copy{font-size:13px;line-height:1.65;color:#c0bdd2;max-width:690px;margin:0}
+.downloads{display:grid;gap:9px;margin-top:22px}
+.asset{display:flex;align-items:center;justify-content:space-between;gap:15px;border:1px solid #ffffff20;background:#ffffff09;padding:14px 15px;border-radius:13px;transition:border-color .18s,background .18s}
+.asset:hover{border-color:#a895ff88;background:#a895ff13}
+.asset-name{font-size:11px;font-weight:650;overflow-wrap:anywhere}
+.asset-meta{font-size:10px;color:var(--muted);margin-top:4px}
+.asset-action{flex:none;color:#d3c9ff;font-size:10px;letter-spacing:.06em}
+.no-assets{margin-top:21px;padding:16px;border:1px dashed #e5bc7850;background:#e5bc7809;border-radius:14px}
+.no-assets b{display:block;color:#f0d7ae;font-size:12px;margin-bottom:6px}
+.no-assets p{margin:0;color:#c4bdad;font-size:11px;line-height:1.65}
+.action-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:11px;padding:12px 16px;font-size:10px;font-weight:700;letter-spacing:.08em;border:1px solid #a895ff55;background:#8c76e52a;color:#eee9ff}
+.button.secondary{background:#ffffff08;border-color:#ffffff20;color:#d0ccdf}
+.button:hover{filter:brightness(1.15)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:19px}
+.card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#19182a,#11111d);padding:21px}
+.card-icon{height:34px;width:34px;border-radius:11px;display:grid;place-items:center;background:#a895ff1b;border:1px solid #a895ff30;color:#c7bcff;font-size:16px;margin-bottom:15px}
+.card h2{font-size:14px;margin:0 0 8px;letter-spacing:-.02em}
+.card p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
+.note{border-top:1px solid var(--line);margin-top:24px;padding-top:20px;color:#8f8ca7;font-size:10px;line-height:1.8}
+.note strong{color:#d8d3ec}
+footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77748d;font-size:9px;letter-spacing:.16em}
+@media(max-width:620px){main{padding-top:45px}.grid{grid-template-columns:1fr}.release-head{align-items:flex-start;flex-direction:column}.release-body{padding:22px 17px}.asset{align-items:flex-start}.asset-action{padding-top:2px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">LYRO<span>.</span></a>
+  <a class="nav" href="https://github.com/findlyservice-byte/lyro-os/releases">GITHUB RELEASES ↗</a>
+</header>
+<main>
+  <div class="eyebrow">LYRO OS / CENTRO DE DESCARGAS</div>
+  <h1>Tu sistema.<br>Cuando esté listo.</h1>
+  <p class="lead">Aquí se publicarán las imágenes completas de LYRO OS, con sus archivos de verificación y las instrucciones de arranque. Esta página consulta las publicaciones oficiales del repositorio; no muestra enlaces inventados ni versiones de prueba como si fueran el sistema completo.</p>
+
+  <section class="release" aria-live="polite">
+    <div class="release-head">
+      <b>VERSIÓN ESTABLECIDA · ANDROID 17 QPR2</b>
+      <span class="status" id="releaseStatus">COMPROBANDO VERSIONES…</span>
+    </div>
+    <div class="release-body">
+      <h2 class="version" id="versionTitle">LYRO OS · x86_64</h2>
+      <p class="status-copy" id="releaseCopy">Consultando las publicaciones de GitHub para localizar la primera imagen completa de LYRO OS.</p>
+      <div id="noAssets" class="no-assets" hidden>
+        <b>La primera imagen completa aún no está publicada.</b>
+        <p>La compilación AOSP completa y su prueba de arranque siguen pendientes. El proyecto ya contiene el proceso para compilar, empaquetar y publicar el sistema, pero todavía no existe un ZIP arrancable que puedas descargar. No confundas esta versión con el APK de inicio ni con la vista previa web.</p>
+      </div>
+      <div id="assetList" class="downloads"></div>
+      <div class="action-row">
+        <a class="button secondary" href="https://github.com/findlyservice-byte/lyro-os/releases">VER TODAS LAS PUBLICACIONES ↗</a>
+        <a class="button secondary" href="https://github.com/findlyservice-byte/lyro-os">CÓDIGO FUENTE ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <article class="card">
+      <div class="card-icon">◈</div>
+      <h2>Qué se descarga</h2>
+      <p>La primera versión está prevista como una imagen AOSP completa para Android Emulator x86_64: particiones del sistema, archivos de arranque, manifiesto exacto de fuentes y guía para ejecutarla.</p>
+    </article>
+    <article class="card">
+      <div class="card-icon">⌁</div>
+      <h2>Verificación SHA-256</h2>
+      <p>Cada publicación incluirá sumas SHA-256 para comprobar que el archivo descargado coincide con el paquete generado. Si se divide en partes, también habrá un listado de checksums para esas partes.</p>
+    </article>
+    <article class="card">
+      <div class="card-icon">▣</div>
+      <h2>Compatibilidad inicial</h2>
+      <p>La primera imagen será exclusivamente para un emulador Android de 64 bits. No es un instalador para móviles, no se puede flashear en un teléfono y no promete compatibilidad con hardware físico.</p>
+    </article>
+    <article class="card">
+      <div class="card-icon">⚙</div>
+      <h2>Versión de desarrollo</h2>
+      <p>La primera publicación será userdebug para pruebas. No estará firmada como versión de producción y no debe utilizarse como sistema principal de un teléfono.</p>
+    </article>
+  </div>
+  <div class="note"><strong>Transparencia del proyecto:</strong> la interfaz web y el APK nativo son componentes del desarrollo, no el sistema operativo completo. El estado de esta página solo cambiará cuando GitHub tenga una publicación con el paquete de imagen AOSP real.</div>
+</main>
+<footer>LYRO OS · FIRST LIGHT · DESCARGAS OFICIALES</footer>
+<script>
+(function(){
+  const endpoint = "https://api.github.com/repos/findlyservice-byte/lyro-os/releases?per_page=30";
+  const prefix = "LYRO-OS-Android-17-QPR2-x86_64-userdebug";
+  const statusEl = document.getElementById("releaseStatus");
+  const titleEl = document.getElementById("versionTitle");
+  const copyEl = document.getElementById("releaseCopy");
+  const noneEl = document.getElementById("noAssets");
+  const listEl = document.getElementById("assetList");
+  function size(bytes){
+    if(!Number.isFinite(bytes)) return "";
+    const units = ["B","KB","MB","GB"];
+    let value = bytes, unit = 0;
+    while(value >= 1024 && unit < units.length - 1){ value /= 1024; unit++; }
+    return value.toFixed(unit > 0 ? 1 : 0) + " " + units[unit];
+  }
+  function showUnavailable(message, label){
+    statusEl.textContent = label || "PENDIENTE";
+    statusEl.style.borderColor = "#e5bc7855";
+    statusEl.style.color = "#e5bc78";
+    copyEl.textContent = message || "Todavía no hay una imagen AOSP completa publicada para descargar.";
+    noneEl.hidden = false;
+  }
+  function addAsset(asset){
+    const row = document.createElement("a");
+    row.className = "asset";
+    row.href = asset.browser_download_url;
+    row.target = "_blank";
+    row.rel = "noopener noreferrer";
+    const left = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "asset-name";
+    name.textContent = asset.name;
+    const meta = document.createElement("div");
+    meta.className = "asset-meta";
+    meta.textContent = size(asset.size);
+    left.append(name, meta);
+    const action = document.createElement("span");
+    action.className = "asset-action";
+    action.textContent = "DESCARGAR ↗";
+    row.append(left, action);
+    listEl.appendChild(row);
+  }
+  fetch(endpoint, {headers:{Accept:"application/vnd.github+json"}})
+    .then(function(response){
+      if(!response.ok) throw new Error("GitHub respondió " + response.status);
+      return response.json();
+    })
+    .then(function(releases){
+      const release = releases.find(function(item){
+        if(item.draft) return false;
+        const names = (item.assets || []).map(function(asset){ return asset.name; });
+        return names.some(function(name){ return name === prefix + ".zip" || /^LYRO-OS-Android-17-QPR2-x86_64-userdebug\.zip\.part-\d+$/.test(name); });
+      });
+      if(!release){
+        showUnavailable("La publicación automática está preparada, pero la compilación completa y el arranque de verificación todavía no han generado una imagen descargable.");
+        return;
+      }
+      const assets = (release.assets || []).filter(function(asset){ return asset.name.indexOf(prefix) === 0; });
+      const order = function(asset){
+        if(asset.name === prefix + ".zip") return 0;
+        if(/\.zip\.part-\d+$/.test(asset.name)) return 1;
+        if(asset.name.endsWith(".parts.sha256")) return 2;
+        if(asset.name.endsWith(".zip.sha256")) return 3;
+        return 4;
+      };
+      assets.sort(function(a,b){ const diff = order(a)-order(b); return diff || a.name.localeCompare(b.name); });
+      if(!assets.length){ showUnavailable(); return; }
+      noneEl.hidden = true;
+      statusEl.textContent = "IMAGEN PUBLICADA";
+      statusEl.style.borderColor = "#76d7b166";
+      statusEl.style.color = "#76d7b1";
+      titleEl.textContent = release.name || release.tag_name;
+      const date = release.published_at ? new Date(release.published_at).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}) : "";
+      copyEl.textContent = "Publicada " + date + ". Versión de desarrollo AOSP userdebug para emulador x86_64. Descarga el archivo de imagen y conserva los ficheros SHA-256 para verificarlo.";
+      assets.forEach(addAsset);
+      if(assets.some(function(asset){ return asset.name.indexOf(".zip.part-") !== -1; })){
+        const partNote = document.createElement("p");
+        partNote.className = "asset-meta";
+        partNote.textContent = "El ZIP está dividido en partes. Descarga todas las partes numeradas y el archivo .zip.sha256; vuelve a unirlas en orden antes de verificar el ZIP.";
+        listEl.appendChild(partNote);
+      }
+    })
+    .catch(function(error){
+      showUnavailable("No se pudo consultar GitHub ahora mismo (" + error.message + "). Puedes abrir la página oficial de publicaciones directamente.", "SIN CONEXIÓN");
+    });
+})();
+</script>
+</body>
+</html>
