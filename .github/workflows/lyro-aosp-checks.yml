@@ -6,7 +6,9 @@ on:
     paths:
       - "vendor/lyro/**"
       - "tools/**"
+      - "build/**"
       - ".github/workflows/lyro-aosp-checks.yml"
+      - ".github/workflows/lyro-aosp-image.yml"
   pull_request:
     paths:
       - "vendor/lyro/**"
@@ -49,6 +51,9 @@ jobs:
           bash -n tools/package-lyro-image.sh
           bash -n tools/check-aosp-build-host.sh
           bash -n tools/run-lyro-emulator.sh
+          bash -n tools/integrate-lyro-gsi.sh
+          bash -n tools/build-lyro-gsi.sh
+          bash -n tools/package-lyro-gsi.sh
 
       - name: Check Python generator syntax
         run: python -m py_compile tools/create-bootanimation.py tools/create-lyro-wallpaper.py
@@ -170,4 +175,11 @@ jobs:
           grep -q 'Settings.ACTION_WIFI_SETTINGS' vendor/lyro/apps/LyroHome/src/com/lyro/home/SettingsActivity.java
           grep -q 'ro.setupwizard.mode' tools/verify-lyro-boot.sh
           grep -q 'quick_settings_tiles_default' vendor/lyro/overlay/frameworks/base/packages/SystemUI/res/values/config.xml
+          grep -q 'lyro_gsi_arm64-userdebug' vendor/lyro/AndroidProducts.mk
+          grep -q '$(SRC_TARGET_DIR)/gsi_arm64.mk' vendor/lyro/products/lyro_gsi_arm64.mk
+          grep -q 'PRODUCT_DEVICE := gsi_arm64' vendor/lyro/products/lyro_gsi_arm64.mk
+          grep -q 'LYRO_AOSP_PRODUCT="lyro_gsi_arm64"' build/aosp-gsi-source.env
+          grep -q 'LYRO_AOSP_DEVICE="gsi_arm64"' build/aosp-gsi-source.env
+          grep -q 'package-lyro-gsi.sh' tools/build-lyro-gsi.sh
+          grep -q 'system.img' tools/package-lyro-gsi.sh
           echo "LYRO AOSP product and launcher checks passed"
