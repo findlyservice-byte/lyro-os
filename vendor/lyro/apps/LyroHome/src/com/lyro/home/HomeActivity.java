@@ -22,6 +22,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextClock;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -403,6 +404,9 @@ public final class HomeActivity extends Activity {
                         startActivity(launch);
                     } catch (Exception ignored) {
                         // An app can disappear between enumeration and launch.
+                        Toast.makeText(HomeActivity.this,
+                                "No se pudo abrir esta aplicación.",
+                                Toast.LENGTH_SHORT).show();
                     }
                 }
             });
