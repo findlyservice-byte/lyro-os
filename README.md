@@ -46,7 +46,9 @@ The modern Android 17 QPR2 ARM64 GSI build is retained as a separate future targ
 
 Use a dedicated Linux x86_64 build host with JDK 8 and Google's repo launcher. The source branch is LineageOS cm-14.1; this is an old Android 7.1.2 development base, not a modern security-maintained release.
 
-After confirming the actual device model and preparing the matching proprietary vendor files, use the new script tools/build-lyro-grand-prime.sh with the environment variable LYRO_SAMSUNG_MODEL set to SM-G530MU.
+After confirming the actual device model and preparing the three matching proprietary vendor sets, use tools/build-lyro-grand-prime.sh with LYRO_SAMSUNG_MODEL set to SM-G530MU.
+
+A manual release workflow is also defined in [.github/workflows/lyro-grand-prime-test.yml](.github/workflows/lyro-grand-prime-test.yml). It requires a dedicated self-hosted Linux builder labelled lyro-g530mu-builder, JDK 8, the repo launcher and a persistent source checkout containing the three correctly sourced vendor sets. The push-triggered workflow check only validates this automation; it does not compile Android. The ROM build is not run on the standard GitHub-hosted runner.
 
 The build script checks the exact device tree, 32-bit ARM board configuration and kernel source. It intentionally stops when the matching file vendor/samsung/gprimeltezt/gprimeltezt-vendor.mk is missing. Those proprietary components must come from the exact supported phone or its matching stock firmware; they are not fabricated by LYRO.
 
