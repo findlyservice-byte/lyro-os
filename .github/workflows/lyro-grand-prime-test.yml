@@ -35,7 +35,7 @@ jobs:
           set -Eeuo pipefail
           mkdir -p "$GITHUB_WORKSPACE"
           find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          curl --retry 5 --retry-all-errors --retry-delay 3 --retry-max-time 120 \
+          curl --location --retry 5 --retry-all-errors --retry-delay 3 --retry-max-time 120 \
             --fail --silent --show-error \
             --header "Authorization: Bearer $GH_TOKEN" \
             --header "Accept: application/vnd.github+json" \
