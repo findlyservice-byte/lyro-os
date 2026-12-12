@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
     <remote name="lineage" fetch="https://github.com/LineageOS/" />
+    <remote name="galaxy" fetch="https://github.com/Galaxy-MSM8916/" />
 
-    <project name="android_device_samsung_gprimeltexx"
-             path="device/samsung/gprimeltexx"
-             remote="lineage" revision="cm-14.1" />
+    <project name="android_device_samsung_gprimeltezt"
+             path="device/samsung/gprimeltezt"
+             remote="galaxy" revision="cm-14.1" />
     <project name="android_device_samsung_gprimelte-common"
              path="device/samsung/gprimelte-common"
-             remote="lineage" revision="cm-14.1" />
+             remote="galaxy" revision="cm-14.1" />
     <project name="android_device_samsung_msm8916-common"
              path="device/samsung/msm8916-common"
-             remote="lineage" revision="cm-14.1" />
+             remote="galaxy" revision="cm-14.1" />
     <project name="android_device_samsung_qcom-common"
              path="device/samsung/qcom-common"
              remote="lineage" revision="cm-14.1" />
@@ -31,5 +32,5 @@
              remote="lineage" revision="cm-14.1" />
     <project name="android_kernel_samsung_msm8916"
              path="kernel/samsung/msm8916"
-             remote="lineage" revision="cm-14.1" />
+             remote="galaxy" revision="cm-14.1" />
 </manifest>
