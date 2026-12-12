@@ -68,6 +68,9 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
+          import struct
+          import subprocess
+          import sys
           import xml.etree.ElementTree as ET
 
           legacy_wallpaper = Path("vendor/lyro/legacy/overlay/frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png")
