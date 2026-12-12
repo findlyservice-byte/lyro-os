@@ -37,6 +37,7 @@ fi
 
 mkdir -p "${AOSP_ROOT}"
 AOSP_ROOT="$(cd -- "${AOSP_ROOT}" && pwd)"
+cd "${AOSP_ROOT}"
 
 # Fail before the initial sync if the host does not have the full checkout
 # budget. This is deliberately not attempted on standard GitHub-hosted runners.
@@ -73,15 +74,13 @@ else
         exit 3
     fi
     echo "Initializing ${AOSP_PLATFORM_RELEASE} from ${AOSP_MANIFEST_BRANCH}..."
-    repo -C "${AOSP_ROOT}" init \
-        --manifest-url "${AOSP_MANIFEST_URL}" \
-        --manifest-branch "${AOSP_MANIFEST_BRANCH}" \
-        --partial-clone -c
+    repo init -u "${AOSP_MANIFEST_URL}" -b "${AOSP_MANIFEST_BRANCH}" --partial-clone -c
 fi
 
 echo "Syncing complete AOSP source (jobs: ${AOSP_SYNC_JOBS})..."
-repo -C "${AOSP_ROOT}" sync -c -j"${AOSP_SYNC_JOBS}"
+repo sync -c -j"${AOSP_SYNC_JOBS}"
 
+cd "${REPO_ROOT}"
 bash "${REPO_ROOT}/tools/check-aosp-build-host.sh" "${AOSP_ROOT}" --after-sync
 
 echo "Integrating LYRO and compiling ${LYRO_AOSP_PRODUCT}-${LYRO_AOSP_VARIANT}..."
