@@ -574,6 +574,9 @@ jobs:
           legacy_shared = (base / "lyro-grand-prime.mk").read_text()
           if "DEVICE_PACKAGE_OVERLAYS += vendor/lyro/legacy/overlay" not in legacy_shared:
               raise SystemExit("The Android 7 LYRO visual overlays are not enabled for the device")
+          legacy_wallpaper_config = ET.parse(base / "legacy/overlay/frameworks/base/core/res/res/values/config.xml").getroot()
+          if not any(item.get("name") == "default_lock_wallpaper" and (item.text or "").strip() == "@drawable/default_wallpaper" for item in legacy_wallpaper_config.findall("item")):
+              raise SystemExit("Grand Prime lock screen does not use the generated LYRO wallpaper")
           if "bootanimation.zip:system/media/bootanimation.zip" not in legacy_shared:
               raise SystemExit("The legacy product does not install the LYRO boot animation")
 
@@ -627,7 +630,7 @@ jobs:
                         'GP_PRODUCT="lyro_gprimeltezt"', 'GP_ARCH="arm"',
                         'GP_CPU_ABI="armeabi-v7a"',
                         'GP_KERNEL_DEFCONFIG="msm8916_sec_fortuna_chnzt_defconfig"',
-                        'GP_VENDOR_FILE="vendor/samsung/gprimeltezt/gprimeltezt-vendor.mk"'):
+                        'GP_VENDOR_FILE="vendor/samsung/gprimeltezt/gprimeltezt-vendor.mk"', 'GP_COMMON_VENDOR_FILE="vendor/samsung/gprimelte-common/gprimelte-common-vendor.mk"'):
               if entry not in profile:
                   raise SystemExit("Missing verified Grand Prime profile setting: " + entry)
 
