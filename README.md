@@ -8,14 +8,14 @@ The first legacy port is being prepared for the **Samsung Galaxy Grand Prime LTE
 
 The only researched candidate currently configured in this repository is:
 
-- Exact model: **SM-G530FZ**
-- Device codename: **gprimeltexx**
+- Exact model: **SM-G530MU**
+- Device codename: **gprimeltezt**
 - Source base: **LineageOS 14.1 / Android 7.1.2**
 - Architecture: **32-bit ARMv7 (armeabi-v7a)**
 - Platform family: Qualcomm MSM8916 / Snapdragon 410
 - Memory profile: low-RAM mode, intended for 1 GB devices
 
-The upstream device tree identifies SM-G530FZ and provides the matching device/kernel configuration. It does not prove that every Galaxy Grand Prime 4G variant is compatible. The model number must be checked under **Settings → About phone → Model number** before building or testing. The build scripts stop unless the model is exactly SM-G530FZ.
+The upstream device tree identifies SM-G530MU and provides the matching device/kernel configuration. It does not prove that every Galaxy Grand Prime 4G variant is compatible. The model number must be checked under **Settings → About phone → Model number** before building or testing. The build scripts stop unless the model is exactly SM-G530MU.
 
 Device notes and source references: [Samsung Galaxy Grand Prime port](docs/devices/SAMSUNG-GALAXY-GRAND-PRIME.md).
 
@@ -23,7 +23,7 @@ Device notes and source references: [Samsung Galaxy Grand Prime port](docs/devic
 
 - [x] LYRO Home, first-run Setup, branded Settings and original UI resources.
 - [x] Legacy Android 7 build module and manifest added for LYRO Home.
-- [x] Device-specific product profile added for candidate SM-G530FZ.
+- [x] Device-specific product profile added for candidate SM-G530MU.
 - [x] Pinned LineageOS 14.1 manifest entries for the Grand Prime device trees and kernel.
 - [x] Model guard added to prevent selecting a different Grand Prime variant by mistake.
 - [x] Low-RAM launcher path added: avoid loading large wallpaper textures and use a 3-column app grid.
@@ -34,7 +34,7 @@ Device notes and source references: [Samsung Galaxy Grand Prime port](docs/devic
 - [ ] Boot and test the resulting ROM on that exact phone.
 - [ ] Publish a test ZIP only after build and package validation.
 
-> **Current reality:** the repository contains preparation and build tooling for the SM-G530FZ candidate. No Grand Prime ROM has been compiled, booted or published yet. The preview and standalone launcher APK are not a complete OS.
+> **Current reality:** the repository contains preparation and build tooling for the SM-G530MU candidate. No Grand Prime ROM has been compiled, booted or published yet. The preview and standalone launcher APK are not a complete OS.
 
 ## Why this phone needs a separate legacy port
 
@@ -42,15 +42,15 @@ The Grand Prime generation predates Project Treble, so the Android 17 ARM64 GSI 
 
 The modern Android 17 QPR2 ARM64 GSI build is retained as a separate future target for compatible Treble phones. **It is not the download for the Galaxy Grand Prime.**
 
-## Build the SM-G530FZ candidate
+## Build the SM-G530MU candidate
 
 Use a dedicated Linux x86_64 build host with JDK 8 and Google's repo launcher. The source branch is LineageOS cm-14.1; this is an old Android 7.1.2 development base, not a modern security-maintained release.
 
-After confirming the actual device model and preparing the matching proprietary vendor files, use the new script tools/build-lyro-grand-prime.sh with the environment variable LYRO_SAMSUNG_MODEL set to SM-G530FZ.
+After confirming the actual device model and preparing the matching proprietary vendor files, use the new script tools/build-lyro-grand-prime.sh with the environment variable LYRO_SAMSUNG_MODEL set to SM-G530MU.
 
-The build script checks the exact device tree, 32-bit ARM board configuration and kernel source. It intentionally stops when the matching file vendor/samsung/gprimeltexx/gprimeltexx-vendor.mk is missing. Those proprietary components must come from the exact supported phone or its matching stock firmware; they are not fabricated by LYRO.
+The build script checks the exact device tree, 32-bit ARM board configuration and kernel source. It intentionally stops when the matching file vendor/samsung/gprimeltezt/gprimeltezt-vendor.mk is missing. Those proprietary components must come from the exact supported phone or its matching stock firmware; they are not fabricated by LYRO.
 
-Packaging creates LYRO-OS-Grand-Prime-SM-G530FZ-test.zip, a SHA-256 file and a locked source manifest. A successful compile alone does not mean the ROM boots or that Wi-Fi, mobile network, cameras, audio and sensors work.
+Packaging creates LYRO-OS-Grand-Prime-SM-G530MU-test.zip, a SHA-256 file and a locked source manifest. A successful compile alone does not mean the ROM boots or that Wi-Fi, mobile network, cameras, audio and sensors work.
 
 See the [Grand Prime build guide](docs/devices/SAMSUNG-GALAXY-GRAND-PRIME.md).
 
