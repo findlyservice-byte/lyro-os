@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090914">
-<meta name="description" content="Descargas oficiales de LYRO OS. Imágenes de desarrollo AOSP y verificaciones SHA-256.">
+<meta name="description" content="Descargas oficiales de LYRO OS. ROM de pruebas para el candidato Samsung Galaxy Grand Prime SM-G530FZ.">
 <title>Descargas — LYRO OS</title>
 <style>
 :root{color-scheme:dark;--bg:#090914;--panel:#151526;--panel2:#1d1b32;--line:#ffffff18;--text:#f7f5ff;--muted:#aaa7c1;--violet:#a895ff;--violet2:#7059d6;--green:#76d7b1;--amber:#e5bc78}
@@ -57,19 +57,19 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
 <main>
   <div class="eyebrow">LYRO OS / CENTRO DE DESCARGAS</div>
   <h1>Tu sistema.<br>Cuando esté listo.</h1>
-  <p class="lead">Aquí se publicarán las imágenes completas de LYRO OS, con sus archivos de verificación y las instrucciones de arranque. Esta página consulta las publicaciones oficiales del repositorio; no muestra enlaces inventados ni presenta el prototipo o el APK como el sistema móvil completo.</p>
+  <p class="lead">Aquí se publicará el paquete de pruebas de LYRO para el candidato Galaxy Grand Prime LTE SM-G530FZ, cuando exista una compilación real. La variante exacta del teléfono debe confirmarse antes de considerar cualquier ROM. Esta página solo consulta publicaciones oficiales y no muestra descargas inventadas.</p>
 
   <section class="release" aria-live="polite">
     <div class="release-head">
-      <b>VERSIÓN ESTABLECIDA · ANDROID 17 QPR2</b>
+      <b>EDICIÓN MÓVIL · GALAXY GRAND PRIME</b>
       <span class="status" id="releaseStatus">COMPROBANDO VERSIONES…</span>
     </div>
     <div class="release-body">
-      <h2 class="version" id="versionTitle">LYRO OS · ARM64 GSI</h2>
-      <p class="status-copy" id="releaseCopy">Consultando las publicaciones oficiales para localizar la primera GSI móvil ARM64 de LYRO OS.</p>
+      <h2 class="version" id="versionTitle">LYRO OS · GRAND PRIME LTE</h2>
+      <p class="status-copy" id="releaseCopy">Consultando las publicaciones oficiales para localizar el primer paquete de pruebas LYRO para SM-G530FZ.</p>
       <div id="noAssets" class="no-assets" hidden>
-        <b>La primera imagen móvil aún no está publicada.</b>
-        <p>La compilación AOSP ARM64 todavía está pendiente y aún no hemos validado LYRO en un modelo físico concreto. El proyecto ya contiene el proceso para compilar, empaquetar y publicar la GSI, pero todavía no existe un ZIP móvil descargable. No confundas esta versión con el APK de inicio ni con la vista previa web.</p>
+        <b>La ROM de pruebas para Grand Prime aún no está publicada.</b>
+        <p>El port específico para SM-G530FZ todavía no se ha compilado ni probado en un teléfono. Además, aún falta confirmar que tu Grand Prime sea exactamente ese modelo y preparar sus componentes propietarios. No uses una ROM de otra variante ni confundas el APK de inicio o la vista previa web con el sistema completo.</p>
       </div>
       <div id="assetList" class="downloads"></div>
       <div class="action-row">
@@ -83,7 +83,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
     <article class="card">
       <div class="card-icon">◈</div>
       <h2>Qué se descarga</h2>
-      <p>La primera versión está prevista como una imagen GSI ARM64 basada en AOSP, pensada para móviles compatibles. Incluirá la partición de sistema de LYRO, los archivos adicionales que genere AOSP, el manifiesto exacto de fuentes y una guía de compatibilidad.</p>
+      <p>El paquete previsto es una ROM específica para el SM-G530FZ basada en LineageOS 14.1 / Android 7.1.2 y ARMv7 de 32 bits. Incluirá el ZIP de pruebas, el manifiesto exacto de fuentes y una suma SHA-256. No es una GSI universal.</p>
     </article>
     <article class="card">
       <div class="card-icon">⌁</div>
@@ -98,16 +98,17 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
     <article class="card">
       <div class="card-icon">⚙</div>
       <h2>Versión de desarrollo</h2>
-      <p>La primera publicación será userdebug para pruebas. No estará firmada como versión de producción ni certificada por CTS; no debe utilizarse como sistema principal de un teléfono.</p>
+      <p>El paquete, si llega a compilarse, será una versión experimental userdebug sobre Android 7.1.2, una plataforma obsoleta sin parches de seguridad actuales. No debe tratarse como un sistema seguro para uso diario.</p>
     </article>
   </div>
   <div class="note"><strong>Transparencia del proyecto:</strong> la interfaz web y el APK nativo son componentes del desarrollo, no el sistema operativo completo. El estado de esta página solo cambiará cuando GitHub tenga una publicación con el paquete de imagen AOSP real.</div>
 </main>
-<footer>LYRO OS · FIRST LIGHT · DESCARGAS OFICIALES</footer>
+<footer>LYRO OS · GRAND PRIME · DESCARGAS DE PRUEBA</footer>
 <script>
 (function(){
   const endpoint = "https://api.github.com/repos/findlyservice-byte/lyro-os/releases?per_page=30";
-  const prefix = "LYRO-OS-Android-17-QPR2-GSI-ARM64-userdebug";
+  const archiveName = "LYRO-OS-Grand-Prime-SM-G530FZ-test.zip";
+  const prefix = "LYRO-OS-Grand-Prime-SM-G530FZ";
   const statusEl = document.getElementById("releaseStatus");
   const titleEl = document.getElementById("versionTitle");
   const copyEl = document.getElementById("releaseCopy");
@@ -124,7 +125,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
     statusEl.textContent = label || "PENDIENTE";
     statusEl.style.borderColor = "#e5bc7855";
     statusEl.style.color = "#e5bc78";
-    copyEl.textContent = message || "Todavía no hay una imagen GSI móvil ARM64 publicada para descargar.";
+    copyEl.textContent = message || "Todavía no hay una ROM de pruebas del Grand Prime publicada para descargar.";
     noneEl.hidden = false;
   }
   function addAsset(asset){
@@ -173,19 +174,14 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
       assets.sort(function(a,b){ const diff = order(a)-order(b); return diff || a.name.localeCompare(b.name); });
       if(!assets.length){ showUnavailable(); return; }
       noneEl.hidden = true;
-      statusEl.textContent = "IMAGEN PUBLICADA";
-      statusEl.style.borderColor = "#76d7b166";
-      statusEl.style.color = "#76d7b1";
+      statusEl.textContent = "PAQUETE DE PRUEBA";
+      statusEl.style.borderColor = "#e5bc7855";
+      statusEl.style.color = "#e5bc78";
       titleEl.textContent = release.name || release.tag_name;
       const date = release.published_at ? new Date(release.published_at).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}) : "";
-      copyEl.textContent = "Publicada " + date + ". Versión de desarrollo AOSP userdebug para móvil ARM64 compatible. Descarga la GSI y conserva los ficheros SHA-256 para verificarla.";
+      copyEl.textContent = "Publicado " + date + ". Paquete experimental para el modelo SM-G530FZ. La publicación no certifica el arranque ni la compatibilidad con otras variantes; confirma el código de modelo y consulta las notas antes de usarlo.";
       assets.forEach(addAsset);
-      if(assets.some(function(asset){ return asset.name.indexOf(".zip.part-") !== -1; })){
-        const partNote = document.createElement("p");
-        partNote.className = "asset-meta";
-        partNote.textContent = "El ZIP está dividido en partes. Descarga todas las partes numeradas y el archivo .zip.sha256; vuelve a unirlas en orden antes de verificar el ZIP.";
-        listEl.appendChild(partNote);
-      }
+
     })
     .catch(function(error){
       showUnavailable("No se pudo consultar GitHub ahora mismo (" + error.message + "). Puedes abrir la página oficial de publicaciones directamente.", "SIN CONEXIÓN");
