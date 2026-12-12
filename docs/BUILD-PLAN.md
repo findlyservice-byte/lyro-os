@@ -12,7 +12,7 @@ The commercial model name is not enough to select firmware. The first configured
 
 Research identified the following upstream source projects:
 
-- LineageOS/android_device_samsung_gprimeltezt
+- Galaxy-MSM8916/android_device_samsung_gprimeltezt
 - Galaxy-MSM8916/android_device_samsung_gprimelte-common
 - Galaxy-MSM8916/android_device_samsung_msm8916-common
 - LineageOS/android_device_samsung_qcom-common
