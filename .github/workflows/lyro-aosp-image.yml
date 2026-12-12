@@ -1,4 +1,4 @@
-name: Build and publish LYRO AOSP emulator image
+name: Build and publish LYRO mobile ARM64 GSI
 
 on:
   workflow_dispatch:
@@ -18,12 +18,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: lyro-aosp-image-release
+  group: lyro-aosp-shared-source-build
   cancel-in-progress: false
 
 jobs:
   build-and-release:
-    name: Build full AOSP image and publish GitHub Release
+    name: Build full LYRO mobile GSI and publish download
     runs-on: [self-hosted, linux, x64, lyro-aosp-builder]
     timeout-minutes: 360
     env:
@@ -40,10 +40,10 @@ jobs:
         run: |
           set -Eeuo pipefail
           for tool in repo git python3 java zip sha256sum gh; do
-            if ! command -v "${tool}" >/dev/null 2>&1; then
+            command -v "${tool}" >/dev/null 2>&1 || {
               echo "ERROR: Required build tool is missing: ${tool}"
               exit 2
-            fi
+            }
           done
           if [[ -d "${AOSP_ROOT}/.repo" ]]; then
             bash tools/check-aosp-build-host.sh "${AOSP_ROOT}" --after-sync
@@ -51,52 +51,55 @@ jobs:
             bash tools/check-aosp-build-host.sh "${AOSP_ROOT}" --before-sync
           fi
 
-      - name: Sync, integrate and build complete LYRO AOSP image
+      - name: Sync, integrate and build LYRO ARM64 mobile GSI
         shell: bash
         run: |
           set -Eeuo pipefail
-          bash tools/build-lyro-aosp.sh
+          bash tools/build-lyro-gsi.sh
 
-      - name: Verify release package and checksums
+      - name: Verify GSI package and checksums
         shell: bash
         run: |
           set -Eeuo pipefail
           shopt -s nullglob
-          ASSETS=("${LYRO_OUTPUT_DIR}"/LYRO-OS-Android-17-QPR2-x86_64-userdebug*)
+          ASSETS=("${LYRO_OUTPUT_DIR}"/LYRO-OS-Android-17-QPR2-GSI-ARM64-userdebug*)
           if [[ "${#ASSETS[@]}" -lt 2 ]]; then
-            echo "ERROR: Image ZIP/chunks and checksum files were not generated."
+            echo "ERROR: Mobile GSI ZIP/parts and checksum files were not generated."
             find "${LYRO_OUTPUT_DIR}" -maxdepth 1 -type f -printf '%f (%s bytes)\n' || true
             exit 3
           fi
           find "${LYRO_OUTPUT_DIR}" -maxdepth 1 -type f -printf '%f (%s bytes)\n' | sort
 
-      - name: Publish prerelease with image assets
+      - name: Publish prerelease with mobile GSI assets
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -Eeuo pipefail
           shopt -s nullglob
-          ASSETS=("${LYRO_OUTPUT_DIR}"/LYRO-OS-Android-17-QPR2-x86_64-userdebug*)
-          if [[ "${#ASSETS[@]}" -eq 0 ]]; then
-            echo "ERROR: No LYRO image assets found."
-            exit 3
-          fi
+          ASSETS=("${LYRO_OUTPUT_DIR}"/LYRO-OS-Android-17-QPR2-GSI-ARM64-userdebug*)
+          [[ "${#ASSETS[@]}" -gt 0 ]] || { echo "ERROR: No LYRO mobile image assets found."; exit 3; }
 
-          TAG="lyro-android17-qpr2-x86_64-dev-${GITHUB_RUN_NUMBER}-attempt-${GITHUB_RUN_ATTEMPT}"
-          NOTES="${RUNNER_TEMP}/lyro-release-notes.md"
+          TAG="lyro-android17-qpr2-gsi-arm64-dev-${GITHUB_RUN_NUMBER}-attempt-${GITHUB_RUN_ATTEMPT}"
+          NOTES="${RUNNER_TEMP}/lyro-mobile-gsi-release-notes.md"
           cat > "${NOTES}" <<'EOF'
-          LYRO OS — Android 17 QPR2 emulator development image
+          LYRO OS — Android 17 QPR2 ARM64 Generic System Image
 
-          This is a userdebug x86_64 emulator build based on the pinned AOSP Android 17 QPR2 branch.
+          Development/test GSI for compatible ARM64 Project Treble phones only.
+          This package contains LYRO's system partition(s); it does not contain
+          or replace the device's bootloader, kernel, vendor firmware or modem.
 
-          It is for development and evaluation in Android Emulator. It is not production-signed, not an OTA update, and not a flashable image for any physical phone.
+          Compatibility must be verified for the exact phone model and regional
+          variant before installation. It is not a universal phone ROM, is not
+          production-signed, is not CTS-certified and is not recommended as a
+          daily-use system. Installation is device-dependent and can erase data.
+          Keep the manufacturer's original firmware and a recovery method.
 
-          Verify the archive using the accompanying SHA-256 files. If the ZIP is split into numbered parts, reassemble all parts in numerical order before checking the ZIP checksum.
+          Verify the archive using the accompanying SHA-256 files.
           EOF
 
           gh release create "${TAG}" "${ASSETS[@]}" \
             --target "${GITHUB_SHA}" \
-            --title "LYRO OS — Android 17 QPR2 x86_64 dev ${GITHUB_RUN_NUMBER}" \
+            --title "LYRO OS — Android 17 QPR2 GSI ARM64 dev ${GITHUB_RUN_NUMBER}" \
             --notes-file "${NOTES}" \
             --prerelease
