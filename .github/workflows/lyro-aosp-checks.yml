@@ -108,7 +108,7 @@ jobs:
               assert description[0] == "240 533 24", description[0]
               frames = [name for name in archive.namelist() if name.endswith(".png")]
               assert len(frames) == 24, len(frames)
-              assert all(archive.read(name).startswith(b"\\x89PNG\\r\\n\\x1a\\n") for name in frames)
+              assert all(archive.read(name).startswith(b"\x89PNG\r\n\x1a\n") for name in frames)
           print("LYRO boot animation archive validated")
           PY
 
