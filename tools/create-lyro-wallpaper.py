@@ -22,9 +22,9 @@ def png_chunk(kind: bytes, data: bytes) -> bytes:
     )
 
 
-def encode_png(rows: list[bytes]) -> bytes:
+def encode_png(rows: list[bytes], width: int, height: int) -> bytes:
     raw = b"".join(b"\x00" + row for row in rows)
-    header = struct.pack(">2I5B", WIDTH, HEIGHT, 8, 2, 0, 0, 0)
+    header = struct.pack(">2I5B", width, height, 8, 2, 0, 0, 0)
     return (
         b"\x89PNG\r\n\x1a\n"
         + png_chunk(b"IHDR", header)
@@ -33,11 +33,11 @@ def encode_png(rows: list[bytes]) -> bytes:
     )
 
 
-def render_wallpaper() -> bytes:
+def render_wallpaper(width: int = WIDTH, height: int = HEIGHT) -> bytes:
     rows: list[bytes] = []
-    for y in range(HEIGHT):
-        t = y / (HEIGHT - 1)
-        row = bytearray(WIDTH * 3)
+    for y in range(height):
+        t = y / (height - 1)
+        row = bytearray(width * 3)
 
         path_a = 0.48 + 0.19 * math.sin(t * 5.2 - 0.85) + 0.055 * (t - 0.5)
         path_b = 0.52 - 0.24 * math.sin(t * 4.7 + 0.25)
@@ -46,8 +46,8 @@ def render_wallpaper() -> bytes:
         ribbon_g = 86.0 * (1.0 - ribbon_mix) + 184.0 * ribbon_mix
         ribbon_b = 247.0 * (1.0 - ribbon_mix) + 246.0 * ribbon_mix
 
-        for x in range(WIDTH):
-            xn = x / (WIDTH - 1)
+        for x in range(width):
+            xn = x / (width - 1)
             da = xn - path_a
             db = xn - path_b
 
@@ -77,16 +77,21 @@ def render_wallpaper() -> bytes:
             row[offset + 2] = min(255, int(b))
 
         rows.append(bytes(row))
-    return encode_png(rows)
+    return encode_png(rows, width, height)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="Destination default_wallpaper.png")
+    parser.add_argument("--width", type=int, default=WIDTH, help="Wallpaper width in pixels (2-4096)")
+    parser.add_argument("--height", type=int, default=HEIGHT, help="Wallpaper height in pixels (2-4096)")
     args = parser.parse_args()
 
+    if not (2 <= args.width <= 4096 and 2 <= args.height <= 4096):
+        parser.error("width and height must each be between 2 and 4096 pixels")
+
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    data = render_wallpaper()
+    data = render_wallpaper(args.width, args.height)
     args.output.write_bytes(data)
 
     with args.output.open("rb") as image:
@@ -94,10 +99,10 @@ def main() -> None:
     if not header.startswith(b"\x89PNG\r\n\x1a\n"):
         raise RuntimeError("Generated wallpaper is not a PNG image")
     width, height = struct.unpack(">II", header[16:24])
-    if (width, height) != (WIDTH, HEIGHT):
+    if (width, height) != (args.width, args.height):
         raise RuntimeError("Generated wallpaper has unexpected dimensions")
 
-    print(f"LYRO default wallpaper generated: {args.output} ({WIDTH}x{HEIGHT})")
+    print(f"LYRO default wallpaper generated: {args.output} ({args.width}x{args.height})")
 
 
 if __name__ == "__main__":
