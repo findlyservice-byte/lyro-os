@@ -11,13 +11,13 @@ MODEL="${LYRO_SAMSUNG_MODEL:-}"
 if [[ -z "${MODEL}" ]]; then
     echo "ERROR: Exact Samsung model code is required."
     echo "Read Settings > About phone > Model number."
-    echo "Candidate currently configured: ${GP_MODEL} (${GP_DEVICE})."
+    echo "Confirmed LYRO device profile: ${GP_MODEL} (${GP_DEVICE})."
     exit 2
 fi
 
 if [[ "${MODEL^^}" != "${GP_MODEL}" ]]; then
     echo "ERROR: ${MODEL} is not supported by this candidate profile."
-    echo "Configured candidate: ${GP_MODEL} (${GP_DEVICE})."
+    echo "Configured device profile: ${GP_MODEL} (${GP_DEVICE})."
     echo "Do not build or install this ROM for another Grand Prime variant."
     exit 3
 fi
