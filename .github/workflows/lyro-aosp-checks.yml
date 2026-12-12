@@ -207,6 +207,7 @@ jobs:
           grep -q 'GP_MODEL="SM-G530MU"' build/grand-prime.env
           grep -q 'GP_DEVICE="gprimeltezt"' build/grand-prime.env
           grep -q 'GP_COMMON_VENDOR_FILE=' build/grand-prime.env
+          grep -q 'GP_SOC_VENDOR_FILE=' build/grand-prime.env
           grep -q 'add_lunch_combo lyro_gprimeltezt-userdebug' vendor/lyro/vendorsetup.sh
           grep -q '$(SRC_TARGET_DIR)/gsi_arm64.mk' vendor/lyro/products/lyro_gsi_arm64.mk
           grep -q 'PRODUCT_DEVICE := gsi_arm64' vendor/lyro/products/lyro_gsi_arm64.mk
