@@ -4,13 +4,13 @@
 
 LYRO OS is an independent mobile operating system with its own visual language, system experience and product identity. The design uses original layouts, icons, sounds, assets and interactions.
 
-## First device candidate: Galaxy Grand Prime LTE
+## First physical device: Galaxy Grand Prime LTE
 
-The first physical-device adaptation is a **device-specific legacy ROM candidate** for Samsung Galaxy Grand Prime LTE model **SM-G530MU** (device codename gprimeltezt). Its current open-source base is LineageOS 14.1 / Android 7.1.2.
+The physical handset is confirmed as Samsung Galaxy Grand Prime LTE model **SM-G530MU** (device codename gprimeltezt). The current experimental ROM base is LineageOS 14.1 / Android 7.1.2. No full ROM build or real-device boot test has been completed yet.
 
 The device family uses Qualcomm MSM8916 / Snapdragon 410 hardware. The candidate board configuration is **32-bit ARMv7 / armeabi-v7a**, not the ARM64 generic image. The low-RAM product profile avoids decoding large wallpaper assets in the launcher and uses a smaller app grid on low-memory devices.
 
-The user has not yet supplied the exact model code from the physical handset. "Galaxy Grand Prime 4G", RAM and storage are not enough to identify a regional board variant. The current build guard permits only SM-G530MU. Other variants need separately researched device trees, kernel, vendor libraries and partition configuration.
+The model is confirmed, but proprietary hardware files still need extraction and review. "Galaxy Grand Prime 4G", RAM and storage alone are not enough to identify other regional variants. The current build guard permits only SM-G530MU. Other variants need separately researched device trees, kernel, vendor libraries and partition configuration.
 
 ## Why this is not an Android 17 GSI
 
