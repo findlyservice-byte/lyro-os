@@ -87,6 +87,22 @@ repo sync -c -j"${SYNC_JOBS}"
 }
 mkdir -p "${AOSP_ROOT}/vendor/lyro"
 cp -a "${REPO_ROOT}/vendor/lyro/." "${AOSP_ROOT}/vendor/lyro/"
+
+# The Grand Prime's 540x960 display uses a matching 270x480 boot animation.
+python3 "${REPO_ROOT}/tools/create-bootanimation.py" \
+    --output "${AOSP_ROOT}/vendor/lyro/bootanimation/bootanimation.zip" \
+    --width 270 --height 480 --fps 24 --frames 24
+python3 - "${AOSP_ROOT}/vendor/lyro/bootanimation/bootanimation.zip" <<'PY'
+import sys
+import zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    description = archive.read("desc.txt").decode("ascii").splitlines()
+    frames = [name for name in archive.namelist() if name.endswith(".png")]
+if not description or description[0] != "270 480 24" or len(frames) != 24:
+    raise SystemExit("Grand Prime boot animation has unexpected dimensions or frame count")
+print("Grand Prime boot animation verified at 270x480, 24 fps.")
+PY
+
 test -s "${AOSP_ROOT}/vendor/lyro/products/lyro_gprimeltezt.mk"
 test -s "${AOSP_ROOT}/vendor/lyro/lyro-grand-prime.mk"
 test -s "${AOSP_ROOT}/vendor/lyro/bootanimation/bootanimation.zip"
