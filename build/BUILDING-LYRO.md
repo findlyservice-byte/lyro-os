@@ -15,7 +15,7 @@ The only researched candidate currently registered is:
 The commercial name "Galaxy Grand Prime 4G" does not uniquely identify the board variant. Confirm the model number under **Settings → About phone → Model number**. Build scripts refuse every model code except SM-G530MU. Do not use this profile for SM-G530Y, SM-G530M, SM-G530H or other variants.
 
 Upstream device sources:
-- [SM-G530MU device tree](https://github.com/LineageOS/android_device_samsung_gprimeltezt)
+- [SM-G530MU device tree](https://github.com/Galaxy-MSM8916/android_device_samsung_gprimeltezt)
 - [Shared Grand Prime LTE tree](https://github.com/Galaxy-MSM8916/android_device_samsung_gprimelte-common)
 - [MSM8916 common tree](https://github.com/Galaxy-MSM8916/android_device_samsung_msm8916-common)
 - [MSM8916 kernel](https://github.com/Galaxy-MSM8916/android_kernel_samsung_msm8916)
