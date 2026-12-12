@@ -66,6 +66,12 @@ The package script creates:
 
 No ROM ZIP has been built yet.
 
+### Manual GitHub release workflow
+
+The project includes [`.github/workflows/lyro-grand-prime-test.yml`](../.github/workflows/lyro-grand-prime-test.yml). It runs only when manually requested and requires a dedicated self-hosted Linux x86_64 builder labelled `lyro-g530mu-builder`. That machine must have JDK 8, Google's `repo` launcher, the legacy build tools and a persistent LineageOS checkout containing all three correctly sourced vendor sets.
+
+Push-triggered checks validate the workflow and project configuration only. They do **not** compile Android or publish a ROM. The manual build workflow has not been run, and no Grand Prime ROM ZIP is available yet.
+
 ## 6. Testing and security
 
 A successful compile does not prove that the phone boots. Physical validation must check display, touch, Wi-Fi, Bluetooth, cellular data/calls, audio, cameras, sensors, charging and sleep/wake on the exact model.
