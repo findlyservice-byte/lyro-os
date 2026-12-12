@@ -2,73 +2,76 @@
 
 ## Milestone 0 — validate the build host
 
-**Completed.** The available Codespace host was inspected before attempting an AOSP sync:
+**Completed for the development environment.** The Codespace inspected earlier has Linux x86_64, 4 logical CPUs, about 15 GiB RAM and roughly 12 GiB free workspace storage. It can edit LYRO and build/test the standalone app layer, but it cannot sync or compile the complete AOSP platform.
 
-- Linux x86_64, 4 logical CPUs.
-- About 15 GiB RAM.
-- 32 GiB workspace volume with roughly 12 GiB free at inspection time.
+The full AOSP build path now has a reusable preflight script. It checks Linux x86_64, at least 64 GiB RAM, 400 GiB free before source sync and at least 150 GiB free after sync.
 
-This is adequate for editing the LYRO product layer and running small Android SDK checks, but not for a full AOSP checkout and system build. Do not start a full source sync on this host.
+## Milestone 1 — pin AOSP and select the correct emulator product
 
-## Milestone 1 — pin the AOSP source
+**Completed in the repository.**
 
-**Completed.** The first LYRO target is pinned to **Android 17 QPR2**, branch `android17-qpr2-release`, API level 37.2. The exact manifest URL and branch are recorded in `build/aosp-source.env`.
+The source is pinned to Android 17 QPR2, branch `android17-qpr2-release`, SDK 37.2. The earlier product base `sdk_phone_x86_64.mk` was removed upstream. LYRO now inherits the modern Goldfish 64-bit product `device/generic/goldfish/64bitonly/product/sdk_phone64_x86_64.mk`, with device `emulator64_x86_64`.
 
-Create the AOSP workspace on a suitably provisioned Linux host:
+The integration script checks the AOSP Goldfish product registry and device tree before copying the LYRO layer or entering the build.
 
-```bash
-source build/aosp-source.env
-repo init -u "$AOSP_MANIFEST_URL" -b "$AOSP_MANIFEST_BRANCH" --partial-clone -c
-repo sync -c -j4
-```
+## Milestone 2 — build and boot the full emulator system
 
-The integration script reads the same configuration and refuses to proceed when the checkout's default manifest branch does not match the pinned branch.
+**Tooling prepared; complete build not yet run.**
 
-## Milestone 2 — establish the virtual product
+The repository now has:
+- `tools/check-aosp-build-host.sh` — refuses to start on an undersized machine.
+- `tools/build-lyro-aosp.sh` — initializes/verifies the pinned repo manifest, syncs all AOSP projects, integrates LYRO, builds and calls the packager.
+- `tools/integrate-into-aosp.sh` — validates the modern Goldfish base, selects LYRO and runs `m nothing` or `m -jN`.
+- `tools/run-lyro-emulator.sh` — selects the configured target and starts a locally built emulator image.
+- `tools/package-lyro-image.sh` — gathers partition images and boot files, records the exact source manifest and creates checksums.
 
-**In progress.** The repository contains the LYRO x86_64 product makefiles, native app registration, resource overlays, boot animation, wallpaper and integration script.
+Still required on a qualified Linux build host:
+1. Run the full source sync.
+2. Resolve any AOSP Soong/product/overlay errors produced by the real Android 17 QPR2 build graph.
+3. Complete the LYRO userdebug image build.
+4. Boot it with Android Emulator and run the LYRO boot verifier.
+5. Only then publish the first emulator release.
 
-Static checks and the product resource-name validation against the pinned Android 17 QPR2 branch pass. The native app also passed an Android API 35 emulator smoke test:
-- Clean first boot opened LYRO Setup.
-- Completing the setup flags led to LYRO Home.
-- The Home Settings button opened the private LYRO Settings activity.
-- Back navigation returned to LYRO Home.
-
-Still required:
-
-1. Run `tools/integrate-into-aosp.sh --check` against a complete Android 17 QPR2 checkout.
-2. Resolve any Soong, product or resource errors reported by the real AOSP build graph.
-3. Build `lyro_x86_64-userdebug`, boot the resulting LYRO system image and run `tools/verify-lyro-boot.sh`.
-
-Static repository checks and the standalone app emulator test do not replace these steps.
+The successful API 35 app smoke tests in GitHub Actions prove the LYRO app layer; they do not prove that the complete Android 17 QPR2 image builds or boots.
 
 ## Milestone 3 — LYRO experience
 
-**In progress.** Already implemented in the LYRO product layer:
-
-- Original LYRO dark palette, generated boot animation and default/lock-screen wallpaper.
+**In progress.** Implemented in the product layer:
 - Native first-run setup flow.
 - LYRO home screen with clock, date, app discovery, search and launch.
-- Branded Settings hub with functional Android settings intents and original line icons.
+- Branded Settings hub with functional Android settings intents and native line icons.
+- LYRO color/resource overlays, boot animation, default wallpaper and lock-screen wallpaper link.
 - Initial SystemUI color and Quick Settings tile-order overlays.
 - Gesture-navigation defaults.
 
-Still to build and validate in the actual AOSP image: deeper lock-screen customization, notification shade and Quick Settings polish, first-party apps and consistent interaction/animation behavior.
+Still to build and validate in the complete AOSP image: deeper lock-screen customization, notification shade and Quick Settings polish, first-party apps and consistent interaction/animation behavior.
 
-## Milestone 4 — quality and security
+## Milestone 4 — test and publish a downloadable image
 
-Static CI validation, resource-name checks and Java/resource compilation are in place. The Android API 35 emulator test now passes the first-run, HOME, Settings-entry and Back-navigation checks. CI also archives the built debug APK; screenshots are being added to the same artifact.
+**Release pipeline prepared; waiting for a build machine.**
 
-Before any release, add permission review, signing and update design, compatibility tests, and regression testing on the built system image.
+The intended release is a prerelease GitHub Release containing:
+- x86_64 emulator image ZIP.
+- Exact AOSP `manifest-lock.xml`.
+- Build metadata and run instructions.
+- SHA-256 checksums.
+
+The packager splits an image archive that exceeds the GitHub per-asset size limit into parts below 2 GiB. It also retains checksums so the downloaded package can be verified after reassembly.
+
+The workflow is manual and targets a self-hosted runner labelled `lyro-aosp-builder`. This runner must be Linux x64 and have the AOSP disk/RAM requirements. It is not currently configured or included in the repository. A standard GitHub-hosted runner is not sufficient for this full build.
+
+Images are development/test `userdebug` emulator images, not production-signed physical-device packages.
 
 ## Milestone 5 — physical-device port
 
-Not started. Choose one supported phone only after checking its exact model and variant, bootloader unlock policy, kernel source, device tree and required vendor components. No physical-device compatibility is claimed yet.
+Not started. Select one supported phone only after checking its exact model and variant, bootloader unlock policy, kernel source, device tree and required vendor components. No physical-device compatibility is claimed.
 
 ## Web preview
 
-The interactive design preview is `preview/index.html`. The Pages workflow is validated, but the repository does not yet have a GitHub Pages site enabled. Configure **Settings → Pages → Source: GitHub Actions** once in the repository; after that, the workflow can deploy the preview.
+The interactive design preview is `preview/index.html`. The Pages workflow is validated, but the repository does not yet have a GitHub Pages site enabled. Configure **Settings → Pages → Source: GitHub Actions** once in the repository.
 
-## Build-host warning
+## Principles
 
-AOSP builds require far more resources than the available Codespace. The integration script performs a preflight check before a full build and will stop rather than begin a build on an undersized host.
+- Do not claim a full OS image until AOSP compiles and the image boots.
+- Do not label an emulator image as a phone installer.
+- Keep the exact AOSP manifest for reproducibility.
