@@ -15,6 +15,9 @@ on:
       - "tools/build-lyro-aosp.sh"
       - "tools/package-lyro-image.sh"
       - "tools/check-aosp-build-host.sh"
+      - "tools/check-grand-prime-device.sh"
+      - "tools/build-lyro-grand-prime.sh"
+      - "tools/package-lyro-grand-prime.sh"
       - "build/**"
       - ".github/workflows/lyro-aosp-image.yml"
   workflow_dispatch:
@@ -57,6 +60,7 @@ jobs:
           bash -n tools/check-grand-prime-device.sh
           bash -n tools/build-lyro-grand-prime.sh
           bash -n tools/package-lyro-grand-prime.sh
+          bash -n vendor/lyro/vendorsetup.sh
           python3 -m py_compile tools/create-bootanimation.py
           python3 tools/create-bootanimation.py --output "${RUNNER_TEMP}/lyro-generated/bootanimation.zip"
           python3 - <<'PY'
@@ -152,6 +156,36 @@ jobs:
           test -f "${TMP}/LyroHome-res.apk"
           test -f "${TMP}/classes/com/lyro/home/HomeActivity.class"
           echo "LyroHome Java and resources compiled successfully against Android API 35."
+
+      - name: Compile legacy LYRO Home against Android 7.1 API 25
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          ANDROID_JAR="${SDK_ROOT}/platforms/android-25/android.jar"
+          AAPT2="${SDK_ROOT}/build-tools/35.0.0/aapt2"
+          TMP="${RUNNER_TEMP}/lyro-home-legacy-compile"
+          mkdir -p "${TMP}/generated" "${TMP}/classes"
+
+          test -f "${ANDROID_JAR}"
+          "${AAPT2}" link \
+            -I "${ANDROID_JAR}" \
+            --manifest vendor/lyro/apps/LyroHome/AndroidManifest-legacy.xml \
+            --java "${TMP}/generated" \
+            --min-sdk-version 25 \
+            --target-sdk-version 25 \
+            -o "${TMP}/LyroHome-legacy-res.apk" \
+            "${RUNNER_TEMP}/lyro-home-compile/compiled-resources.zip"
+
+          mapfile -d '' SOURCES < <(find vendor/lyro/apps/LyroHome/src "${TMP}/generated" -name '*.java' -print0)
+          javac -source 7 -target 7 -classpath "${ANDROID_JAR}" \
+            -d "${TMP}/classes" "${SOURCES[@]}"
+
+          test -f "${TMP}/LyroHome-legacy-res.apk"
+          test -f "${TMP}/classes/com/lyro/home/HomeActivity.class"
+          test -f "${TMP}/classes/com/lyro/home/SetupActivity.class"
+          test -f "${TMP}/classes/com/lyro/home/SettingsActivity.class"
+          echo "Legacy LYRO Home compiled against Android API 25."
 
       - name: Verify native overlays against current AOSP resources
         shell: bash
@@ -287,6 +321,9 @@ jobs:
           xml_paths = [
               base / "apps/LyroHome/AndroidManifest.xml",
               base / "apps/LyroHome/AndroidManifest-legacy.xml",
+              base / "legacy/overlay/frameworks/base/core/res/res/values/colors_material.xml",
+              base / "legacy/overlay/frameworks/base/packages/SystemUI/res/values/colors.xml",
+              base / "legacy/overlay/frameworks/base/packages/SystemUI/res/values/config.xml",
               base / "permissions/privapp-permissions-lyro.xml",
               base / "apps/LyroHome/res/drawable/lyro_ic_home.xml",
               base / "apps/LyroHome/res/drawable/lyro_ic_settings.xml",
@@ -333,7 +370,7 @@ jobs:
           settings_java = (base / "apps/LyroHome/src/com/lyro/home/SettingsActivity.java").read_text()
           for entry in ("Buscar en Ajustes", "TextWatcher", "Settings.ACTION_WIFI_SETTINGS",
                         "Settings.ACTION_BLUETOOTH_SETTINGS", "Settings.ACTION_DISPLAY_SETTINGS",
-                        '"android.settings.ALL_APPS_NOTIFICATION_SETTINGS"',
+                        "Settings.ACTION_NOTIFICATION_SETTINGS",
                         "Settings.ACTION_DEVICE_INFO_SETTINGS"):
               if entry not in settings_java:
                   raise SystemExit("Missing LYRO Settings behavior: " + entry)
@@ -530,6 +567,43 @@ jobs:
           if legacy_manifest.find("queries") is not None:
               raise SystemExit("Android 7 legacy manifest must not use the Android 11 queries element")
 
+          legacy_vendor_setup = (base / "vendorsetup.sh").read_text()
+          if "add_lunch_combo lyro_gprimeltezt-userdebug" not in legacy_vendor_setup:
+              raise SystemExit("Legacy Android 7 lunch target is not registered")
+
+          legacy_shared = (base / "lyro-grand-prime.mk").read_text()
+          if "DEVICE_PACKAGE_OVERLAYS += vendor/lyro/legacy/overlay" not in legacy_shared:
+              raise SystemExit("The Android 7 LYRO visual overlays are not enabled for the device")
+          if "bootanimation.zip:system/media/bootanimation.zip" not in legacy_shared:
+              raise SystemExit("The legacy product does not install the LYRO boot animation")
+
+          material_overlay = ET.parse(base / "legacy/overlay/frameworks/base/core/res/res/values/colors_material.xml").getroot()
+          material_names = {item.get("name") for item in material_overlay.findall("color")}
+          required_material = {"primary_material_dark", "primary_material_settings",
+                               "accent_material_light", "accent_material_dark",
+                               "accent_material_700", "secondary_material_settings"}
+          if not required_material.issubset(material_names):
+              raise SystemExit("The Android 7 material overlay is missing expected LYRO colors")
+
+          systemui_overlay = ET.parse(base / "legacy/overlay/frameworks/base/packages/SystemUI/res/values/colors.xml").getroot()
+          systemui_names = {item.get("name") for item in systemui_overlay}
+          if not {"system_bar_background_opaque", "notification_panel_solid_background",
+                  "status_bar_clock_color", "qs_tile_divider"}.issubset(systemui_names):
+              raise SystemExit("The Android 7 SystemUI overlay is missing expected LYRO colors")
+
+          systemui_config = ET.parse(base / "legacy/overlay/frameworks/base/packages/SystemUI/res/values/config.xml").getroot()
+          systemui_config_values = {(node.tag, node.get("name")): (node.text or "").strip() for node in systemui_config}
+          if systemui_config_values.get(("integer", "quick_settings_num_columns")) != "3":
+              raise SystemExit("Grand Prime Quick Settings must use three columns")
+          if systemui_config_values.get(("integer", "quick_settings_num_rows")) != "2":
+              raise SystemExit("Grand Prime Quick Settings must use two rows")
+          if systemui_config_values.get(("integer", "config_recents_max_thumbnail_count")) != "4":
+              raise SystemExit("Grand Prime Recents must use the reduced thumbnail budget")
+
+          legacy_product = (base / "products/lyro_gprimeltezt.mk").read_text()
+          if "PRODUCT_MODEL :=" in legacy_product:
+              raise SystemExit("LYRO product must preserve Samsung's exact hardware model identity")
+
           legacy_mk = (base / "apps/LyroHome/Android.mk").read_text()
           for entry in ("LOCAL_PACKAGE_NAME := LyroHome", "LOCAL_MANIFEST_FILE := $(LOCAL_PATH)/AndroidManifest-legacy.xml",
                         "LOCAL_JACK_ENABLED := enabled", "include $(BUILD_PACKAGE)"):
@@ -589,6 +663,8 @@ jobs:
           builder = (root / "tools/build-lyro-grand-prime.sh").read_text()
           if "mka bacon" not in builder or "lunch" not in builder or "-userdebug" not in builder:
               raise SystemExit("Legacy build does not select and compile the registered ROM product")
+          if "vendor/lyro/." not in builder or "--width 270 --height 480" not in builder:
+              raise SystemExit("Legacy build does not integrate LYRO or generate the device-sized boot animation")
 
           print("LYRO Android layer static validation passed.")
           print("This is static validation, not a full AOSP compile or emulator boot test.")
