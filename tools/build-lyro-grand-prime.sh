@@ -78,6 +78,17 @@ LYRO_SAMSUNG_MODEL="${LYRO_SAMSUNG_MODEL}" \
     bash "${REPO_ROOT}/tools/check-grand-prime-device.sh" \
     --source-tree "${AOSP_ROOT}" --require-vendor
 
+LEGACY_WALLPAPER="${REPO_ROOT}/vendor/lyro/legacy/overlay/frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png"
+python3 "${REPO_ROOT}/tools/create-lyro-wallpaper.py" \
+    --width 270 --height 480 --output "${LEGACY_WALLPAPER}"
+
+# The legacy build runs inside a separate LineageOS source tree. Integrate the
+# complete LYRO vendor project there so AndroidProducts.mk and vendorsetup.sh
+# are visible to lunch/make.
+mkdir -p "${AOSP_ROOT}/vendor"
+rm -rf "${AOSP_ROOT}/vendor/lyro"
+cp -a "${REPO_ROOT}/vendor/lyro" "${AOSP_ROOT}/vendor/lyro"
+
 cd "${AOSP_ROOT}"
 # shellcheck disable=SC1091
 source build/envsetup.sh
@@ -93,10 +104,6 @@ if [[ "${RESOLVED_PRODUCT}" != "${GP_PRODUCT}" ||
     echo "Resolved: ${RESOLVED_PRODUCT} / ${RESOLVED_DEVICE} / ${RESOLVED_ARCH}"
     exit 7
 fi
-
-LEGACY_WALLPAPER="${REPO_ROOT}/vendor/lyro/legacy/overlay/frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png"
-python3 "${REPO_ROOT}/tools/create-lyro-wallpaper.py" \
-    --width 270 --height 480 --output "${LEGACY_WALLPAPER}"
 
 echo "Building LYRO for ${GP_MODEL} (${GP_DEVICE})..."
 mka bacon
