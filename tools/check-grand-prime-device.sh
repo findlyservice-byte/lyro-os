@@ -57,7 +57,7 @@ if [[ "${1:-}" == "--source-tree" ]]; then
         echo "ERROR: Device tree model is not ${GP_MODEL}."
         exit 5
     }
-    grep -Fq "msm8916_sec_fortuna_chnzt_defconfig" "${AOSP_ROOT}/device/samsung/gprimeltezt/BoardConfig.mk" || {
+    grep -Fq "${GP_KERNEL_DEFCONFIG}" "${AOSP_ROOT}/device/samsung/gprimeltezt/BoardConfig.mk" || {
         echo "ERROR: Device tree does not select the SM-G530MU kernel configuration."
         exit 5
     }
