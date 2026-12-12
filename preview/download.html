@@ -57,7 +57,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
 <main>
   <div class="eyebrow">LYRO OS / CENTRO DE DESCARGAS</div>
   <h1>Tu sistema.<br>Cuando esté listo.</h1>
-  <p class="lead">Aquí se publicarán las imágenes completas de LYRO OS, con sus archivos de verificación y las instrucciones de arranque. Esta página consulta las publicaciones oficiales del repositorio; no muestra enlaces inventados ni versiones de prueba como si fueran el sistema completo.</p>
+  <p class="lead">Aquí se publicarán las imágenes completas de LYRO OS, con sus archivos de verificación y las instrucciones de arranque. Esta página consulta las publicaciones oficiales del repositorio; no muestra enlaces inventados ni presenta el prototipo o el APK como el sistema móvil completo.</p>
 
   <section class="release" aria-live="polite">
     <div class="release-head">
@@ -69,7 +69,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
       <p class="status-copy" id="releaseCopy">Consultando las publicaciones de GitHub para localizar la primera imagen completa de LYRO OS.</p>
       <div id="noAssets" class="no-assets" hidden>
         <b>La primera imagen completa aún no está publicada.</b>
-        <p>La compilación AOSP completa y su prueba de arranque siguen pendientes. El proyecto ya contiene el proceso para compilar, empaquetar y publicar el sistema, pero todavía no existe un ZIP arrancable que puedas descargar. No confundas esta versión con el APK de inicio ni con la vista previa web.</p>
+        <p>La compilación AOSP ARM64 todavía está pendiente y aún no hemos validado LYRO en un modelo físico concreto. El proyecto ya contiene el proceso para compilar, empaquetar y publicar la GSI, pero todavía no existe un ZIP móvil descargable. No confundas esta versión con el APK de inicio ni con la vista previa web.</p>
       </div>
       <div id="assetList" class="downloads"></div>
       <div class="action-row">
@@ -83,7 +83,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
     <article class="card">
       <div class="card-icon">◈</div>
       <h2>Qué se descarga</h2>
-      <p>La primera versión está prevista como una imagen AOSP completa para Android Emulator x86_64: particiones del sistema, archivos de arranque, manifiesto exacto de fuentes y guía para ejecutarla.</p>
+      <p>La primera versión está prevista como una imagen GSI ARM64 basada en AOSP, pensada para móviles compatibles. Incluirá la partición de sistema de LYRO, los archivos adicionales que genere AOSP, el manifiesto exacto de fuentes y una guía de compatibilidad.</p>
     </article>
     <article class="card">
       <div class="card-icon">⌁</div>
@@ -93,12 +93,12 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
     <article class="card">
       <div class="card-icon">▣</div>
       <h2>Compatibilidad inicial</h2>
-      <p>La primera imagen será exclusivamente para un emulador Android de 64 bits. No es un instalador para móviles, no se puede flashear en un teléfono y no promete compatibilidad con hardware físico.</p>
+      <p>La primera imagen será una GSI para móviles ARM64 que cumplan Project Treble. No es una ROM universal: la compatibilidad depende del modelo, la variante, el nivel VNDK, el diseño de particiones y los componentes de fabricante.</p>
     </article>
     <article class="card">
       <div class="card-icon">⚙</div>
       <h2>Versión de desarrollo</h2>
-      <p>La primera publicación será userdebug para pruebas. No estará firmada como versión de producción y no debe utilizarse como sistema principal de un teléfono.</p>
+      <p>La primera publicación será userdebug para pruebas. No estará firmada como versión de producción ni certificada por CTS; no debe utilizarse como sistema principal de un teléfono.</p>
     </article>
   </div>
   <div class="note"><strong>Transparencia del proyecto:</strong> la interfaz web y el APK nativo son componentes del desarrollo, no el sistema operativo completo. El estado de esta página solo cambiará cuando GitHub tenga una publicación con el paquete de imagen AOSP real.</div>
@@ -107,7 +107,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
 <script>
 (function(){
   const endpoint = "https://api.github.com/repos/findlyservice-byte/lyro-os/releases?per_page=30";
-  const prefix = "LYRO-OS-Android-17-QPR2-x86_64-userdebug";
+  const prefix = "LYRO-OS-Android-17-QPR2-GSI-ARM64-userdebug";
   const statusEl = document.getElementById("releaseStatus");
   const titleEl = document.getElementById("versionTitle");
   const copyEl = document.getElementById("releaseCopy");
@@ -178,7 +178,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
       statusEl.style.color = "#76d7b1";
       titleEl.textContent = release.name || release.tag_name;
       const date = release.published_at ? new Date(release.published_at).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}) : "";
-      copyEl.textContent = "Publicada " + date + ". Versión de desarrollo AOSP userdebug para emulador x86_64. Descarga el archivo de imagen y conserva los ficheros SHA-256 para verificarlo.";
+      copyEl.textContent = "Publicada " + date + ". Versión de desarrollo AOSP userdebug para móvil ARM64 compatible. Descarga el archivo de imagen y conserva los ficheros SHA-256 para verificarlo.";
       assets.forEach(addAsset);
       if(assets.some(function(asset){ return asset.name.indexOf(".zip.part-") !== -1; })){
         const partNote = document.createElement("p");
