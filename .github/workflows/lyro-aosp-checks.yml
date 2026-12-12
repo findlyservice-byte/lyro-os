@@ -158,5 +158,6 @@ jobs:
           grep -q 'queryIntentActivities' vendor/lyro/apps/LyroHome/src/com/lyro/home/HomeActivity.java
           grep -q 'SettingsActivity.class' vendor/lyro/apps/LyroHome/src/com/lyro/home/HomeActivity.java
           grep -q 'Settings.ACTION_WIFI_SETTINGS' vendor/lyro/apps/LyroHome/src/com/lyro/home/SettingsActivity.java
+          grep -q 'ro.setupwizard.mode' tools/verify-lyro-boot.sh
           grep -q 'quick_settings_tiles_default' vendor/lyro/overlay/frameworks/base/packages/SystemUI/res/values/config.xml
           echo "LYRO AOSP product and launcher checks passed"
