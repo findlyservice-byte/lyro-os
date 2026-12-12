@@ -4,6 +4,9 @@
 
 PRODUCT_PACKAGES += LyroHome
 
+# These resource names were checked against LineageOS 14.1 / Android 7.
+DEVICE_PACKAGE_OVERLAYS += vendor/lyro/legacy/overlay
+
 PRODUCT_COPY_FILES += \
     vendor/lyro/bootanimation/bootanimation.zip:system/media/bootanimation.zip
 
