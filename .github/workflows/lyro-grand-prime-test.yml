@@ -1,6 +1,15 @@
 name: Build LYRO for Samsung Galaxy Grand Prime
 
 on:
+  push:
+    paths:
+      - ".github/workflows/lyro-grand-prime-test.yml"
+      - "build/grand-prime.env"
+      - "build/legacy/**"
+      - "tools/build-lyro-grand-prime.sh"
+      - "tools/check-grand-prime-device.sh"
+      - "tools/package-lyro-grand-prime.sh"
+      - "vendor/lyro/**"
   workflow_dispatch:
     inputs:
       model_code:
@@ -14,7 +23,43 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out LYRO source
+        uses: actions/checkout@v4
+      - name: Validate the manual ROM workflow contract
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          workflow = Path(".github/workflows/lyro-grand-prime-test.yml").read_text()
+          required = (
+              "workflow_dispatch:",
+              "model_code:",
+              'default: "SM-G530MU"',
+              "runs-on: [self-hosted, linux, x64, lyro-g530mu-builder]",
+              "LYRO_SAMSUNG_MODEL:",
+              "AOSP_ROOT: /mnt/aosp/lyro-grand-prime-cm14.1",
+              "gh release create",
+              "GP_SOC_VENDOR_FILE=",
+          )
+          for item in required:
+              if item not in workflow and item != "GP_SOC_VENDOR_FILE=":
+                  raise SystemExit("Missing manual ROM workflow setting: " + item)
+          build_script = Path("tools/build-lyro-grand-prime.sh").read_text()
+          checker = Path("tools/check-grand-prime-device.sh").read_text()
+          if "lyro_gprimeltezt-userdebug" not in build_script:
+              raise SystemExit("The manual workflow does not select the SM-G530MU product")
+          if 'GP_SOC_VENDOR_FILE' not in checker:
+              raise SystemExit("The model preflight does not require the MSM8916 vendor layer")
+          print("Manual Grand Prime workflow contract validated.")
+          PY
+
   build:
+    if: github.event_name == 'workflow_dispatch'
     # A legacy Android 7 build needs a dedicated, pre-provisioned build host.
     # Do not replace this with a standard GitHub-hosted runner.
     runs-on: [self-hosted, linux, x64, lyro-g530mu-builder]
