@@ -199,6 +199,7 @@ case "${MODE}" in
         echo "Build host meets the basic AOSP memory and disk checks."
         echo "Starting LYRO AOSP build with ${AOSP_BUILD_JOBS} parallel jobs..."
         m -j"${AOSP_BUILD_JOBS}"
+        ;;
     *)
         echo
         echo "Integration complete. No compile was started."
