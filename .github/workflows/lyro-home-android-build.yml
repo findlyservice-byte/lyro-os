@@ -135,11 +135,11 @@ jobs:
           showDeviceFrame=no
           tag.display=Default
           tag.id=default
-          target=android-35
+          target=android-25
           EOF
 
           echo "Available LYRO test AVDs:"
-          grep -E '^(abi.type|hw.cpu.arch|image.sysdir.1)=' "${AVD_DIR}/config.ini"
+          grep -E '^(abi.type|hw.cpu.arch|hw.ramSize|hw.lcd.height|hw.lcd.width|image.sysdir.1|target)=' "${AVD_DIR}/config.ini"
           "${EMULATOR_BIN}" -list-avds
           "${EMULATOR_BIN}" -avd lyro-ci -no-window -no-audio \
             -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
