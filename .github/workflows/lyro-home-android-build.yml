@@ -65,13 +65,29 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          echo "no" | avdmanager create avd \
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
+          EMULATOR_BIN="${SDK_ROOT}/emulator/emulator"
+          AVDMANAGER_BIN="$(command -v avdmanager || true)"
+
+          if [[ ! -x "${EMULATOR_BIN}" ]]; then
+            echo "Android emulator package is missing at ${EMULATOR_BIN}."
+            find "${SDK_ROOT}" -maxdepth 3 -type f -name emulator -print || true
+            exit 1
+          fi
+          if [[ -z "${AVDMANAGER_BIN}" ]]; then
+            echo "avdmanager was not found on PATH."
+            find "${SDK_ROOT}" -maxdepth 5 -type f -name avdmanager -print || true
+            exit 1
+          fi
+
+          # Avoid choosing a named hardware profile: some CI SDK images do not
+          # include the optional device catalog, but a generic AVD is sufficient.
+          echo "no" | "${AVDMANAGER_BIN}" create avd \
             --force \
             --name lyro-ci \
-            --package "system-images;android-35;default;x86_64" \
-            --device "pixel_2"
+            --package "system-images;android-35;default;x86_64"
 
-          emulator -avd lyro-ci \
+          "${EMULATOR_BIN}" -avd lyro-ci \
             -no-window \
             -no-audio \
             -no-boot-anim \
