@@ -80,11 +80,31 @@ if [[ "${ACTUAL_MANIFEST_BRANCH}" != "${AOSP_MANIFEST_BRANCH}" ]]; then
 fi
 echo "Verified AOSP source: ${AOSP_PLATFORM_RELEASE} (API ${AOSP_API_LEVEL})"
 
-if [[ ! -f "${AOSP_ROOT}/build/target/product/sdk_phone_x86_64.mk" ]]; then
-    echo "ERROR: This AOSP checkout has no sdk_phone_x86_64 emulator product."
-    echo "LYRO's first target requires the AOSP x86_64 phone emulator product."
+AOSP_BASE_PRODUCT_FILE="${AOSP_ROOT}/${LYRO_AOSP_BASE_PRODUCT}"
+AOSP_GOLDFISH_PRODUCTS="${AOSP_ROOT}/device/generic/goldfish/AndroidProducts.mk"
+AOSP_GOLDFISH_DEVICE_FILE="${AOSP_ROOT}/device/generic/goldfish/${LYRO_AOSP_DEVICE}/device.mk"
+
+if [[ ! -f "${AOSP_BASE_PRODUCT_FILE}" ]]; then
+    echo "ERROR: The pinned 64-bit Goldfish base product is missing:"
+    echo "  ${AOSP_BASE_PRODUCT_FILE}"
+    echo "The legacy sdk_phone_x86_64.mk was removed from modern AOSP."
     exit 2
 fi
+if [[ ! -f "${AOSP_GOLDFISH_PRODUCTS}" || ! -f "${AOSP_GOLDFISH_DEVICE_FILE}" ]]; then
+    echo "ERROR: The pinned AOSP Goldfish emulator device tree is incomplete."
+    echo "Expected product registry: ${AOSP_GOLDFISH_PRODUCTS}"
+    echo "Expected board device file: ${AOSP_GOLDFISH_DEVICE_FILE}"
+    exit 2
+fi
+if ! grep -Fq "64bitonly/product/sdk_phone64_x86_64.mk" "${AOSP_GOLDFISH_PRODUCTS}"; then
+    echo "ERROR: AOSP does not register sdk_phone64_x86_64 in Goldfish AndroidProducts.mk."
+    exit 2
+fi
+if ! grep -Fq "device/generic/goldfish/${LYRO_AOSP_DEVICE}/device.mk" "${AOSP_BASE_PRODUCT_FILE}"; then
+    echo "ERROR: Goldfish base product does not inherit the expected ${LYRO_AOSP_DEVICE} board."
+    exit 2
+fi
+echo "Verified base product: ${LYRO_AOSP_BASE_PRODUCT} (${LYRO_AOSP_DEVICE})"
 
 if [[ ! -f "${LYRO_VENDOR_DIR}/AndroidProducts.mk" ]]; then
     echo "ERROR: LYRO product files are missing from ${LYRO_VENDOR_DIR}."
@@ -130,14 +150,19 @@ lunch "${LYRO_AOSP_PRODUCT}-${LYRO_AOSP_VARIANT}"
 
 ACTUAL_PRODUCT="$(get_build_var TARGET_PRODUCT)"
 ACTUAL_VARIANT="$(get_build_var TARGET_BUILD_VARIANT)"
-if [[ "${ACTUAL_PRODUCT}" != "${LYRO_AOSP_PRODUCT}" || "${ACTUAL_VARIANT}" != "${LYRO_AOSP_VARIANT}" ]]; then
-    echo "ERROR: AOSP did not select the expected LYRO product."
-    echo "Resolved product: ${ACTUAL_PRODUCT}"
-    echo "Resolved variant: ${ACTUAL_VARIANT}"
+ACTUAL_DEVICE="$(get_build_var TARGET_DEVICE)"
+if [[ "${ACTUAL_PRODUCT}" != "${LYRO_AOSP_PRODUCT}" ||
+      "${ACTUAL_VARIANT}" != "${LYRO_AOSP_VARIANT}" ||
+      "${ACTUAL_DEVICE}" != "${LYRO_AOSP_DEVICE}" ]]; then
+    echo "ERROR: AOSP did not select the expected LYRO product and device."
+    echo "Resolved product:  ${ACTUAL_PRODUCT}"
+    echo "Resolved variant:  ${ACTUAL_VARIANT}"
+    echo "Resolved device:   ${ACTUAL_DEVICE}"
+    echo "Expected device:   ${LYRO_AOSP_DEVICE}"
     exit 3
 fi
 
-echo "Resolved target: ${ACTUAL_PRODUCT}-${ACTUAL_VARIANT}"
+echo "Resolved target: ${ACTUAL_PRODUCT}-${ACTUAL_VARIANT} (${ACTUAL_DEVICE})"
 
 case "${MODE}" in
     --check)
@@ -147,25 +172,33 @@ case "${MODE}" in
         ;;
     --build)
         REQUIRED_MEMORY_KB=$((64 * 1024 * 1024))
-        REQUIRED_DISK_KB=$((400 * 1024 * 1024))
+        # AOSP's approximately 400 GiB requirement applies before checkout.
+        # After the source sync, reserve at least 150 GiB for generated output.
+        REQUIRED_BUILD_DISK_KB=$((150 * 1024 * 1024))
         TOTAL_MEMORY_KB="$(awk '/MemTotal:/ {print $2}' /proc/meminfo)"
         FREE_DISK_KB="$(df -Pk "${AOSP_ROOT}" | awk 'NR == 2 {print $4}')"
 
         if [[ "${TOTAL_MEMORY_KB:-0}" -lt "${REQUIRED_MEMORY_KB}" ]]; then
             echo "ERROR: Full AOSP build needs at least 64 GiB RAM."
-            echo "Detected: $((${TOTAL_MEMORY_KB:-0} / 1024 / 1024)) GiB."
+            echo "Detected: $(("${TOTAL_MEMORY_KB:-0}" / 1024 / 1024)) GiB."
             exit 4
         fi
-        if [[ "${FREE_DISK_KB:-0}" -lt "${REQUIRED_DISK_KB}" ]]; then
-            echo "ERROR: Full AOSP build needs at least 400 GiB free disk space."
-            echo "Detected: $((${FREE_DISK_KB:-0} / 1024 / 1024)) GiB free."
+        if [[ "${FREE_DISK_KB:-0}" -lt "${REQUIRED_BUILD_DISK_KB}" ]]; then
+            echo "ERROR: Full AOSP build needs at least 150 GiB free after source sync."
+            echo "Detected: $(("${FREE_DISK_KB:-0}" / 1024 / 1024)) GiB free."
+            echo "Plan for approximately 400 GiB free before starting the checkout."
+            exit 4
+        fi
+
+        AOSP_BUILD_JOBS="${AOSP_BUILD_JOBS:-8}"
+        if [[ ! "${AOSP_BUILD_JOBS}" =~ ^[1-9][0-9]*$ ]]; then
+            echo "ERROR: AOSP_BUILD_JOBS must be a positive integer."
             exit 4
         fi
 
         echo "Build host meets the basic AOSP memory and disk checks."
-        echo "Starting full LYRO AOSP build..."
-        m
-        ;;
+        echo "Starting LYRO AOSP build with ${AOSP_BUILD_JOBS} parallel jobs..."
+        m -j"${AOSP_BUILD_JOBS}"
     *)
         echo
         echo "Integration complete. No compile was started."
