@@ -146,7 +146,7 @@ def create_bootanimation(output: Path, width: int, height: int, fps: int, frame_
     if width < 160 or height < 240 or fps < 1 or frame_count < 2:
         raise ValueError("Boot animation dimensions, frame rate or frame count are invalid")
     output.parent.mkdir(parents=True, exist_ok=True)
-    description = f"{width} {height} {fps}\\np 0 0 part0\\n"
+    description = f"{width} {height} {fps}\np 0 0 part0\n"
 
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED) as archive:
         archive.writestr("desc.txt", description)
