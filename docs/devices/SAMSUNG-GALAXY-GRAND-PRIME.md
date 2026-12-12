@@ -2,11 +2,11 @@
 
 ## Device status
 
-**Experimental candidate only. No ROM has been built or boot-tested.**
+**Exact handset confirmed: SM-G530MU. ROM remains experimental; no complete image has been built or boot-tested.**
 
 The commercial name "Galaxy Grand Prime 4G" is not a unique hardware identifier. Samsung shipped several regional model codes and board variants. A ROM for one variant must not be installed on another.
 
-The first researched candidate is **SM-G530MU**, codename **gprimeltezt**. This is a strong match for the 1 GB / 8 GB / Android 4.4.4 specifications you supplied, but the code on the actual handset must still be confirmed. The Galaxy-MSM8916 / LineageOS 14.1 device tree identifies that exact model and inherits the shared Grand Prime LTE / Qualcomm MSM8916 configuration:
+The confirmed handset is **SM-G530MU**, codename **gprimeltezt**. Its upstream device tree lists the 1 GB / 8 GB / Android 4.4.4 specification and the Galaxy-MSM8916 / LineageOS 14.1 device tree identifies that exact model and inherits the shared Grand Prime LTE / Qualcomm MSM8916 configuration:
 
 - [Device-specific tree for SM-G530MU](https://github.com/Galaxy-MSM8916/android_device_samsung_gprimeltezt)
 - [Shared Grand Prime LTE device tree](https://github.com/Galaxy-MSM8916/android_device_samsung_gprimelte-common)
@@ -41,20 +41,19 @@ The build scripts accept only:
 - Build target: **lyro_gprimeltezt-userdebug**
 - Architecture: **arm / armeabi-v7a**
 
-Before building, set the environment variable LYRO_SAMSUNG_MODEL to SM-G530MU. If the real phone reports any other model code (for example SM-G530Y, SM-G530M, SM-G530H or another regional variant), the build script stops. A separate device tree and kernel/vendor validation would be needed for that variant.
-
-Find the code under **Settings → About phone → Model number**. The marketing name, RAM and storage are not enough to safely select a firmware image.
+The user's handset has been confirmed as SM-G530MU. The build still requires LYRO_SAMSUNG_MODEL=SM-G530MU as an explicit model gate. If any other phone is used, including another Grand Prime regional variant, the build script stops. A separate device tree and kernel/vendor validation would be needed for that variant.
 
 ## Build preparation
 
 1. Use a Linux x86_64 build host with JDK 8 and Google's repo tool.
 2. Set LYRO_SAMSUNG_MODEL=SM-G530MU.
 3. Run bash tools/check-grand-prime-device.sh.
-4. Prepare the three required proprietary vendor sets: the gprimeltezt-specific, gprimelte-common shared, and msm8916-common chipset files. Check their source firmware and compatibility for the exact SM-G530MU hardware. The build intentionally stops if any required vendor makefile is absent.
-5. Run bash tools/build-lyro-grand-prime.sh.
+4. Use tools/extract-grand-prime-vendor.sh with GP_VENDOR_SOURCE=adb for a connected SM-G530MU, or point GP_VENDOR_SOURCE to an extracted stock-system directory whose build.prop identifies SM-G530MU.
+5. Review the extractor output, especially unresolved and hash-mismatched proprietary blobs. Existing upstream lists mention other Samsung firmware revisions; do not assume those components are interchangeable.
+6. Confirm the three makefiles exist, then run bash tools/build-lyro-grand-prime.sh.
 
 The pinned local manifest contains the Galaxy-MSM8916 / LineageOS 14.1 device trees and kernel. The project does not copy proprietary binaries into this repository.
 
 ## Limits
 
-Android 7.1.2 is an old, unsupported platform with outdated security patches. Even after a successful compile, the image would be an experimental learning build, not a secure daily-use system. No install/flash instructions should be followed until the exact model is confirmed, the resulting ZIP is inspected, and the ROM boots on that exact phone with Wi-Fi, mobile network, audio, cameras, sensors, charging and sleep/wake tested.
+Android 7.1.2 is an old, unsupported platform with outdated security patches. Even after a successful compile, the image would be an experimental learning build, not a secure daily-use system. No install/flash instructions should be followed until the proprietary blobs are verified, the resulting ZIP is inspected, and the ROM boots on this exact phone with Wi-Fi, mobile network, audio, cameras, sensors, charging and sleep/wake tested.
