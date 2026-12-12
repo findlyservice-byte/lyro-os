@@ -160,13 +160,13 @@ public final class HomeActivity extends Activity {
         settingsButton.setScaleType(ImageView.ScaleType.FIT_CENTER);
         settingsButton.setPadding(dp(11), dp(11), dp(11), dp(11));
         settingsButton.setBackground(roundRect(SETTINGS_SURFACE, 15));
-        settingsButton.setContentDescription("Abrir Ajustes del dispositivo");
+        settingsButton.setContentDescription("Abrir Ajustes LYRO");
         header.addView(settingsButton, new LinearLayout.LayoutParams(dp(42), dp(42)));
         settingsButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 try {
-                    startActivity(new Intent(Settings.ACTION_SETTINGS));
+                    startActivity(new Intent(HomeActivity.this, SettingsActivity.class));
                 } catch (Exception ignored) {
                     // The system Settings app may be unavailable in a minimal product build.
                 }
