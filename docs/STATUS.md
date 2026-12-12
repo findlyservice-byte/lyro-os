@@ -52,10 +52,11 @@
 | LYRO AOSP validation | #164 | **Correcto** |
 | LYRO Grand Prime — validación de configuración | #17 | **Correcto** |
 | Validate LYRO Android layer | #174 | **Correcto** |
+| Publish LYRO preview workflow | #334 | **Correcto: vista previa validada; despliegue omitido porque Pages no está habilitado** |
 
 La validación de la capa Android comprueba compilación del launcher compartido, compilación heredada contra Android 7.1 / API 25, recursos, overlays y configuración. La validación AOSP comprueba scripts, recursos, animaciones, fondos y registro del producto. **Ninguna de estas ejecuciones descarga y compila todo LineageOS ni produce una ROM instalable.**
 
-El workflow **Build LYRO native launcher** compila un APK de prueba por separado y contiene una prueba de emulador para completar Setup, abrir Home y entrar en Ajustes. Su resultado debe consultarse en Actions; un APK construido no equivale a una ROM.
+El workflow **Build LYRO native launcher** compila un APK de prueba por separado y contiene una prueba de emulador para completar Setup, abrir Home y entrar en Ajustes. En la ejecución #47, Gradle compiló el APK y el emulador confirmó que Setup se abre, los tres pasos terminan, el estado local sobrevive al reinicio del proceso y el botón de Ajustes abre Settings. La ejecución falló después, al copiar una captura porque faltaba la carpeta de artefactos; esa carpeta ya se crea en el workflow. La repetición #48 está en marcha. El APK de depuración de #47 quedó guardado como artefacto de Actions, pero no es una ROM y requiere Android 7.1/API 25 o posterior.
 
 ## Qué impide crear la ROM
 
