@@ -15,6 +15,16 @@ The first researched candidate is **SM-G530MU**, codename **gprimeltezt**. This 
 
 The device README lists the 1 GB / 8 GB / Android 4.4.4 configuration. The SM-G530MU product definition sets the device codename and exact model identifier. Its board selects the **32-bit ARM / armeabi-v7a / ARMv7-A NEON** software target, so LYRO must be built as a 32-bit device-specific ROM rather than an ARM64 GSI.
 
+## Proprietary vendor binary warning
+
+The current upstream `gprimeltezt/proprietary-files.txt` header refers to a G530FZ firmware package. That is a different model code from SM-G530MU. The device-tree source alone therefore does **not** prove that the listed proprietary camera, radio, audio or sensor binaries are correct for the MU variant.
+
+LYRO's build requires both:
+- `vendor/samsung/gprimeltezt/gprimeltezt-vendor.mk`
+- `vendor/samsung/gprimelte-common/gprimelte-common-vendor.mk`
+
+Both must be extracted from firmware belonging to the exact SM-G530MU handset and checked for missing files and compatible versions. Do not substitute G530FZ blobs. The build is stopped if either vendor makefile is missing; a successful compile would still need hardware testing.
+
 ## Why the Android 17 GSI is not the right build
 
 This handset family predates Project Treble. An Android 17 ARM64 GSI cannot simply replace its original system partition: the phone needs its own legacy boot/kernel configuration, partition layout, hardware device tree and matching vendor libraries.
