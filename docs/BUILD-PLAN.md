@@ -8,16 +8,16 @@
 
 **Candidate researched; exact handset variant still unconfirmed.**
 
-The commercial model name is not enough to select firmware. The first configured candidate is SM-G530FZ / gprimeltexx, using the available LineageOS 14.1 device tree and MSM8916 kernel sources.
+The commercial model name is not enough to select firmware. The first configured candidate is SM-G530MU / gprimeltezt, using the available Galaxy-MSM8916 / LineageOS 14.1 device tree and MSM8916 kernel sources.
 
 Research identified the following upstream source projects:
 
-- LineageOS/android_device_samsung_gprimeltexx
-- LineageOS/android_device_samsung_gprimelte-common
-- LineageOS/android_device_samsung_msm8916-common
+- LineageOS/android_device_samsung_gprimeltezt
+- Galaxy-MSM8916/android_device_samsung_gprimelte-common
+- Galaxy-MSM8916/android_device_samsung_msm8916-common
 - LineageOS/android_device_samsung_qcom-common
 - LineageOS/android_device_qcom_common
-- LineageOS/android_kernel_samsung_msm8916
+- Galaxy-MSM8916/android_kernel_samsung_msm8916
 
 The common Qualcomm board configuration selects 32-bit ARMv7 / armeabi-v7a. The Android 17 ARM64 GSI is not compatible with this legacy platform.
 
@@ -28,7 +28,7 @@ The common Qualcomm board configuration selects 32-bit ARMv7 / armeabi-v7a. The 
 Added:
 - build/grand-prime.env — exact candidate model/product/architecture.
 - build/legacy/local_manifests/lyro-grand-prime.xml — device trees and matching kernel projects pinned to cm-14.1.
-- vendor/lyro/products/lyro_gprimeltexx.mk — device-specific product.
+- vendor/lyro/products/lyro_gprimeltezt.mk — device-specific product.
 - vendor/lyro/lyro-grand-prime.mk — Android 7-compatible lightweight product settings.
 - vendor/lyro/apps/LyroHome/Android.mk and AndroidManifest-legacy.xml — legacy app build integration.
 - tools/check-grand-prime-device.sh — fail-closed exact model and source checks.
@@ -43,7 +43,7 @@ The launcher also has a low-RAM path that avoids a large wallpaper texture and d
 **Pending.**
 
 1. Read the exact model code in Settings → About phone → Model number.
-2. Continue only if it is SM-G530FZ. Other codes must not use this product.
+2. Continue only if it is SM-G530MU. Other codes must not use this product.
 3. Obtain matching proprietary vendor libraries from that exact handset or exact matching stock firmware.
 4. Check the source files, partition sizes and extraction manifest before building.
 
@@ -56,7 +56,7 @@ The build intentionally stops when the expected proprietary vendor makefile is m
 1. Use a Linux x86_64 host with JDK 8 and Google's repo.
 2. Initialize the LineageOS cm-14.1 source manifest and apply LYRO's local manifest.
 3. Verify the device tree and vendor files.
-4. Run lunch lyro_gprimeltexx-userdebug and check that the selected product, device and architecture are correct.
+4. Run lunch lyro_gprimeltezt-userdebug and check that the selected product, device and architecture are correct.
 5. Build with the legacy LineageOS build system.
 6. Verify the ROM ZIP and checksums; publish only a clearly labelled test package.
 
@@ -66,7 +66,7 @@ No full ROM build has been run and no Grand Prime ZIP exists yet.
 
 **Not started.**
 
-A successful build is not proof of a working phone. The exact SM-G530FZ must boot the candidate and pass tests for display, touch, Wi-Fi, Bluetooth, mobile network, audio, cameras, sensors, charging and sleep/wake before any support claim.
+A successful build is not proof of a working phone. The exact SM-G530MU must boot the candidate and pass tests for display, touch, Wi-Fi, Bluetooth, mobile network, audio, cameras, sensors, charging and sleep/wake before any support claim.
 
 ## Milestone 6 — modern GSI and emulator tracks
 
