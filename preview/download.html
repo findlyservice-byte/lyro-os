@@ -156,7 +156,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
       const release = releases.find(function(item){
         if(item.draft) return false;
         const names = (item.assets || []).map(function(asset){ return asset.name; });
-        return names.some(function(name){ return name === prefix + ".zip" || /^LYRO-OS-Android-17-QPR2-x86_64-userdebug\.zip\.part-\d+$/.test(name); });
+        return names.some(function(name){ return name === prefix + ".zip" || /^LYRO-OS-Android-17-QPR2-GSI-ARM64-userdebug\.zip\.part-\d+$/.test(name); });
       });
       if(!release){
         showUnavailable("La publicación automática está preparada, pero todavía no se ha compilado ni publicado la imagen GSI ARM64 de LYRO.");
