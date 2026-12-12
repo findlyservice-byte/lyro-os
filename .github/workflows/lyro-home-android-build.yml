@@ -210,6 +210,10 @@ jobs:
 
           echo "PASS: LYRO setup and native HOME both opened in Android API 35 (PID ${PID})."
 
+          mkdir -p "${GITHUB_WORKSPACE}/ci-artifacts"
+          adb shell screencap -p /sdcard/lyro-home.png
+          adb pull /sdcard/lyro-home.png "${GITHUB_WORKSPACE}/ci-artifacts/lyro-home.png" >/dev/null
+
           # Open Settings through the accessible Home button a user taps.
           # SettingsActivity intentionally remains non-exported.
           adb shell uiautomator dump /sdcard/lyro-home-window.xml >/dev/null
@@ -246,6 +250,9 @@ jobs:
           fi
           echo "PASS: LYRO Settings opened through the Home interface in Android API 35."
 
+          adb shell screencap -p /sdcard/lyro-settings.png
+          adb pull /sdcard/lyro-settings.png "${GITHUB_WORKSPACE}/ci-artifacts/lyro-settings.png" >/dev/null
+
           adb shell input keyevent KEYCODE_BACK
           sleep 2
           RETURN_STATE="$(adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true)"
@@ -261,6 +268,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lyro-home-debug-apk
-          path: vendor/lyro/apps/LyroHome/build/outputs/apk/debug/*.apk
+          path: |
+            vendor/lyro/apps/LyroHome/build/outputs/apk/debug/*.apk
+            ci-artifacts/*.png
           if-no-files-found: warn
           retention-days: 30
