@@ -45,6 +45,10 @@ jobs:
         run: |
           bash -n tools/integrate-into-aosp.sh
           bash -n tools/verify-lyro-boot.sh
+          bash -n tools/build-lyro-aosp.sh
+          bash -n tools/package-lyro-image.sh
+          bash -n tools/check-aosp-build-host.sh
+          bash -n tools/run-lyro-emulator.sh
 
       - name: Check Python generator syntax
         run: python -m py_compile tools/create-bootanimation.py tools/create-lyro-wallpaper.py
@@ -150,7 +154,13 @@ jobs:
       - name: Check LYRO product and native launcher registration
         run: |
           grep -q 'lyro_x86_64-userdebug' vendor/lyro/AndroidProducts.mk
-          grep -q 'sdk_phone_x86_64.mk' vendor/lyro/products/lyro_x86_64.mk
+          grep -q 'repo sync -c -j' tools/build-lyro-aosp.sh
+          grep -q 'package-lyro-image.sh' tools/build-lyro-aosp.sh
+          grep -q 'LYRO OS' tools/package-lyro-image.sh
+          grep -q 'device/generic/goldfish/64bitonly/product/sdk_phone64_x86_64.mk' vendor/lyro/products/lyro_x86_64.mk
+          grep -q 'PRODUCT_DEVICE := emulator64_x86_64' vendor/lyro/products/lyro_x86_64.mk
+          grep -q 'LYRO_AOSP_DEVICE="emulator64_x86_64"' build/aosp-source.env
+          grep -q '64bitonly/product/sdk_phone64_x86_64.mk' tools/integrate-into-aosp.sh
           grep -q 'PRODUCT_PACKAGES += LyroHome' vendor/lyro/lyro.mk
           grep -q 'android.intent.category.HOME' vendor/lyro/apps/LyroHome/AndroidManifest.xml
           grep -q 'android.intent.category.DEFAULT' vendor/lyro/apps/LyroHome/AndroidManifest.xml
