@@ -109,6 +109,21 @@ jobs:
               assert len(frames) == 24, len(frames)
               assert all(archive.read(name).startswith(b"\x89PNG\r\n\x1a\n") for name in frames)
           print("LYRO boot animation archive validated")
+
+          python tools/create-bootanimation.py \
+            --width 270 --height 480 --fps 24 --frames 24 \
+            --output /tmp/lyro-grand-prime-bootanimation.zip
+          with ZipFile("/tmp/lyro-grand-prime-bootanimation.zip") as archive:
+              description = archive.read("desc.txt").decode("ascii").splitlines()
+              assert description[0] == "270 480 24", description[0]
+              frames = [name for name in archive.namelist() if name.endswith(".png")]
+              assert len(frames) == 24, len(frames)
+              for frame in frames:
+                  data = archive.read(frame)
+                  assert data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"), frame
+                  width, height = struct.unpack(">II", data[16:24])
+                  assert (width, height) == (270, 480), (frame, width, height)
+          print("Grand Prime boot animation validated (270x480, 24 fps, 24 frames).")
           PY
 
       - name: Generate and validate default and lock-screen wallpaper
