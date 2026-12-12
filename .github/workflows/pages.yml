@@ -45,23 +45,31 @@ jobs:
           import subprocess
           import tempfile
 
-          html = Path("preview/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
-          if not scripts:
-              raise SystemExit("No JavaScript block found in preview/index.html")
+          pages = {
+              "preview/index.html": ("lockscreen", "lockclock", "unlock", "quickPanel", "appScreen", "grid"),
+              "preview/download.html": ("releaseStatus", "versionTitle", "releaseCopy", "noAssets", "assetList"),
+          }
+          for page, required_ids in pages.items():
+              html = Path(page).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script\b[^>]*>(.*?)</script>", html, flags=re.I | re.S)
+              if not scripts:
+                  raise SystemExit("No JavaScript block found in " + page)
+              missing = [item for item in required_ids if ('id="' + item + '"') not in html]
+              if missing:
+                  raise SystemExit("Missing required elements in " + page + ": " + ", ".join(missing))
+              for script in scripts:
+                  with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as file:
+                      file.write(script)
+                      file.flush()
+                      subprocess.run(["node", "--check", file.name], check=True)
+              print("Validated " + page)
 
-          required_ids = ("lockscreen", "lockclock", "unlock", "quickPanel", "appScreen", "grid")
-          missing = [item for item in required_ids if ('id="' + item + '"') not in html]
-          if missing:
-              raise SystemExit("Missing required preview elements: " + ", ".join(missing))
-
-          for script in scripts:
-              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as file:
-                  file.write(script)
-                  file.flush()
-                  subprocess.run(["node", "--check", file.name], check=True)
-
-          print("LYRO preview validation passed.")
+          download = Path("preview/download.html").read_text(encoding="utf-8")
+          if "api.github.com/repos/findlyservice-byte/lyro-os/releases" not in download:
+              raise SystemExit("Downloads page is not wired to the official LYRO Releases API")
+          if "browser_download_url" not in download:
+              raise SystemExit("Downloads page does not use real release asset URLs")
+          print("LYRO preview and downloads validation passed.")
           PY
 
       - name: Configure Pages
