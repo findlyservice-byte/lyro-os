@@ -6,6 +6,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.content.SharedPreferences;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -17,6 +18,9 @@ import android.widget.Toast;
  * Android reports that either the device or the current user is not provisioned.
  */
 public final class SetupActivity extends Activity {
+    static final String PREFERENCES_NAME = "lyro_setup";
+    static final String KEY_SETUP_COMPLETE = "complete";
+
     private int step = 0;
     private int background;
     private int panel;
@@ -249,26 +253,41 @@ public final class SetupActivity extends Activity {
     }
 
     private void completeSetup() {
+        // Always persist LYRO's own setup state first. This makes the launcher
+        // usable when installed as a regular APK, where Android correctly denies
+        // privileged WRITE_SECURE_SETTINGS access.
+        SharedPreferences preferences = getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE);
+        boolean saved = preferences.edit()
+                .putBoolean(KEY_SETUP_COMPLETE, true)
+                .commit();
+        if (!saved) {
+            Toast.makeText(this,
+                    "No se pudo guardar la configuración de LYRO. Inténtalo de nuevo.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        boolean androidProvisioned = false;
         try {
             boolean deviceReady = Settings.Global.putInt(
                     getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
             boolean userReady = Settings.Secure.putInt(
                     getContentResolver(), "user_setup_complete", 1);
-            if (!deviceReady || !userReady) {
-                Toast.makeText(this,
-                        "No se pudo guardar la configuración del dispositivo.",
-                        Toast.LENGTH_LONG).show();
-                return;
-            }
-
-            Intent home = new Intent(this, HomeActivity.class);
-            home.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(home);
-            finish();
-        } catch (SecurityException exception) {
-            Toast.makeText(this,
-                    "LYRO necesita el permiso del sistema para finalizar la configuración.",
-                    Toast.LENGTH_LONG).show();
+            androidProvisioned = deviceReady && userReady;
+        } catch (SecurityException ignored) {
+            // Expected for a standalone APK. Native system builds grant this
+            // permission to the platform-signed privileged LYRO package.
         }
+
+        if (!androidProvisioned) {
+            Toast.makeText(this,
+                    "Configuración de LYRO guardada.",
+                    Toast.LENGTH_SHORT).show();
+        }
+
+        Intent home = new Intent(this, HomeActivity.class);
+        home.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        startActivity(home);
+        finish();
     }
 }
