@@ -2,89 +2,93 @@
 
 **LYRO OS** is an independent mobile operating-system project built on the Android Open Source Project (AOSP), with its own product identity and user experience.
 
-The first supported target is a **64-bit x86_64 Android Emulator**. This is a real AOSP product target, not a launcher APK presented as a complete OS. Physical-device support is a separate future milestone and is not included in emulator images.
+The primary release target is now a **64-bit ARM Generic System Image (GSI) for compatible Android phones**. The x86_64 emulator product is retained only as a secondary development target. A GSI is not a universal ROM: support depends on the exact phone and its vendor implementation.
 
 ## Project status
 
-- [x] LYRO product layer, native Home, first-run setup and branded Settings.
-- [x] Android API 35 emulator smoke test: setup, Home, Settings entry and Back navigation passed.
+- [x] LYRO product layer, native Home, first-run setup, branded Settings, overlays and boot artwork.
+- [x] Android API 35 app smoke tests: Setup, Home and Settings navigation passed in an emulator.
 - [x] AOSP release pinned to Android 17 QPR2 (`android17-qpr2-release`, SDK 37.2).
-- [x] Modern 64-bit Goldfish base selected: `sdk_phone64_x86_64` / `emulator64_x86_64`.
-- [x] Host preflight, full-source sync/build script and image packaging scripts added.
-- [x] Static CI checks validate LYRO overlays against the pinned platform resources and verify the Goldfish base-product configuration. The integration script checks the exact Goldfish device files inside the synced AOSP tree.
-- [ ] Run a full AOSP product graph check (`m nothing`) on a suitably provisioned Linux host.
-- [ ] Complete the first full LYRO AOSP build and boot the resulting image.
-- [ ] Publish a verified emulator image package as a GitHub Release.
-- [ ] Select and separately validate a physical-device target.
+- [x] ARM64 GSI product added: `lyro_gsi_arm64-userdebug`, based on AOSP `gsi_arm64`.
+- [x] Dedicated mobile GSI integration, build, packaging and GitHub Release workflow added.
+- [x] Downloads page now looks only for the LYRO ARM64 GSI release assets.
+- [ ] Run the GSI product graph check (`m nothing`) on a fully synced AOSP tree.
+- [ ] Complete the first full ARM64 GSI build and validate its boot on a compatible physical phone.
+- [ ] Confirm compatibility for a named phone model and regional variant.
+- [ ] Publish the first verified mobile GSI package.
 
-> **Current reality:** the repository contains LYRO's product layer and the build/release tooling. It does not yet contain a complete AOSP source checkout or a bootable LYRO system image. The standalone Home APK is only one part of the system.
+> **Current reality:** the repository contains the LYRO product layer and mobile build/release tooling. It does not yet contain a built GSI image. The standalone Home APK and browser preview are not the complete operating system.
 
-## Why the whole AOSP source is not stored here
+## Why AOSP source is not stored here
 
-AOSP is a multi-repository source tree managed by Google's `repo` tool. LYRO keeps its own product code in this repository and downloads the exact pinned AOSP revision into a separate build workspace. This is how large AOSP-derived projects avoid copying the entire platform source into each product repository.
+AOSP is a multi-repository source tree managed by Google's `repo` tool. LYRO keeps its own product code here and downloads the exact pinned AOSP revision into a separate build workspace.
 
-The selected AOSP foundation is the modern Goldfish 64-bit emulator product:
-- AOSP base product: `device/generic/goldfish/64bitonly/product/sdk_phone64_x86_64.mk`
-- Board/device: `emulator64_x86_64`
-- LYRO product: `lyro_x86_64-userdebug`
+## Mobile target
 
-The previous legacy `sdk_phone_x86_64.mk` target is not used.
+The first mobile product is:
 
-## Build a complete LYRO image
+- AOSP base: `gsi_arm64`
+- LYRO product: `lyro_gsi_arm64`
+- Architecture: ARM64
+- Build variant: `userdebug`
+- AOSP branch: `android17-qpr2-release`
 
-A complete build requires a **Linux x86_64** machine. The documented AOSP planning requirement is about **64 GiB RAM and 400 GiB free disk before syncing the source**. This project's preflight also requires at least 150 GiB free after the checkout, for generated build output. A normal free GitHub-hosted runner or the current small Codespace is not enough.
+The GSI system partition contains LYRO's Android framework/product experience. It does **not** contain the phone-specific bootloader, kernel, vendor partition, modem firmware or recovery image. Those components stay device-specific.
 
-Install Google's `repo` launcher on the build machine, clone this LYRO repository, then run:
+### GSI compatibility requirements
+
+A phone must be ARM64, fully Project Treble-compliant, originally launched with Android 9 (API 28) or newer, and have an unlockable and already-unlocked bootloader. The device's VNDK level, partition layout, AVB configuration and manufacturer-specific installation procedure must also be checked.
+
+A GSI for the wrong device/version can leave a phone unable to boot. Installation can erase data and affect warranty. Do not install a GSI on an unverified phone. Keep its original manufacturer firmware and a recovery method. The first LYRO image will be a development build, not a production-signed or CTS-certified daily-use release.
+
+See Google's [GSI overview and compatibility requirements](https://developer.android.com/topic/generic-system-image) and [GSI release information](https://developer.android.com/topic/generic-system-image/releases).
+
+## Build a complete LYRO mobile GSI
+
+The AOSP source/build environment needs a dedicated Linux x86_64 host. Plan for about **64 GiB RAM and 400 GiB free disk before source sync**; the LYRO preflight retains at least 150 GiB for generated build output. A normal free GitHub-hosted runner or the small Codespace used for app development is not enough.
+
+Install Google's `repo` launcher and AOSP host prerequisites on a suitable builder, clone this repository, then run:
 
 ```bash
-bash tools/check-aosp-build-host.sh /path/to/aosp-workspace --before-sync
-AOSP_ROOT=/path/to/aosp-workspace \
+bash tools/check-aosp-build-host.sh /mnt/aosp/lyro-workspace --before-sync
+AOSP_ROOT=/mnt/aosp/lyro-workspace \
   AOSP_SYNC_JOBS=4 AOSP_BUILD_JOBS=8 \
-  bash tools/build-lyro-aosp.sh
+  bash tools/build-lyro-gsi.sh
 ```
 
-The build script:
-1. Checks the host before syncing.
-2. Initializes or verifies the pinned Android 17 QPR2 manifest.
-3. Downloads the full source using `repo sync`.
-4. Integrates the LYRO product and checks the Goldfish device tree.
-5. Builds `lyro_x86_64-userdebug`.
-6. Packages the emulator images, manifest lock and checksums under `dist/`.
+The mobile build pipeline:
+1. Checks the build host.
+2. Initializes or verifies the pinned Android 17 QPR2 AOSP manifest.
+3. Syncs AOSP using `repo sync`.
+4. Integrates LYRO into the registered `gsi_arm64` target.
+5. Checks that AOSP resolves `lyro_gsi_arm64-userdebug` to `gsi_arm64`.
+6. Builds the ARM64 system image.
+7. Packages the GSI, exact source manifest and SHA-256 checksums under `dist/`.
 
-For a detailed walkthrough, see [Building LYRO](build/BUILDING-LYRO.md).
+The secondary x86_64 emulator build remains available through `tools/build-lyro-aosp.sh`; it is not the mobile download target.
 
-## Downloadable releases
+## Official downloads
 
-- **[Open the official LYRO downloads page](https://findlyservice-byte.github.io/lyro-os/download.html)** (available after GitHub Pages is enabled).
-- **[View GitHub Releases](https://github.com/findlyservice-byte/lyro-os/releases)** for actual published build assets.
+- **[LYRO downloads page](https://findlyservice-byte.github.io/lyro-os/download.html)** — displays real GSI files only after they're published (GitHub Pages must be enabled once).
+- **[GitHub Releases](https://github.com/findlyservice-byte/lyro-os/releases)** — actual release assets.
 
-The intended release format is a **GitHub Release** containing the emulator image ZIP plus SHA-256 checksum files. The downloads page checks GitHub Releases directly and only displays image links once a real AOSP image package has been published. Until then it explicitly reports that the first full image is not available.
+The mobile package is named `LYRO-OS-Android-17-QPR2-GSI-ARM64-userdebug.zip`. It includes `system.img`, optional GSI system partitions if AOSP produces them, the exact `manifest-lock.xml`, build information and SHA-256 checksums. If the ZIP exceeds GitHub's per-asset limit, it is split into numbered parts.
 
-The package includes:
-- The image partitions produced by AOSP and emulator boot files.
-- The exact resolved AOSP manifest (`manifest-lock.xml`).
-- Build metadata and instructions to run the image in Android Emulator.
-- SHA-256 checksums for verification.
-
-GitHub limits individual release assets to less than 2 GiB. If the image archive is larger, the packaging script splits it into numbered chunks. The chunks must be reassembled into the original ZIP before extracting it.
-
-The release workflow is manual and targets a self-hosted Linux x64 build runner labelled `lyro-aosp-builder`. That runner must be attached to this repository and meet the AOSP resource requirements. **No build runner is currently bundled or provided by this repository**, so no complete OS download is published yet.
-
-All first images are development/test `userdebug` emulator builds. They are **not production-signed, not intended for daily use, and not flashable to a physical phone**.
+The manual release workflow uses a self-hosted Linux x64 runner labelled `lyro-aosp-builder`. That runner must meet the AOSP resource requirements. No complete build has been run on such a machine yet, and no GSI release exists today.
 
 ## Interactive preview
 
-The browser-based design preview is in [`preview/index.html`](preview/index.html). Its GitHub Pages workflow is ready, but the repository currently has no Pages site enabled. To publish it, open **Settings → Pages** and set **Source** to **GitHub Actions** once.
+The browser-based interface preview is in [`preview/index.html`](preview/index.html). It is only a design preview, not an installed Android system. GitHub Pages must be enabled under **Settings → Pages → Source: GitHub Actions** before the preview and download page are publicly served.
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Build plan](docs/BUILD-PLAN.md)
-- [Full AOSP build instructions](build/BUILDING-LYRO.md)
+- [AOSP build guide](build/BUILDING-LYRO.md)
 
 ## Principles
 
-1. A bootable operating system, not an app-only launcher.
+1. Build a mobile operating system, not an app-only launcher.
 2. AOSP foundation with LYRO-owned product configuration and original UX.
-3. Emulator-first development; physical hardware only after a compatible target is selected.
+3. No universal device compatibility claims without real-device validation.
 4. No fake integrations or functionality claims without implementation and tests.
