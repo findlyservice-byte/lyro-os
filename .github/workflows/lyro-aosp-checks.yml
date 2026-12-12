@@ -119,6 +119,7 @@ jobs:
           settings_activity = Path("vendor/lyro/apps/LyroHome/src/com/lyro/home/SettingsActivity.java").read_text()
           assert "Buscar en Ajustes" in settings_activity
           assert "Settings.ACTION_WIFI_SETTINGS" in settings_activity
+          assert "Settings.ACTION_ALL_APPS_NOTIFICATION_SETTINGS" in settings_activity
           assert "Settings.ACTION_DEVICE_INFO_SETTINGS" in settings_activity
           assert any(
               int(intent_filter.get(android_ns + "priority", "0")) == 1000
