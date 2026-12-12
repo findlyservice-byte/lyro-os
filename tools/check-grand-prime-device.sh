@@ -80,10 +80,17 @@ if [[ "${1:-}" == "--source-tree" ]]; then
     }
 
     if [[ "${3:-}" == "--require-vendor" ]]; then
+        [[ -s "${AOSP_ROOT}/${GP_COMMON_VENDOR_FILE}" ]] || {
+            echo "ERROR: Shared Grand Prime LTE vendor files are missing:"
+            echo "  ${GP_COMMON_VENDOR_FILE}"
+            echo "Sync the pinned TheMuppets vendor project and re-check the checkout."
+            exit 6
+        }
         [[ -s "${AOSP_ROOT}/${GP_VENDOR_FILE}" ]] || {
-            echo "ERROR: Matching proprietary vendor files are missing:"
+            echo "ERROR: SM-G530MU-specific proprietary vendor files are missing:"
             echo "  ${GP_VENDOR_FILE}"
-            echo "Extract them from the exact supported handset/stock firmware before building."
+            echo "Extract them from the exact SM-G530MU handset or matching stock firmware."
+            echo "Do not substitute blobs from SM-G530FZ or another Grand Prime variant."
             exit 6
         }
     fi
