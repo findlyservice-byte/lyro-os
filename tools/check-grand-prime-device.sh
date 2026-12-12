@@ -79,12 +79,14 @@ if [[ "${1:-}" == "--source-tree" ]]; then
     }
 
     if [[ "${3:-}" == "--require-vendor" ]]; then
-        [[ -s "${AOSP_ROOT}/${GP_VENDOR_FILE}" ]] || {
-            echo "ERROR: Matching proprietary vendor files are missing:"
-            echo "  ${GP_VENDOR_FILE}"
-            echo "Extract them only from the exact supported handset/stock firmware."
-            exit 6
-        }
+        for vendor_file in "${GP_VENDOR_FILE}" "${GP_COMMON_VENDOR_FILE}"; do
+            [[ -s "${AOSP_ROOT}/${vendor_file}" ]] || {
+                echo "ERROR: Matching proprietary vendor files are missing:"
+                echo "  ${vendor_file}"
+                echo "Extract them only from the exact supported handset/stock firmware."
+                exit 6
+            }
+        done
     fi
 
     echo "SM-G530MU device tree, ARM ABI and kernel configuration checks passed."
