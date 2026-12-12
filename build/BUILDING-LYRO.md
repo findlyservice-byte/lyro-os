@@ -44,6 +44,7 @@ Use a dedicated Linux x86_64 build machine with:
 - A suitable number of CPU threads (8 or more recommended).
 - Git, Python 3, Java/build prerequisites required by AOSP, and Google's `repo` launcher.
 - `zip` and `sha256sum` for packaging.
+- GitHub CLI (`gh`) if you want the self-hosted workflow to publish a Release automatically.
 
 Install host packages according to the official Android source setup documentation. The LYRO script does not install system packages or change the machine's OS.
 
@@ -107,7 +108,7 @@ The workflow `.github/workflows/lyro-aosp-image.yml` is manual and targets a sel
 
 `self-hosted`, `linux`, `x64`, `lyro-aosp-builder`.
 
-This lets a maintainer attach a suitably sized build machine without putting the entire AOSP source tree into this repository or paying for a GitHub-hosted larger runner. This repository does not currently have such a runner configured; until one is available and the workflow succeeds, there is no full LYRO OS image download to offer.
+This lets a maintainer attach a suitably sized build machine without putting the entire AOSP source tree into this repository or paying for a GitHub-hosted larger runner. A suitable runner has not yet executed this workflow. Until a machine with these resources is attached and a full build/boot test succeeds, there is no full LYRO OS image download to offer.
 
 ## 8. What the first image is — and is not
 
