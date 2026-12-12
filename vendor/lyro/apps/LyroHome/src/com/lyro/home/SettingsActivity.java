@@ -83,7 +83,7 @@ public final class SettingsActivity extends Activity {
         items.add(new SettingItem("Experiencia", "Sonido y vibración",
                 "Volumen, tonos y respuesta táctil", "◖", Settings.ACTION_SOUND_SETTINGS));
         items.add(new SettingItem("Experiencia", "Notificaciones",
-                "Avisos y preferencias de aplicaciones", "◉", Settings.ACTION_NOTIFICATION_SETTINGS));
+                "Avisos y preferencias de aplicaciones", "◉", Settings.ACTION_ALL_APPS_NOTIFICATION_SETTINGS));
         items.add(new SettingItem("Dispositivo", "Aplicaciones",
                 "Permisos, aplicaciones predeterminadas y uso", "▦", Settings.ACTION_APPLICATION_SETTINGS));
         items.add(new SettingItem("Dispositivo", "Batería",
