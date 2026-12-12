@@ -6,24 +6,24 @@ This project now has a separate legacy device port for the Samsung Galaxy Grand 
 
 The only researched candidate currently registered is:
 
-- Exact model: **SM-G530FZ**
-- Device codename: gprimeltexx
+- Exact model: **SM-G530MU**
+- Device codename: gprimeltezt
 - Base: LineageOS 14.1 / Android 7.1.2
 - Architecture: 32-bit ARMv7 / armeabi-v7a
 - SoC family: Qualcomm MSM8916 / Snapdragon 410
 
-The commercial name "Galaxy Grand Prime 4G" does not uniquely identify the board variant. Confirm the model number under **Settings → About phone → Model number**. Build scripts refuse every model code except SM-G530FZ. Do not use this profile for SM-G530Y, SM-G530M, SM-G530H or other variants.
+The commercial name "Galaxy Grand Prime 4G" does not uniquely identify the board variant. Confirm the model number under **Settings → About phone → Model number**. Build scripts refuse every model code except SM-G530MU. Do not use this profile for SM-G530Y, SM-G530M, SM-G530H or other variants.
 
 Upstream device sources:
-- [SM-G530FZ device tree](https://github.com/LineageOS/android_device_samsung_gprimeltexx)
-- [Shared Grand Prime LTE tree](https://github.com/LineageOS/android_device_samsung_gprimelte-common)
-- [MSM8916 common tree](https://github.com/LineageOS/android_device_samsung_msm8916-common)
-- [MSM8916 kernel](https://github.com/LineageOS/android_kernel_samsung_msm8916)
+- [SM-G530MU device tree](https://github.com/LineageOS/android_device_samsung_gprimeltezt)
+- [Shared Grand Prime LTE tree](https://github.com/Galaxy-MSM8916/android_device_samsung_gprimelte-common)
+- [MSM8916 common tree](https://github.com/Galaxy-MSM8916/android_device_samsung_msm8916-common)
+- [MSM8916 kernel](https://github.com/Galaxy-MSM8916/android_kernel_samsung_msm8916)
 
 ## 2. Legacy LYRO integration
 
 The Android 7 product does not inherit LYRO's modern Android 17 product makefile. It uses:
-- vendor/lyro/products/lyro_gprimeltexx.mk
+- vendor/lyro/products/lyro_gprimeltezt.mk
 - vendor/lyro/lyro-grand-prime.mk
 - vendor/lyro/apps/LyroHome/Android.mk
 - vendor/lyro/apps/LyroHome/AndroidManifest-legacy.xml
@@ -45,18 +45,18 @@ This is not the same host/toolchain as Android 17 QPR2. Do not try to build the 
 The device tree and kernel are not enough. Camera, modem/radio, graphics, audio and sensor hardware rely on proprietary vendor files that are specific to the phone model and firmware.
 
 The build expects:
-vendor/samsung/gprimeltexx/gprimeltexx-vendor.mk
+vendor/samsung/gprimeltezt/gprimeltezt-vendor.mk
 
-That file must be created from the matching SM-G530FZ handset or exact matching stock firmware using the device tree's extraction scripts. LYRO does not fabricate vendor binaries or silently use a different regional variant. The build stops when those files are absent.
+That file must be created from the matching SM-G530MU handset or exact matching stock firmware using the device tree's extraction scripts. LYRO does not fabricate vendor binaries or silently use a different regional variant. The build stops when those files are absent.
 
 ## 5. Build the candidate
 
-After the phone's model code has been confirmed and matching vendor files are prepared, set LYRO_SAMSUNG_MODEL=SM-G530FZ and run tools/check-grand-prime-device.sh.
+After the phone's model code has been confirmed and matching vendor files are prepared, set LYRO_SAMSUNG_MODEL=SM-G530MU and run tools/check-grand-prime-device.sh.
 
-Then set AOSP_ROOT to an empty or existing LineageOS cm-14.1 checkout location and run tools/build-lyro-grand-prime.sh. The script initializes or checks the LineageOS manifest, adds build/legacy/local_manifests/lyro-grand-prime.xml, syncs the pinned device/kernel projects, verifies the ARMv7 board configuration, checks proprietary vendor files, then selects lyro_gprimeltexx-userdebug and invokes the legacy ROM build.
+Then set AOSP_ROOT to an empty or existing LineageOS cm-14.1 checkout location and run tools/build-lyro-grand-prime.sh. The script initializes or checks the LineageOS manifest, adds build/legacy/local_manifests/lyro-grand-prime.xml, syncs the pinned device/kernel projects, verifies the ARMv7 board configuration, checks proprietary vendor files, then selects lyro_gprimeltezt-userdebug and invokes the legacy ROM build.
 
 The package script creates:
-- LYRO-OS-Grand-Prime-SM-G530FZ-test.zip
+- LYRO-OS-Grand-Prime-SM-G530MU-test.zip
 - SHA-256 checksum file.
 - Exact resolved source manifest.
 - Build information that clearly says physical boot is not yet validated.
