@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <drawable name="ticker_background_color">#ff11101f</drawable>
+    <color name="system_bar_background_opaque">#ff090914</color>
+    <color name="notification_panel_solid_background">#ff101020</color>
+    <drawable name="status_bar_notification_row_background_color">#ff171428</drawable>
+    <drawable name="heads_up_notification_bg_pressed">#ff6c4ce8</drawable>
+    <color name="qs_tile_divider">#2e9d84ff</color>
+    <color name="qs_subhead">#b8c5bbef</color>
+    <color name="qs_detail_button">#9d84ff</color>
+    <color name="status_bar_clock_color">#fff7f5ff</color>
+    <color name="qs_tile_disabled_color">#77738b</color>
+    <color name="notification_shade_background_color">#ff101020</color>
+    <color name="notification_material_background_color">#ff1a1830</color>
+    <color name="notification_material_background_dimmed_color">#d9f7f5ff</color>
+    <color name="notification_legacy_background_color">#ff171428</color>
+    <color name="notification_ripple_tinted_color">#406c4ce8</color>
+    <color name="keyguard_affordance">#ffc5b6ff</color>
+    <color name="navigation_bar_icon_color">#fff0edff</color>
+    <color name="segmented_button_selected">#ff9d84ff</color>
+    <color name="segmented_button_unselected">#ffc9bfff</color>
+</resources>
