@@ -79,7 +79,7 @@ if [[ "${1:-}" == "--source-tree" ]]; then
     }
 
     if [[ "${3:-}" == "--require-vendor" ]]; then
-        for vendor_file in "${GP_VENDOR_FILE}" "${GP_COMMON_VENDOR_FILE}"; do
+        for vendor_file in "${GP_VENDOR_FILE}" "${GP_COMMON_VENDOR_FILE}" "${GP_SOC_VENDOR_FILE}"; do
             [[ -s "${AOSP_ROOT}/${vendor_file}" ]] || {
                 echo "ERROR: Matching proprietary vendor files are missing:"
                 echo "  ${vendor_file}"
