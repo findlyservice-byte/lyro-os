@@ -463,8 +463,8 @@ jobs:
                   raise SystemExit("Missing AOSP integration check: " + entry)
 
           boot_verifier = (root / "tools/verify-lyro-boot.sh").read_text()
-          for entry in ("sys.boot_completed", "ro.lyro.version", "WRITE_SECURE_SETTINGS",
-                        "device_provisioned", "user_setup_complete",
+          for entry in ("sys.boot_completed", "ro.lyro.version", "ro.setupwizard.mode",
+                        "WRITE_SECURE_SETTINGS", "device_provisioned", "user_setup_complete",
                         "com.lyro.home/.SetupActivity", "com.lyro.home/.HomeActivity"):
               if entry not in boot_verifier:
                   raise SystemExit("Missing LYRO boot verification: " + entry)
