@@ -2,8 +2,8 @@
 <manifest>
     <remote name="lineage" fetch="https://github.com/LineageOS/" />
     <remote name="galaxy" fetch="https://github.com/Galaxy-MSM8916/" />
-    <remote name="muppets" fetch="https://github.com/TheMuppets/" />
 
+    <!-- Exact SM-G530MU device tree and its matching MSM8916 common sources. -->
     <project name="android_device_samsung_gprimeltezt"
              path="device/samsung/gprimeltezt"
              remote="galaxy" revision="cm-14.1" />
@@ -13,6 +13,11 @@
     <project name="android_device_samsung_msm8916-common"
              path="device/samsung/msm8916-common"
              remote="galaxy" revision="cm-14.1" />
+    <project name="android_kernel_samsung_msm8916"
+             path="kernel/samsung/msm8916"
+             remote="galaxy" revision="cm-14.1" />
+
+    <!-- Common Samsung/QCOM and Android support repositories required by the device trees. -->
     <project name="android_device_samsung_qcom-common"
              path="device/samsung/qcom-common"
              remote="lineage" revision="cm-14.1" />
@@ -31,10 +36,4 @@
     <project name="android_external_stlport"
              path="external/stlport"
              remote="lineage" revision="cm-14.1" />
-    <project name="android_kernel_samsung_msm8916"
-             path="kernel/samsung/msm8916"
-             remote="galaxy" revision="cm-14.1" />
-    <project name="proprietary_vendor_samsung"
-             path="vendor/samsung"
-             remote="muppets" revision="cm-14.1" />
 </manifest>
