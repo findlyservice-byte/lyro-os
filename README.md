@@ -55,7 +55,12 @@ For a detailed walkthrough, see [Building LYRO](build/BUILDING-LYRO.md).
 
 ## Downloadable releases
 
-The intended release format is a **GitHub Release** containing the emulator image ZIP plus SHA-256 checksum files. The package includes:
+- **[Open the official LYRO downloads page](https://findlyservice-byte.github.io/lyro-os/download.html)** (available after GitHub Pages is enabled).
+- **[View GitHub Releases](https://github.com/findlyservice-byte/lyro-os/releases)** for actual published build assets.
+
+The intended release format is a **GitHub Release** containing the emulator image ZIP plus SHA-256 checksum files. The downloads page checks GitHub Releases directly and only displays image links once a real AOSP image package has been published. Until then it explicitly reports that the first full image is not available.
+
+The package includes:
 - The image partitions produced by AOSP and emulator boot files.
 - The exact resolved AOSP manifest (`manifest-lock.xml`).
 - Build metadata and instructions to run the image in Android Emulator.
