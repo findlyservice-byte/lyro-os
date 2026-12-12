@@ -6,9 +6,9 @@
 
 ## Milestone 1 — Galaxy Grand Prime device research
 
-**Candidate researched; exact handset variant still unconfirmed.**
+**Exact handset confirmed: SM-G530MU / gprimeltezt.**
 
-The commercial model name is not enough to select firmware. The first configured candidate is SM-G530MU / gprimeltezt, using the available Galaxy-MSM8916 / LineageOS 14.1 device tree and MSM8916 kernel sources.
+The upstream device tree matches the reported 1 GB / 8 GB / Android 4.4.4 handset. LYRO uses the available Galaxy-MSM8916 / LineageOS 14.1 device tree and MSM8916 kernel sources as an experimental Android 7.1.2 base.
 
 Research identified the following upstream source projects:
 
@@ -33,21 +33,22 @@ Added:
 - vendor/lyro/apps/LyroHome/Android.mk and AndroidManifest-legacy.xml — legacy app build integration.
 - tools/check-grand-prime-device.sh — fail-closed exact model and source checks.
 - tools/build-lyro-grand-prime.sh — source sync, integration and build.
+- tools/extract-grand-prime-vendor.sh — separate extraction for the three device/common/chipset vendor layers.
 - tools/package-lyro-grand-prime.sh — ROM ZIP, SHA-256 and source lock.
 - docs/devices/SAMSUNG-GALAXY-GRAND-PRIME.md — device notes and limitations.
 
 The launcher also has a low-RAM path that avoids a large wallpaper texture and displays a three-column app grid on constrained devices.
 
-## Milestone 3 — confirm model and prepare vendor files
+## Milestone 3 — model confirmation and vendor files
 
-**Pending.**
+**Model confirmed; vendor extraction and review pending.**
 
-1. Read the exact model code in Settings → About phone → Model number.
-2. Continue only if it is SM-G530MU. Other codes must not use this product.
-3. Obtain matching proprietary vendor libraries from that exact handset or exact matching stock firmware.
-4. Check the source files, partition sizes and extraction manifest before building.
+1. The physical model is confirmed as SM-G530MU.
+2. Extract the Qualcomm MSM8916, shared Grand Prime LTE and model-specific vendor layers using tools/extract-grand-prime-vendor.sh.
+3. Review all unresolved and hash-mismatched blobs. Upstream proprietary-file lists mention G530FZ and J500H firmware versions, which are not automatically interchangeable.
+4. Verify all three generated vendor makefiles and check the exact files, firmware provenance and partition configuration before building.
 
-The build intentionally stops when the expected proprietary vendor makefile is missing. Proprietary files are not invented or silently substituted with another region's binaries.
+The build intentionally stops when any required vendor makefile is missing. Proprietary files are not invented or silently substituted with another region's binaries.
 
 ## Milestone 4 — compile and package
 
