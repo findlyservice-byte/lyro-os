@@ -11,7 +11,7 @@ The first supported target is a **64-bit x86_64 Android Emulator**. This is a re
 - [x] AOSP release pinned to Android 17 QPR2 (`android17-qpr2-release`, SDK 37.2).
 - [x] Modern 64-bit Goldfish base selected: `sdk_phone64_x86_64` / `emulator64_x86_64`.
 - [x] Host preflight, full-source sync/build script and image packaging scripts added.
-- [x] Static CI checks validate LYRO overlays against the pinned AOSP and Goldfish source files.
+- [x] Static CI checks validate LYRO overlays against the pinned platform resources and verify the Goldfish base-product configuration. The integration script checks the exact Goldfish device files inside the synced AOSP tree.
 - [ ] Run a full AOSP product graph check (`m nothing`) on a suitably provisioned Linux host.
 - [ ] Complete the first full LYRO AOSP build and boot the resulting image.
 - [ ] Publish a verified emulator image package as a GitHub Release.
