@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
+REPO_ROOT="$(cd -- "$(dirname -- "${SCRIPT_DIR}")" && pwd)"
 # shellcheck disable=SC1091
 source "${REPO_ROOT}/build/grand-prime.env"
 
@@ -50,7 +50,7 @@ cd "${AOSP_ROOT}"
 repo manifest -r > "${OUTPUT_DIR}/LYRO-OS-Grand-Prime-${GP_MODEL}-manifest-lock.xml"
 
 cat > "${OUTPUT_DIR}/LYRO-OS-Grand-Prime-${GP_MODEL}-BUILD-INFO.txt" <<INFO
-LYRO OS — Samsung Galaxy Grand Prime LTE candidate
+LYRO OS — Samsung Galaxy Grand Prime
 Exact model:       ${GP_MODEL}
 Device codename:   ${GP_DEVICE}
 Source base:       ${GP_PLATFORM_RELEASE}
