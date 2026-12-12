@@ -127,7 +127,7 @@ jobs:
               assert len(frames) == 24, len(frames)
               for frame in frames:
                   data = archive.read(frame)
-                  assert data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"), frame
+                  assert len(data) > 24 and data[0] == 137 and data[1:4] == b"PNG", frame
                   width, height = struct.unpack(">II", data[16:24])
                   assert (width, height) == (270, 480), (frame, width, height)
           print("Grand Prime boot animation validated (270x480, 24 fps, 24 frames).")
