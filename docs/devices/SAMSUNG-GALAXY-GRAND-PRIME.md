@@ -26,6 +26,14 @@ LYRO's build requires both:
 
 All three must be populated with components whose provenance and compatibility have been checked for the exact SM-G530MU hardware and matching common platform. Do not substitute G530FZ or unrelated J500H binaries merely because old shared device trees list them. The build is stopped if any required vendor makefile is missing; a successful compile would still need hardware testing.
 
+## Stock-firmware provenance still required
+
+A public firmware index lists several stock releases specifically labelled **SM-G530MU**, including New Zealand build **G530MUUHU1AQF1** (Android 4.4.4, June 2017), Brazil carrier builds **G530MUVJS1AQE2**, and Panama build **G530MUUHS1AQE1** (May 2017). These are candidate provenance records only, not approved vendor-blob sources.
+
+The correct package must match the handset's original sales region/carrier and its full firmware identity. Do not mix modem, radio, camera, audio or sensor files across regional packages. The current upstream proprietary-file list mentions a different model family, so no candidate above is treated as verified until its contents, build properties and blob hashes are reviewed against the SM-G530MU. The firmware index is a third-party catalogue, not Samsung support: [SamMobile SM-G530MU firmware index](https://www.sammobile.com/samsung/galaxy-grand-prime/firmware/).
+
+No proprietary firmware has been imported into this repository, and this note does not authorize flashing a firmware package.
+
 ## Why the Android 17 GSI is not the right build
 
 This handset family predates Project Treble. An Android 17 ARM64 GSI cannot simply replace its original system partition: the phone needs its own legacy boot/kernel configuration, partition layout, hardware device tree and matching vendor libraries.
