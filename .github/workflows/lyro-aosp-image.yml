@@ -1,0 +1,98 @@
+name: Build and publish LYRO AOSP emulator image
+
+on:
+  workflow_dispatch:
+    inputs:
+      sync_jobs:
+        description: Parallel repo sync jobs
+        required: true
+        default: "4"
+        type: string
+      build_jobs:
+        description: Parallel AOSP build jobs
+        required: true
+        default: "8"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lyro-aosp-image-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build full AOSP image and publish GitHub Release
+    runs-on: [self-hosted, linux, x64, lyro-aosp-builder]
+    timeout-minutes: 360
+    env:
+      AOSP_ROOT: /mnt/aosp/lyro-android17-qpr2
+      AOSP_SYNC_JOBS: ${{ inputs.sync_jobs }}
+      AOSP_BUILD_JOBS: ${{ inputs.build_jobs }}
+      LYRO_OUTPUT_DIR: ${{ github.workspace }}/dist
+    steps:
+      - name: Check out LYRO product sources
+        uses: actions/checkout@v4
+
+      - name: Check build runner prerequisites
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          for tool in repo git python3 java zip sha256sum gh; do
+            if ! command -v "${tool}" >/dev/null 2>&1; then
+              echo "ERROR: Required build tool is missing: ${tool}"
+              exit 2
+            fi
+          done
+          bash tools/check-aosp-build-host.sh "${AOSP_ROOT}" --before-sync
+
+      - name: Sync, integrate and build complete LYRO AOSP image
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          bash tools/build-lyro-aosp.sh
+
+      - name: Verify release package and checksums
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          shopt -s nullglob
+          ASSETS=("${LYRO_OUTPUT_DIR}"/LYRO-OS-Android-17-QPR2-x86_64-userdebug*)
+          if [[ "${#ASSETS[@]}" -lt 2 ]]; then
+            echo "ERROR: Image ZIP/chunks and checksum files were not generated."
+            find "${LYRO_OUTPUT_DIR}" -maxdepth 1 -type f -printf '%f (%s bytes)\n' || true
+            exit 3
+          fi
+          find "${LYRO_OUTPUT_DIR}" -maxdepth 1 -type f -printf '%f (%s bytes)\n' | sort
+
+      - name: Publish prerelease with image assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          shopt -s nullglob
+          ASSETS=("${LYRO_OUTPUT_DIR}"/LYRO-OS-Android-17-QPR2-x86_64-userdebug*)
+          if [[ "${#ASSETS[@]}" -eq 0 ]]; then
+            echo "ERROR: No LYRO image assets found."
+            exit 3
+          fi
+
+          TAG="lyro-android17-qpr2-x86_64-dev-${GITHUB_RUN_NUMBER}-attempt-${GITHUB_RUN_ATTEMPT}"
+          NOTES="${RUNNER_TEMP}/lyro-release-notes.md"
+          cat > "${NOTES}" <<'EOF'
+          LYRO OS — Android 17 QPR2 emulator development image
+
+          This is a userdebug x86_64 emulator build based on the pinned AOSP Android 17 QPR2 branch.
+
+          It is for development and evaluation in Android Emulator. It is not production-signed, not an OTA update, and not a flashable image for any physical phone.
+
+          Verify the archive using the accompanying SHA-256 files. If the ZIP is split into numbered parts, reassemble all parts in numerical order before checking the ZIP checksum.
+          EOF
+
+          gh release create "${TAG}" "${ASSETS[@]}" \
+            --target "${GITHUB_SHA}" \
+            --title "LYRO OS — Android 17 QPR2 x86_64 dev ${GITHUB_RUN_NUMBER}" \
+            --notes-file "${NOTES}" \
+            --prerelease
