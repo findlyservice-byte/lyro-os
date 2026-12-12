@@ -88,10 +88,16 @@ public final class SettingsActivity extends Activity {
                 "Volumen, tonos y respuesta táctil", "sound", Settings.ACTION_SOUND_SETTINGS));
         items.add(new SettingItem("Experiencia", "Notificaciones",
                 "Avisos y preferencias de aplicaciones", "notifications", "android.settings.NOTIFICATION_SETTINGS"));
+        items.add(new SettingItem("Experiencia", "Accesibilidad",
+                "Tamaño del texto, lector de pantalla y controles", "accessibility",
+                Settings.ACTION_ACCESSIBILITY_SETTINGS));
         items.add(new SettingItem("Dispositivo", "Aplicaciones",
                 "Permisos, aplicaciones predeterminadas y uso", "apps", Settings.ACTION_APPLICATION_SETTINGS));
         items.add(new SettingItem("Dispositivo", "Batería",
                 "Consumo y ahorro de energía", "battery", Settings.ACTION_BATTERY_SAVER_SETTINGS));
+        items.add(new SettingItem("Dispositivo", "Ubicación",
+                "Servicios de ubicación y precisión", "location",
+                Settings.ACTION_LOCATION_SOURCE_SETTINGS));
         items.add(new SettingItem("Dispositivo", "Seguridad",
                 "Bloqueo de pantalla y protección", "security", Settings.ACTION_SECURITY_SETTINGS));
         items.add(new SettingItem("Dispositivo", "Acerca del dispositivo",
@@ -402,6 +408,27 @@ public final class SettingsActivity extends Activity {
                     path.reset();
                     path.moveTo(8.5f, 12f); path.lineTo(10.8f, 14.3f);
                     path.lineTo(15.8f, 9.3f);
+                    canvas.drawPath(path, paint);
+                    break;
+                case "location":
+                    path.moveTo(12f, 21f);
+                    path.cubicTo(9f, 17f, 5f, 13f, 5f, 9f);
+                    path.cubicTo(5f, 5f, 8f, 2.5f, 12f, 2.5f);
+                    path.cubicTo(16f, 2.5f, 19f, 5f, 19f, 9f);
+                    path.cubicTo(19f, 13f, 15f, 17f, 12f, 21f);
+                    canvas.drawPath(path, paint);
+                    canvas.drawCircle(12f, 9f, 2.5f, paint);
+                    break;
+                case "accessibility":
+                    canvas.drawCircle(12f, 4.5f, 2.1f, paint);
+                    path.moveTo(12f, 7f);
+                    path.lineTo(12f, 14f);
+                    path.moveTo(5f, 9f);
+                    path.lineTo(19f, 9f);
+                    path.moveTo(12f, 14f);
+                    path.lineTo(7.5f, 21f);
+                    path.moveTo(12f, 14f);
+                    path.lineTo(16.5f, 21f);
                     canvas.drawPath(path, paint);
                     break;
                 case "info":
