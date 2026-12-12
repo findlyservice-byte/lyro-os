@@ -47,7 +47,19 @@ public final class HomeActivity extends Activity {
     private int ICON_SURFACE;
     private int BORDER;
 
-    private final List<ResolveInfo> installedApps = new ArrayList<>();
+    private static final class LaunchableApp {
+        final ResolveInfo resolveInfo;
+        final String label;
+        final String normalizedLabel;
+
+        LaunchableApp(ResolveInfo resolveInfo, String label) {
+            this.resolveInfo = resolveInfo;
+            this.label = label;
+            this.normalizedLabel = label.toLowerCase(Locale.ROOT);
+        }
+    }
+
+    private final List<LaunchableApp> installedApps = new ArrayList<>();
     private GridLayout appGrid;
     private LinearLayout homeRoot;
     private String currentQuery = "";
@@ -68,9 +80,7 @@ public final class HomeActivity extends Activity {
             return;
         }
 
-        loadInstalledApps();
         setContentView(buildHome());
-        renderApps("");
     }
 
 
@@ -87,6 +97,14 @@ public final class HomeActivity extends Activity {
     }
 
     private boolean isSetupComplete() {
+        // The native system build can also update Android's global provisioning flags.
+        // A standalone launcher install has no WRITE_SECURE_SETTINGS grant, so it
+        // records completion locally and remains fully usable without privileged access.
+        boolean lyroReady = getSharedPreferences(
+                SetupActivity.PREFERENCES_NAME, MODE_PRIVATE)
+                .getBoolean(SetupActivity.KEY_SETUP_COMPLETE, false);
+        if (lyroReady) return true;
+
         int deviceReady = Settings.Global.getInt(
                 getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 0);
         int userReady = Settings.Secure.getInt(
@@ -314,13 +332,21 @@ public final class HomeActivity extends Activity {
         Intent query = new Intent(Intent.ACTION_MAIN);
         query.addCategory(Intent.CATEGORY_LAUNCHER);
         installedApps.clear();
-        installedApps.addAll(getPackageManager().queryIntentActivities(query, 0));
-        Collections.sort(installedApps, new Comparator<ResolveInfo>() {
+
+        List<ResolveInfo> resolved =
+                getPackageManager().queryIntentActivities(query, 0);
+        for (ResolveInfo info : resolved) {
+            if (info == null || info.activityInfo == null) continue;
+            String label = String.valueOf(info.loadLabel(getPackageManager()));
+            installedApps.add(new LaunchableApp(info, label));
+        }
+
+        // Cache labels once per refresh. Search keystrokes should not repeatedly
+        // ask PackageManager to resolve and localize every installed application.
+        Collections.sort(installedApps, new Comparator<LaunchableApp>() {
             @Override
-            public int compare(ResolveInfo a, ResolveInfo b) {
-                String first = String.valueOf(a.loadLabel(getPackageManager()));
-                String second = String.valueOf(b.loadLabel(getPackageManager()));
-                return first.compareToIgnoreCase(second);
+            public int compare(LaunchableApp first, LaunchableApp second) {
+                return first.label.compareToIgnoreCase(second.label);
             }
         });
     }
@@ -332,20 +358,22 @@ public final class HomeActivity extends Activity {
         String normalized = currentQuery.trim().toLowerCase(Locale.ROOT);
         int shown = 0;
 
-        for (final ResolveInfo app : installedApps) {
-            if (app.activityInfo.packageName.equals(getPackageName())) continue;
-            final CharSequence label = app.loadLabel(getPackageManager());
-            if (!String.valueOf(label).toLowerCase(Locale.ROOT).contains(normalized)) continue;
+        for (final LaunchableApp app : installedApps) {
+            final ResolveInfo resolved = app.resolveInfo;
+            if (resolved.activityInfo.packageName.equals(getPackageName())) continue;
+            if (!app.normalizedLabel.contains(normalized)) continue;
 
             LinearLayout tile = new LinearLayout(this);
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER);
             tile.setPadding(dp(4), dp(10), dp(4), dp(11));
             tile.setBackground(roundRect(PANEL, 19));
-            tile.setContentDescription(label);
+            tile.setContentDescription(app.label);
+            tile.setClickable(true);
+            tile.setFocusable(true);
 
             ImageView icon = new ImageView(this);
-            icon.setImageDrawable(app.loadIcon(getPackageManager()));
+            icon.setImageDrawable(resolved.loadIcon(getPackageManager()));
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
             icon.setBackground(roundRect(ICON_SURFACE, 15));
             icon.setPadding(dp(8), dp(8), dp(8), dp(8));
@@ -353,7 +381,7 @@ public final class HomeActivity extends Activity {
             tile.addView(icon, iconParams);
 
             TextView title = new TextView(this);
-            title.setText(label);
+            title.setText(app.label);
             title.setTextColor(WHITE);
             title.setTextSize(10);
             title.setGravity(Gravity.CENTER);
@@ -369,7 +397,7 @@ public final class HomeActivity extends Activity {
                 public void onClick(View view) {
                     Intent launch = new Intent(Intent.ACTION_MAIN);
                     launch.addCategory(Intent.CATEGORY_LAUNCHER);
-                    launch.setClassName(app.activityInfo.packageName, app.activityInfo.name);
+                    launch.setClassName(resolved.activityInfo.packageName, resolved.activityInfo.name);
                     launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     try {
                         startActivity(launch);
