@@ -114,7 +114,12 @@ jobs:
               for activity in manifest_root.findall(".//activity")
           }
           assert ".SetupActivity" in activities
+          assert ".SettingsActivity" in activities
           assert ".HomeActivity" in activities
+          settings_activity = Path("vendor/lyro/apps/LyroHome/src/com/lyro/home/SettingsActivity.java").read_text()
+          assert "Buscar en Ajustes" in settings_activity
+          assert "Settings.ACTION_WIFI_SETTINGS" in settings_activity
+          assert "Settings.ACTION_DEVICE_INFO_SETTINGS" in settings_activity
           assert any(
               int(intent_filter.get(android_ns + "priority", "0")) == 1000
               for intent_filter in manifest_root.findall(".//intent-filter")
@@ -150,6 +155,7 @@ jobs:
           grep -q 'android.intent.category.DEFAULT' vendor/lyro/apps/LyroHome/AndroidManifest.xml
           grep -q 'TextClock' vendor/lyro/apps/LyroHome/src/com/lyro/home/HomeActivity.java
           grep -q 'queryIntentActivities' vendor/lyro/apps/LyroHome/src/com/lyro/home/HomeActivity.java
-          grep -q 'Settings.ACTION_SETTINGS' vendor/lyro/apps/LyroHome/src/com/lyro/home/HomeActivity.java
+          grep -q 'SettingsActivity.class' vendor/lyro/apps/LyroHome/src/com/lyro/home/HomeActivity.java
+          grep -q 'Settings.ACTION_WIFI_SETTINGS' vendor/lyro/apps/LyroHome/src/com/lyro/home/SettingsActivity.java
           grep -q 'quick_settings_tiles_default' vendor/lyro/overlay/frameworks/base/packages/SystemUI/res/values/config.xml
           echo "LYRO AOSP product and launcher checks passed"
