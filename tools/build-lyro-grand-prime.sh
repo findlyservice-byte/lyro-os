@@ -82,7 +82,8 @@ LEGACY_WALLPAPER="${REPO_ROOT}/vendor/lyro/legacy/overlay/frameworks/base/core/r
 python3 "${REPO_ROOT}/tools/create-lyro-wallpaper.py" \
     --width 270 --height 480 --output "${LEGACY_WALLPAPER}"
 
-# The legacy build runs inside a separate LineageOS source tree. Integrate the
+# The legacy build runs inside a separate LineageOS source tree. The vendor/lyro/. source tree
+  # is copied into the checkout so AndroidProducts.mk and vendorsetup.sh are visible to lunch/make.
 # complete LYRO vendor project there so AndroidProducts.mk and vendorsetup.sh
 # are visible to lunch/make.
 mkdir -p "${AOSP_ROOT}/vendor"
