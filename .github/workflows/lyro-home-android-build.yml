@@ -66,7 +66,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           if [[ ! -e /dev/kvm ]]; then
-            echo "This runner does not expose the KVM device required for x86_64 emulation."
+            echo "This runner does not expose the KVM device required for x86 emulation."
             exit 1
           fi
           # GitHub's hosted runner has KVM, but its runner user is not always
