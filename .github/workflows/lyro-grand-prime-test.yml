@@ -25,7 +25,7 @@ jobs:
       LYRO_SAMSUNG_MODEL: ${{ inputs.model_code }}
       AOSP_ROOT: /mnt/aosp/lyro-grand-prime-cm14.1
       GP_SYNC_JOBS: "4"
-      LYRO_OUTPUT_DIR: ${{ runner.temp }}/lyro-grand-prime-${{ github.run_id }}
+      LYRO_OUTPUT_DIR: /tmp/lyro-grand-prime-${{ github.run_id }}
 
     steps:
       - name: Check out LYRO source
