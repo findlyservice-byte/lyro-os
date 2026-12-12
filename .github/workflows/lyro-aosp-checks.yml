@@ -13,7 +13,9 @@ on:
     paths:
       - "vendor/lyro/**"
       - "tools/**"
+      - "build/**"
       - ".github/workflows/lyro-aosp-checks.yml"
+      - ".github/workflows/lyro-aosp-image.yml"
   workflow_dispatch:
 
 permissions:
