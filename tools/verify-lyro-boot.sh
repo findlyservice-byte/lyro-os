@@ -38,6 +38,7 @@ fi
 
 VERSION="$("${ADB_BIN}" "${DEVICE_ARGS[@]}" shell getprop ro.lyro.version | tr -d '\r')"
 MODEL="$("${ADB_BIN}" "${DEVICE_ARGS[@]}" shell getprop ro.product.model | tr -d '\r')"
+SETUP_WIZARD_MODE="$("${ADB_BIN}" "${DEVICE_ARGS[@]}" shell getprop ro.setupwizard.mode | tr -d '\r')"
 PACKAGE_PATH="$("${ADB_BIN}" "${DEVICE_ARGS[@]}" shell pm path com.lyro.home 2>/dev/null | tr -d '\r')"
 HOME_RESOLUTION="$("${ADB_BIN}" "${DEVICE_ARGS[@]}" shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2>/dev/null | tr -d '\r' | tail -n 1)"
 PACKAGE_DETAILS="$("${ADB_BIN}" "${DEVICE_ARGS[@]}" shell dumpsys package com.lyro.home 2>/dev/null | tr -d '\r')"
@@ -48,6 +49,7 @@ USER_SETUP_COMPLETE="$("${ADB_BIN}" "${DEVICE_ARGS[@]}" shell settings get secur
 echo "Android boot: complete"
 echo "LYRO version: ${VERSION:-missing}"
 echo "Device model: ${MODEL:-unknown}"
+echo "AOSP Setup Wizard mode: ${SETUP_WIZARD_MODE:-missing}"
 echo "Launcher package: ${PACKAGE_PATH:-missing}"
 echo "Resolved HOME: ${HOME_RESOLUTION:-missing}"
 echo "Secure settings permission: ${SECURE_PERMISSION:-missing}"
@@ -57,6 +59,11 @@ echo "User setup complete: ${USER_SETUP_COMPLETE:-unknown}"
 if [[ "${VERSION}" != "0.1.0" ]]; then
     echo "ERROR: LYRO system property was not found or has the wrong version."
     exit 4
+fi
+
+if [[ "${SETUP_WIZARD_MODE}" != "DISABLED" ]]; then
+    echo "ERROR: The AOSP Setup Wizard must be disabled so LYRO's first-run setup can take over."
+    exit 10
 fi
 
 if [[ -z "${PACKAGE_PATH}" ]]; then
