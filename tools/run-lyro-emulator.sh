@@ -27,7 +27,13 @@ fi
 cd "${AOSP_ROOT}"
 # shellcheck disable=SC1091
 source build/envsetup.sh
-lunch lyro_x86_64-userdebug
+lunch "${LYRO_AOSP_PRODUCT}-${LYRO_AOSP_VARIANT}"
+
+RESOLVED_DEVICE="$(get_build_var TARGET_DEVICE)"
+if [[ "${RESOLVED_DEVICE}" != "${LYRO_AOSP_DEVICE}" ]]; then
+    echo "ERROR: Built LYRO product resolves to ${RESOLVED_DEVICE}, expected ${LYRO_AOSP_DEVICE}."
+    exit 3
+fi
 
 PRODUCT_OUT="$(get_build_var PRODUCT_OUT)"
 for image in system.img vendor.img userdata.img; do
@@ -45,7 +51,7 @@ if [[ -z "${EMULATOR_BIN}" ]]; then
     exit 4
 fi
 
-echo "Starting LYRO OS from: ${PRODUCT_OUT}"
+echo "Starting LYRO OS emulator image from: ${PRODUCT_OUT} (${RESOLVED_DEVICE})"
 exec "${EMULATOR_BIN}" \
     -sysdir "${PRODUCT_OUT}" \
     -data "${PRODUCT_OUT}/userdata.img" \
