@@ -39,11 +39,9 @@ mkdir -p "${AOSP_ROOT}"
 AOSP_ROOT="$(cd -- "${AOSP_ROOT}" && pwd)"
 cd "${AOSP_ROOT}"
 
-# Fail before the initial sync if the host does not have the full checkout
-# budget. This is deliberately not attempted on standard GitHub-hosted runners.
-bash "${REPO_ROOT}/tools/check-aosp-build-host.sh" "${AOSP_ROOT}" --before-sync
-
 if [[ -d "${AOSP_ROOT}/.repo" ]]; then
+    # Reusing a previously synced checkout only needs room for generated output.
+    bash "${REPO_ROOT}/tools/check-aosp-build-host.sh" "${AOSP_ROOT}" --after-sync
     echo "Found an existing repo checkout; checking its manifest branch."
     if [[ ! -f "${AOSP_ROOT}/.repo/manifest.xml" ]]; then
         echo "ERROR: Existing .repo directory has no resolved manifest.xml."
@@ -68,6 +66,8 @@ PY
         exit 3
     fi
 else
+    # The first full checkout needs the larger source + output disk budget.
+    bash "${REPO_ROOT}/tools/check-aosp-build-host.sh" "${AOSP_ROOT}" --before-sync
     if [[ -n "$(find "${AOSP_ROOT}" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
         echo "ERROR: ${AOSP_ROOT} is not empty and is not an initialized repo checkout."
         echo "Choose a new AOSP_ROOT or empty that directory yourself."
