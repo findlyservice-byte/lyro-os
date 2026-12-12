@@ -74,6 +74,16 @@ cp "${REPO_ROOT}/build/legacy/local_manifests/lyro-grand-prime.xml" \
 echo "Syncing LineageOS 14.1 and the pinned Galaxy-MSM8916 device/kernel projects..."
 repo sync -c -j"${SYNC_JOBS}"
 
+# Vendor extraction is optional because the build host may not have the phone connected.
+# When GP_VENDOR_SOURCE is set to "adb" or a verified stock system directory, extract
+# the device, Grand Prime common and MSM8916 common files separately.
+if [[ -n "${GP_VENDOR_SOURCE:-}" ]]; then
+    AOSP_ROOT="${AOSP_ROOT}" \
+    LYRO_SAMSUNG_MODEL="${LYRO_SAMSUNG_MODEL}" \
+    GP_VENDOR_SOURCE="${GP_VENDOR_SOURCE}" \
+        bash "${REPO_ROOT}/tools/extract-grand-prime-vendor.sh"
+fi
+
 LYRO_SAMSUNG_MODEL="${LYRO_SAMSUNG_MODEL}" \
     bash "${REPO_ROOT}/tools/check-grand-prime-device.sh" \
     --source-tree "${AOSP_ROOT}" --require-vendor
@@ -82,10 +92,13 @@ LEGACY_WALLPAPER="${REPO_ROOT}/vendor/lyro/legacy/overlay/frameworks/base/core/r
 python3 "${REPO_ROOT}/tools/create-lyro-wallpaper.py" \
     --width 270 --height 480 --output "${LEGACY_WALLPAPER}"
 
-# The legacy build runs inside a separate LineageOS source tree. The vendor/lyro/. source tree
-  # is copied into the checkout so AndroidProducts.mk and vendorsetup.sh are visible to lunch/make.
-# complete LYRO vendor project there so AndroidProducts.mk and vendorsetup.sh
-# are visible to lunch/make.
+LEGACY_BOOTANIMATION="${REPO_ROOT}/vendor/lyro/bootanimation/bootanimation.zip"
+python3 "${REPO_ROOT}/tools/create-bootanimation.py" \
+    --width 270 --height 480 --fps 24 --frames 24 \
+    --output "${LEGACY_BOOTANIMATION}"
+
+# The legacy build runs in a separate LineageOS checkout. Copy the complete
+# LYRO vendor project so AndroidProducts.mk and vendorsetup.sh are discovered.
 mkdir -p "${AOSP_ROOT}/vendor"
 rm -rf "${AOSP_ROOT}/vendor/lyro"
 cp -a "${REPO_ROOT}/vendor/lyro" "${AOSP_ROOT}/vendor/lyro"
