@@ -56,6 +56,9 @@ jobs:
           bash -n tools/integrate-lyro-gsi.sh
           bash -n tools/build-lyro-gsi.sh
           bash -n tools/package-lyro-gsi.sh
+          bash -n tools/check-grand-prime-device.sh
+          bash -n tools/build-lyro-grand-prime.sh
+          bash -n tools/package-lyro-grand-prime.sh
 
       - name: Check Python generator syntax
         run: python -m py_compile tools/create-bootanimation.py tools/create-lyro-wallpaper.py
@@ -130,7 +133,7 @@ jobs:
           settings_activity = Path("vendor/lyro/apps/LyroHome/src/com/lyro/home/SettingsActivity.java").read_text()
           assert "Buscar en Ajustes" in settings_activity
           assert "Settings.ACTION_WIFI_SETTINGS" in settings_activity
-          assert "Settings.ACTION_ALL_APPS_NOTIFICATION_SETTINGS" in settings_activity
+          assert '"android.settings.ALL_APPS_NOTIFICATION_SETTINGS"' in settings_activity
           assert "Settings.ACTION_DEVICE_INFO_SETTINGS" in settings_activity
           assert any(
               int(intent_filter.get(android_ns + "priority", "0")) == 1000
@@ -178,10 +181,21 @@ jobs:
           grep -q 'ro.setupwizard.mode' tools/verify-lyro-boot.sh
           grep -q 'quick_settings_tiles_default' vendor/lyro/overlay/frameworks/base/packages/SystemUI/res/values/config.xml
           grep -q 'lyro_gsi_arm64-userdebug' vendor/lyro/AndroidProducts.mk
+          grep -q 'lyro_gprimeltezt-userdebug' vendor/lyro/AndroidProducts.mk
+          grep -q 'PRODUCT_DEVICE := gprimeltezt' vendor/lyro/products/lyro_gprimeltezt.mk
+          grep -q 'PRODUCT_MODEL := LYRO OS' vendor/lyro/products/lyro_gprimeltezt.mk
+          grep -q 'LYRO_SAMSUNG_MODEL' tools/check-grand-prime-device.sh
+          grep -q 'GP_MODEL="SM-G530MU"' build/grand-prime.env
+          grep -q 'GP_DEVICE="gprimeltezt"' build/grand-prime.env
           grep -q '$(SRC_TARGET_DIR)/gsi_arm64.mk' vendor/lyro/products/lyro_gsi_arm64.mk
           grep -q 'PRODUCT_DEVICE := gsi_arm64' vendor/lyro/products/lyro_gsi_arm64.mk
           grep -q 'LYRO_AOSP_PRODUCT="lyro_gsi_arm64"' build/aosp-gsi-source.env
           grep -q 'LYRO_AOSP_DEVICE="gsi_arm64"' build/aosp-gsi-source.env
           grep -q 'package-lyro-gsi.sh' tools/build-lyro-gsi.sh
           grep -q 'system.img' tools/package-lyro-gsi.sh
+          LYRO_SAMSUNG_MODEL=SM-G530MU bash tools/check-grand-prime-device.sh
+          if LYRO_SAMSUNG_MODEL=SM-G530FZ bash tools/check-grand-prime-device.sh; then
+            echo "The Grand Prime model guard accepted an unsupported variant"
+            exit 1
+          fi
           echo "LYRO AOSP product and launcher checks passed"
