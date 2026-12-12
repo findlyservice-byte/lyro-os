@@ -70,6 +70,19 @@ jobs:
           from pathlib import Path
           import xml.etree.ElementTree as ET
 
+          legacy_wallpaper = Path("vendor/lyro/legacy/overlay/frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png")
+          subprocess.run([
+              sys.executable, "tools/create-lyro-wallpaper.py",
+              "--width", "270", "--height", "480",
+              "--output", str(legacy_wallpaper)
+          ], check=True)
+          legacy_data = legacy_wallpaper.read_bytes()
+          legacy_width, legacy_height = struct.unpack(">II", legacy_data[16:24])
+          assert (legacy_width, legacy_height) == (270, 480), (legacy_width, legacy_height)
+          legacy_config = ET.parse("vendor/lyro/legacy/overlay/frameworks/base/core/res/res/values/config.xml").getroot()
+          assert any(item.get("name") == "default_lock_wallpaper" and (item.text or "").strip() == "@drawable/default_wallpaper" for item in legacy_config.findall("item"))
+          print("Grand Prime legacy wallpaper and lock-screen overlay validated (270x480).")
+
           files = sorted(Path("vendor/lyro").rglob("*.xml"))
           if not files:
               raise SystemExit("No Android XML resources found")
@@ -101,6 +114,8 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import struct
+          import subprocess
+          import sys
           path = Path("vendor/lyro/overlay/frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png")
           data = path.read_bytes()
           assert data.startswith(b"\x89PNG\r\n\x1a\n")
