@@ -105,5 +105,7 @@ for vendor_file in "${GP_VENDOR_FILE}" "${GP_COMMON_VENDOR_FILE}" "${GP_SOC_VEND
     }
 done
 
-echo "All three vendor layers were extracted from the checked ${GP_MODEL} source."
+echo "Extraction ran against the source reporting ${GP_MODEL}; all three vendor makefiles exist."
+echo "Review extraction output and every unresolved or hash-mismatched blob before compiling."
+echo "The legacy upstream blob lists include references to other Samsung firmware versions."
 echo "Proprietary binaries remain in the build workspace and are not committed to LYRO."
