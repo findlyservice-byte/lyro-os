@@ -155,6 +155,8 @@ jobs:
           assert "Settings.ACTION_WIFI_SETTINGS" in settings_activity
           assert "android.settings.NOTIFICATION_SETTINGS" in settings_activity
           assert "Settings.ACTION_DEVICE_INFO_SETTINGS" in settings_activity
+          assert "Settings.ACTION_ACCESSIBILITY_SETTINGS" in settings_activity
+          assert "Settings.ACTION_LOCATION_SOURCE_SETTINGS" in settings_activity
           assert any(
               int(intent_filter.get(android_ns + "priority", "0")) == 1000
               for intent_filter in manifest_root.findall(".//intent-filter")
@@ -162,6 +164,9 @@ jobs:
           setup = Path("vendor/lyro/apps/LyroHome/src/com/lyro/home/SetupActivity.java").read_text()
           assert "Tu dispositivo." in setup
           assert "Volver atrás" in setup
+          assert "botones físicos de navegación" in setup
+          assert "Pulsa el botón físico Inicio" in setup
+          assert "Desliza desde el borde" not in setup
           assert 'Settings.Global.DEVICE_PROVISIONED' in setup
           assert '"user_setup_complete"' in setup
           allowlist_root = ET.parse("vendor/lyro/permissions/privapp-permissions-lyro.xml").getroot()
