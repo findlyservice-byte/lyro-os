@@ -117,7 +117,12 @@ public final class SettingsActivity extends Activity {
         back.setClickable(true);
         back.setFocusable(true);
         top.addView(back, new LinearLayout.LayoutParams(dp(42), dp(42)));
-        back.setOnClickListener(v -> finish());
+        back.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                finish();
+            }
+        });
 
         TextView brand = text("LYRO", primaryText, 13);
         brand.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -227,7 +232,7 @@ public final class SettingsActivity extends Activity {
         }
     }
 
-    private View createRow(SettingItem item) {
+    private View createRow(final SettingItem item) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -265,7 +270,12 @@ public final class SettingsActivity extends Activity {
         LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         rowParams.bottomMargin = dp(7);
-        row.setOnClickListener(v -> openSystemPanel(item));
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                openSystemPanel(item);
+            }
+        });
         row.setMinimumHeight(dp(68));
         row.setElevation(dp(1));
         row.setTag(item.action);
