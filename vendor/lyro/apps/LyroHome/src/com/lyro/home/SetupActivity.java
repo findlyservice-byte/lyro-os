@@ -122,11 +122,11 @@ public final class SetupActivity extends Activity {
             gesturesParams.topMargin = dp(27);
             root.addView(gestures, gesturesParams);
             addGestureRow(gestures, "01", "Volver atrás",
-                    "Desliza desde el borde izquierdo o derecho.");
+                    "Pulsa el botón Atrás del teléfono.");
             addGestureRow(gestures, "02", "Ir al inicio",
-                    "Desliza hacia arriba desde la parte inferior.");
-            addGestureRow(gestures, "03", "Ver aplicaciones recientes",
-                    "Desliza hacia arriba y mantén pulsado.");
+                    "Pulsa el botón físico Inicio para volver a LYRO.");
+            addGestureRow(gestures, "03", "Aplicaciones recientes",
+                    "Pulsa el botón Recientes para cambiar de aplicación.");
         } else if (step == 2) {
             TextView readyMark = text("✓", accent, 38);
             readyMark.setGravity(Gravity.CENTER);
@@ -184,7 +184,7 @@ public final class SetupActivity extends Activity {
     private String titleForStep() {
         switch (step) {
             case 0: return "Tu dispositivo.\nTu manera.";
-            case 1: return "Muévete con\nnaturalidad.";
+            case 1: return "Controla tu\ndispositivo.";
             default: return "Todo listo.";
         }
     }
@@ -194,7 +194,7 @@ public final class SetupActivity extends Activity {
             case 0:
                 return "Te damos la bienvenida a LYRO. Vamos a preparar lo esencial para que puedas empezar.";
             case 1:
-                return "LYRO utiliza la navegación por gestos. Estas son las tres acciones que usarás cada día.";
+                return "Tu Galaxy Grand Prime utiliza botones físicos de navegación. Estas son las tres acciones esenciales.";
             default:
                 return "La configuración inicial ha terminado. Tu espacio ya está preparado.";
         }
