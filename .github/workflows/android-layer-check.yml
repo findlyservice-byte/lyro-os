@@ -630,7 +630,7 @@ jobs:
                         'GP_PRODUCT="lyro_gprimeltezt"', 'GP_ARCH="arm"',
                         'GP_CPU_ABI="armeabi-v7a"',
                         'GP_KERNEL_DEFCONFIG="msm8916_sec_fortuna_chnzt_defconfig"',
-                        'GP_VENDOR_FILE="vendor/samsung/gprimeltezt/gprimeltezt-vendor.mk"', 'GP_COMMON_VENDOR_FILE="vendor/samsung/gprimelte-common/gprimelte-common-vendor.mk"'):
+                        'GP_VENDOR_FILE="vendor/samsung/gprimeltezt/gprimeltezt-vendor.mk"', 'GP_COMMON_VENDOR_FILE="vendor/samsung/gprimelte-common/gprimelte-common-vendor.mk"', 'GP_SOC_VENDOR_FILE="vendor/samsung/msm8916-common/msm8916-common-vendor.mk"'):
               if entry not in profile:
                   raise SystemExit("Missing verified Grand Prime profile setting: " + entry)
 
