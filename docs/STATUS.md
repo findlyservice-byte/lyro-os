@@ -1,59 +1,84 @@
 # LYRO OS — estado real del proyecto
 
-**Fecha de revisión:** 12 de diciembre de 2026  
-**Dispositivo objetivo:** Samsung Galaxy Grand Prime **SM-G530MU**  
+**Revisado:** 12 de diciembre de 2026  
+**Primer dispositivo:** Samsung Galaxy Grand Prime **SM-G530MU**  
+**Codename:** `gprimeltezt`  
 **Producto configurado:** `lyro_gprimeltezt-userdebug`  
 **Base prevista:** LineageOS 14.1 / Android 7.1.2, ARMv7 de 32 bits.
 
-## Matriz de estado
+## Estado de cada parte
 
 | Parte | Estado comprobado |
 |---|---|
-| Identificación del teléfono SM-G530MU | **Confirmada** |
-| Perfil ARMv7 / armeabi-v7a y plataforma MSM8916 | **Configurado en el árbol de producto y comprobaciones** |
-| Kernel y árbol de dispositivo | **Referenciados mediante el manifiesto; falta validación dentro de una compilación completa** |
-| LYRO Home, Setup y Settings | **Código fuente integrado; compilación en una ROM todavía no demostrada** |
-| Integración de SystemUI, overlays, colores y permisos | **Configuración presente y validada estáticamente** |
-| Generadores de fondos y animación de arranque | **Funcionan y pasan las pruebas automáticas** |
-| Comprobaciones automáticas del repositorio | **Correctas** en las ejecuciones #156 y #157 del 12-12-2026 |
-| Archivos propietarios específicos del teléfono | **Pendientes: no están en el repositorio** |
-| Compilación completa de Android 7.1.2 | **No realizada** |
+| Identificación exacta SM-G530MU | **Confirmada** |
+| Plataforma Qualcomm MSM8916 / ARMv7 / armeabi-v7a | **Perfil configurado y validado estáticamente** |
+| Árbol de dispositivo, kernel y manifiesto | **Referenciados en el manifiesto local; falta validación con compilación completa** |
+| LYRO Home, Setup y Settings | **Código integrado y compilado para Android actual y API 25** |
+| Compatibilidad del código del launcher con Android 7.1 | **Compilación API 25 superada** |
+| Primer arranque de LYRO | **Flujo de tres pasos implementado; navegación documentada para botones físicos** |
+| Setup como APK independiente | **Guardado local de finalización implementado** |
+| Ajustes de Wi-Fi, Bluetooth, pantalla, sonido, apps, batería, ubicación y accesibilidad | **Accesos a paneles reales de Android integrados** |
+| Integración de overlays, colores, permisos y SystemUI | **Configuración presente y validada estáticamente** |
+| Fondos y animación de arranque | **Generación y validación automáticas superadas** |
+| Validación de configuración SM-G530MU | **Superada; solo valida configuración, no compila Android** |
+| Archivos propietarios específicos del teléfono | **Pendientes** |
+| Compilación completa de LineageOS 14.1 / Android 7.1.2 | **No realizada** |
 | ROM ZIP del SM-G530MU | **No existe todavía** |
-| Prueba de arranque y hardware en el teléfono | **No realizada** |
-| Publicación en GitHub Releases | **No hay versiones publicadas** |
+| Arranque físico y pruebas de hardware | **No realizadas** |
+| Publicación en GitHub Releases | **No hay ninguna versión publicada** |
 
-## Qué se ha corregido
+## Mejoras incorporadas
 
-La validación de la animación de arranque estaba fallando porque el workflow mezclaba bloques de shell y Python. Se ha añadido `tools/validate-bootanimation.py` y se ha simplificado el paso de CI para validar por separado:
+### Launcher y uso diario
 
-- La animación estándar de 240×533.
-- La animación específica del Grand Prime de 270×480.
-- El encabezado `desc.txt`, la secuencia completa de 24 fotogramas, la integridad ZIP, las dimensiones PNG y la compresión sin pérdida de los fotogramas.
+- La primera configuración puede finalizar también cuando LYRO Home se instala como APK normal. Guarda el estado de LYRO en preferencias privadas y, cuando se ejecuta como aplicación privilegiada del sistema, también intenta actualizar los indicadores de provisión de Android.
+- El tutorial del Grand Prime ya no promete gestos de navegación modernos que Android 7.1 no proporciona de serie. Explica los botones físicos y capacitivos del teléfono.
+- La búsqueda conserva etiquetas normalizadas de las aplicaciones para no pedir a PackageManager que vuelva a resolver cada nombre al escribir cada letra.
+- Los iconos de Ajustes dejan de forzar una capa de dibujo por software.
+- La lista de Ajustes incorpora accesos de Accesibilidad y Ubicación.
+- El launcher muestra un aviso cuando una aplicación desaparece o no puede abrirse.
 
-Las ejecuciones #156 y #157 de **LYRO AOSP validation** finalizaron correctamente. Comprueban scripts, recursos XML, fondos, animación y registro de los componentes. **No descargan ni compilan el código completo de Android.**
+### Validaciones automatizadas
 
-## Bloqueos reales para obtener la ROM
+- Se corrigió el bloque de validación de la animación de arranque que mezclaba shell y Python.
+- Se añadió `tools/validate-bootanimation.py` para comprobar los encabezados de `desc.txt`, la secuencia de fotogramas, la integridad ZIP, las dimensiones PNG y la compresión requerida.
+- Se valida la animación general de 240×533 y la del Grand Prime de 270×480.
+- Se añadieron controles estáticos para las instrucciones con botones físicos, el almacenamiento local de Setup y los accesos de Accesibilidad y Ubicación.
 
-### 1. Firmware propietario compatible
+## Validación CI observada
 
-El árbol de compilación exige estas tres capas, que no están presentes en este repositorio:
+| Workflow | Ejecución | Resultado |
+|---|---:|---|
+| LYRO AOSP validation | #164 | **Correcto** |
+| LYRO Grand Prime — validación de configuración | #17 | **Correcto** |
+| Validate LYRO Android layer | #174 | **Correcto** |
+
+La validación de la capa Android comprueba compilación del launcher compartido, compilación heredada contra Android 7.1 / API 25, recursos, overlays y configuración. La validación AOSP comprueba scripts, recursos, animaciones, fondos y registro del producto. **Ninguna de estas ejecuciones descarga y compila todo LineageOS ni produce una ROM instalable.**
+
+El workflow **Build LYRO native launcher** compila un APK de prueba por separado y contiene una prueba de emulador para completar Setup, abrir Home y entrar en Ajustes. Su resultado debe consultarse en Actions; un APK construido no equivale a una ROM.
+
+## Qué impide crear la ROM
+
+### 1. Archivos propietarios
+
+Faltan las tres capas de firmware propietario que exige la compilación:
 
 - `vendor/samsung/gprimeltezt/gprimeltezt-vendor.mk`
 - `vendor/samsung/gprimelte-common/gprimelte-common-vendor.mk`
 - `vendor/samsung/msm8916-common/msm8916-common-vendor.mk`
 
-Deben proceder del SM-G530MU exacto o de un firmware de origen cuya compatibilidad con ese modelo se haya verificado. El proyecto no inventa ni mezcla archivos de otros Grand Prime. Sin esas capas, el script de compilación se detiene intencionadamente.
+Deben extraerse de un SM-G530MU o de un firmware de origen cuya compatibilidad exacta esté verificada. Las referencias upstream a otros firmwares Samsung no demuestran compatibilidad con el MU. El proyecto no inventa binarios ni mezcla variantes.
 
-### 2. Constructor Android disponible
+### 2. Constructor Android 7
 
-El workflow manual de la ROM necesita un runner Linux x86_64 propio con la etiqueta `lyro-g530mu-builder`, JDK 8, `repo` y una copia persistente del árbol LineageOS. En la última ejecución disponible, el trabajo de compilación quedó **omitido porque no había un runner asignado con esa etiqueta**. El trabajo automático que sí terminó solo validó la configuración.
+El workflow manual necesita un servidor Linux x86_64 propio con la etiqueta `lyro-g530mu-builder`, JDK 8, `repo` y un árbol LineageOS persistente. El control de configuración puede pasar sin ese servidor; la compilación real no.
 
 ### 3. Arranque físico
 
-Aunque una futura compilación terminase, aún habría que arrancarla y probar pantalla, táctil, Wi-Fi, Bluetooth, red móvil, llamadas, audio, cámaras, sensores, carga y suspensión en el SM-G530MU real. Hasta entonces no se debe presentar la ROM como probada ni como compatible para instalar.
+Aunque una futura compilación terminase, aún faltaría probar pantalla, táctil, Wi-Fi, Bluetooth, red móvil, llamadas, audio, cámaras, sensores, carga y suspensión en el SM-G530MU exacto. No se debe publicar una imagen como compatible o probada antes de ello.
 
 ## Conclusión
 
-LYRO tiene una base de sistema Android personalizada en código: producto, launcher, configuración, overlays, recursos y herramientas de compilación. **Todavía no es una ROM completa descargable.** Los dos bloqueos materiales son los archivos propietarios correctos y un constructor Android compatible; después de compilar seguirá pendiente la prueba física.
+LYRO tiene una capa Android personalizada con launcher, configuración inicial, hub de Ajustes, recursos, overlays y herramientas de compilación. **Todavía no existe un sistema completo compilado ni una ROM ZIP descargable.**
 
-Android 7.1.2 es una plataforma antigua y sin el nivel de actualizaciones de seguridad de Android moderno. Esta portabilidad debe considerarse experimental, no un sistema seguro para uso diario.
+Android 7.1.2 es una plataforma antigua y sin el nivel de actualizaciones de seguridad de Android moderno. Esta portabilidad debe seguir considerándose experimental, no un sistema seguro para uso diario.
