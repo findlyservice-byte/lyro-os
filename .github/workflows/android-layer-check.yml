@@ -372,14 +372,20 @@ jobs:
           for entry in ("Buscar en Ajustes", "TextWatcher", "Settings.ACTION_WIFI_SETTINGS",
                         "Settings.ACTION_BLUETOOTH_SETTINGS", "Settings.ACTION_DISPLAY_SETTINGS",
                         "android.settings.NOTIFICATION_SETTINGS",
+                        "Settings.ACTION_ACCESSIBILITY_SETTINGS",
+                        "Settings.ACTION_LOCATION_SOURCE_SETTINGS",
                         "Settings.ACTION_DEVICE_INFO_SETTINGS"):
               if entry not in settings_java:
                   raise SystemExit("Missing LYRO Settings behavior: " + entry)
           setup_java = (base / "apps/LyroHome/src/com/lyro/home/SetupActivity.java").read_text()
-          for entry in ("Tu dispositivo.", "Muévete con", "Volver atrás",
-                        "Settings.Global.DEVICE_PROVISIONED", '"user_setup_complete"'):
+          for entry in ("Tu dispositivo.", "Controla tu", "Volver atrás",
+                        "botones físicos de navegación", "Pulsa el botón físico Inicio",
+                        "Settings.Global.DEVICE_PROVISIONED", '"user_setup_complete"',
+                        "PREFERENCES_NAME", "KEY_SETUP_COMPLETE", "commit()"):
               if entry not in setup_java:
                   raise SystemExit("Missing LYRO first-run setup behavior: " + entry)
+          if "Desliza desde el borde" in setup_java:
+              raise SystemExit("Legacy Android setup must not promise modern edge-gesture navigation")
 
           permission_file = ET.parse(base / "permissions/privapp-permissions-lyro.xml").getroot()
           granted = {
