@@ -22,8 +22,9 @@ The current upstream `gprimeltezt/proprietary-files.txt` header refers to a G530
 LYRO's build requires both:
 - `vendor/samsung/gprimeltezt/gprimeltezt-vendor.mk`
 - `vendor/samsung/gprimelte-common/gprimelte-common-vendor.mk`
+- `vendor/samsung/msm8916-common/msm8916-common-vendor.mk`
 
-Both must be extracted from firmware belonging to the exact SM-G530MU handset and checked for missing files and compatible versions. Do not substitute G530FZ blobs. The build is stopped if either vendor makefile is missing; a successful compile would still need hardware testing.
+All three must be populated with components whose provenance and compatibility have been checked for the exact SM-G530MU hardware and matching common platform. Do not substitute G530FZ or unrelated J500H binaries merely because old shared device trees list them. The build is stopped if any required vendor makefile is missing; a successful compile would still need hardware testing.
 
 ## Why the Android 17 GSI is not the right build
 
@@ -49,7 +50,7 @@ Find the code under **Settings → About phone → Model number**. The marketing
 1. Use a Linux x86_64 build host with JDK 8 and Google's repo tool.
 2. Set LYRO_SAMSUNG_MODEL=SM-G530MU.
 3. Run bash tools/check-grand-prime-device.sh.
-4. Prepare matching proprietary vendor files from the exact supported phone/stock firmware. The build intentionally stops when vendor/samsung/gprimeltezt/gprimeltezt-vendor.mk is absent.
+4. Prepare the three required proprietary vendor sets: the gprimeltezt-specific, gprimelte-common shared, and msm8916-common chipset files. Check their source firmware and compatibility for the exact SM-G530MU hardware. The build intentionally stops if any required vendor makefile is absent.
 5. Run bash tools/build-lyro-grand-prime.sh.
 
 The pinned local manifest contains the Galaxy-MSM8916 / LineageOS 14.1 device trees and kernel. The project does not copy proprietary binaries into this repository.
