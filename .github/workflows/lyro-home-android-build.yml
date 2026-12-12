@@ -153,6 +153,28 @@ jobs:
 
           echo "PASS: LYRO setup and native HOME both opened in Android API 35 (PID ${PID})."
 
+          # Verify the branded LYRO settings hub also opens as a native activity.
+          adb shell am start -W -n com.lyro.home/.SettingsActivity
+          sleep 2
+          SETTINGS_STATE="$(adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true)"
+          if ! grep -q 'com.lyro.home/.SettingsActivity' <<<"${SETTINGS_STATE}"; then
+            echo "${SETTINGS_STATE}"
+            adb logcat -d -t 300 || true
+            echo "LYRO Settings did not become the foreground activity."
+            exit 1
+          fi
+          echo "PASS: LYRO Settings hub opened in Android API 35."
+
+          adb shell input keyevent KEYCODE_BACK
+          sleep 2
+          RETURN_STATE="$(adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true)"
+          if ! grep -q 'com.lyro.home/.HomeActivity' <<<"${RETURN_STATE}"; then
+            echo "${RETURN_STATE}"
+            echo "Back navigation did not return to LYRO Home."
+            exit 1
+          fi
+          echo "PASS: Back navigation returned from LYRO Settings to LYRO Home."
+
       - name: Upload launcher APK
         uses: actions/upload-artifact@v4
         with:
