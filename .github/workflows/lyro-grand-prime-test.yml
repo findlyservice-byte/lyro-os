@@ -1,0 +1,92 @@
+name: Build LYRO for Samsung Galaxy Grand Prime
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_code:
+        description: "Exact code from Settings > About phone > Model number"
+        required: true
+        type: string
+        default: "SM-G530MU"
+
+concurrency:
+  group: lyro-grand-prime-rom-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # A legacy Android 7 build needs a dedicated, pre-provisioned build host.
+    # Do not replace this with a standard GitHub-hosted runner.
+    runs-on: [self-hosted, linux, x64, lyro-g530mu-builder]
+    timeout-minutes: 360
+    permissions:
+      contents: write
+    env:
+      LYRO_SAMSUNG_MODEL: ${{ inputs.model_code }}
+      AOSP_ROOT: /mnt/aosp/lyro-grand-prime-cm14.1
+      GP_SYNC_JOBS: "4"
+      LYRO_OUTPUT_DIR: ${{ runner.temp }}/lyro-grand-prime-${{ github.run_id }}
+
+    steps:
+      - name: Check out LYRO source
+        uses: actions/checkout@v4
+
+      - name: Check legacy builder and exact model
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          for tool in repo java git python3 zip unzip sha256sum gh; do
+            command -v "$tool" >/dev/null 2>&1 || {
+              echo "Missing required builder tool: $tool"
+              exit 2
+            }
+          done
+          JAVA_VERSION="$(java -version 2>&1 | head -n 1)"
+          grep -Eq 'version "1\.8\.' <<< "$JAVA_VERSION" || {
+            echo "LineageOS 14.1 requires the legacy JDK 8 toolchain; found: $JAVA_VERSION"
+            exit 2
+          }
+          bash tools/check-grand-prime-device.sh
+
+      - name: Build and package the device-specific ROM
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$LYRO_OUTPUT_DIR"
+          bash tools/build-lyro-grand-prime.sh
+
+      - name: Verify the ROM package
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ZIP="$LYRO_OUTPUT_DIR/LYRO-OS-Grand-Prime-SM-G530MU-test.zip"
+          SHA="$ZIP.sha256"
+          MANIFEST="$LYRO_OUTPUT_DIR/LYRO-OS-Grand-Prime-SM-G530MU-manifest-lock.xml"
+          INFO="$LYRO_OUTPUT_DIR/LYRO-OS-Grand-Prime-SM-G530MU-BUILD-INFO.txt"
+
+          test -s "$ZIP"
+          test -s "$SHA"
+          test -s "$MANIFEST"
+          test -s "$INFO"
+          unzip -tq "$ZIP"
+          sha256sum -c "$SHA"
+          grep -q "Physical boot:     NOT YET VALIDATED" "$INFO"
+          echo "Device-specific ROM package and checksum verified."
+
+      - name: Publish an experimental pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          TAG="lyro-grand-prime-sm-g530mu-test-${GITHUB_RUN_NUMBER}"
+          ZIP="$LYRO_OUTPUT_DIR/LYRO-OS-Grand-Prime-SM-G530MU-test.zip"
+          gh release create "$TAG" \
+            "$ZIP" \
+            "$ZIP.sha256" \
+            "$LYRO_OUTPUT_DIR/LYRO-OS-Grand-Prime-SM-G530MU-manifest-lock.xml" \
+            "$LYRO_OUTPUT_DIR/LYRO-OS-Grand-Prime-SM-G530MU-BUILD-INFO.txt" \
+            --repo "$GITHUB_REPOSITORY" \
+            --prerelease \
+            --title "LYRO OS — Grand Prime SM-G530MU (experimental)" \
+            --notes "Experimental build candidate for the exact SM-G530MU only. Physical boot and hardware functions have NOT been validated. Based on obsolete LineageOS 14.1 / Android 7.1.2. Do not treat as a secure daily-use system or install on another Grand Prime variant."
