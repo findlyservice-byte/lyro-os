@@ -1,104 +1,75 @@
-# Building LYRO OS — Mobile ARM64 GSI
+# Building LYRO OS
 
-This guide builds LYRO's **Android 17 QPR2 ARM64 Generic System Image (GSI)**. The x86_64 emulator product remains a separate secondary development target.
+This project now has a separate legacy device port for the Samsung Galaxy Grand Prime LTE candidate. The Android 17 GSI and emulator pipelines remain separate and must not be used for this old handset.
 
-## 1. What the mobile GSI is
+## 1. Grand Prime candidate
 
-The GSI uses AOSP's `gsi_arm64` base product and adds LYRO's product configuration, Home/Setup/Settings package, overlays, boot animation and build properties.
+The only researched candidate currently registered is:
 
-A GSI is a generic Android system image, not a complete firmware image for every phone. The package replaces the generic system partition(s) while the phone retains its own device-specific bootloader, kernel, vendor implementation, modem firmware and recovery.
+- Exact model: **SM-G530FZ**
+- Device codename: gprimeltexx
+- Base: LineageOS 14.1 / Android 7.1.2
+- Architecture: 32-bit ARMv7 / armeabi-v7a
+- SoC family: Qualcomm MSM8916 / Snapdragon 410
 
-## 2. Device compatibility
+The commercial name "Galaxy Grand Prime 4G" does not uniquely identify the board variant. Confirm the model number under **Settings → About phone → Model number**. Build scripts refuse every model code except SM-G530FZ. Do not use this profile for SM-G530Y, SM-G530M, SM-G530H or other variants.
 
-Before considering installation on a phone, its exact model and regional variant must be checked. Google's baseline GSI requirements are:
+Upstream device sources:
+- [SM-G530FZ device tree](https://github.com/LineageOS/android_device_samsung_gprimeltexx)
+- [Shared Grand Prime LTE tree](https://github.com/LineageOS/android_device_samsung_gprimelte-common)
+- [MSM8916 common tree](https://github.com/LineageOS/android_device_samsung_msm8916-common)
+- [MSM8916 kernel](https://github.com/LineageOS/android_kernel_samsung_msm8916)
 
-- ARM64 architecture.
-- Full Project Treble compliance.
-- Originally launched with Android 9 / API 28 or newer.
-- Bootloader unlock support and an unlocked state.
-- Compatible VNDK level, partition layout and AVB configuration.
+## 2. Legacy LYRO integration
 
-The manufacturer-specific install procedure must be followed. A mismatched GSI can prevent the phone from booting; installation can erase data and affect warranty. Keep the original manufacturer firmware and a recovery path. The first LYRO build is development/test only, not production-signed or CTS-certified.
+The Android 7 product does not inherit LYRO's modern Android 17 product makefile. It uses:
+- vendor/lyro/products/lyro_gprimeltexx.mk
+- vendor/lyro/lyro-grand-prime.mk
+- vendor/lyro/apps/LyroHome/Android.mk
+- vendor/lyro/apps/LyroHome/AndroidManifest-legacy.xml
 
-References: [GSI overview](https://developer.android.com/topic/generic-system-image), [GSI release page](https://developer.android.com/topic/generic-system-image/releases).
+The legacy launcher uses a reduced-memory path on devices that Android reports as low-RAM. It avoids loading a large wallpaper drawable as a live launcher background and uses fewer app-grid columns.
 
-## 3. Pinned AOSP product
+## 3. Build prerequisites
 
-The mobile configuration is `build/aosp-gsi-source.env`:
+Use a dedicated Linux x86_64 build host with:
+- JDK 8 (LineageOS 14.1 / Android 7.1 legacy build tooling).
+- Git and Google's repo launcher.
+- Python and standard build tools required by the legacy LineageOS branch.
+- Adequate free disk and memory for a full Android source checkout and compile.
 
-- Manifest: `https://android.googlesource.com/platform/manifest`
-- Branch: `android17-qpr2-release`
-- Release: Android 17 QPR2 / SDK 37.2
-- AOSP base product: `gsi_arm64`
-- LYRO product: `lyro_gsi_arm64`
-- Device: `gsi_arm64`
-- Variant: `userdebug`
+This is not the same host/toolchain as Android 17 QPR2. Do not try to build the legacy branch with JDK 17/21/25 and assume it will work.
 
-The source product is defined by AOSP in `gsi_arm64.mk`; LYRO inherits it rather than inventing a phone-specific board or kernel.
+## 4. Proprietary vendor files
 
-## 4. Build host
+The device tree and kernel are not enough. Camera, modem/radio, graphics, audio and sensor hardware rely on proprietary vendor files that are specific to the phone model and firmware.
 
-Use a dedicated Linux x86_64 build machine with:
+The build expects:
+vendor/samsung/gprimeltexx/gprimeltexx-vendor.mk
 
-- 64 GiB RAM or more.
-- About 400 GiB free disk before the first source sync.
-- At least 150 GiB free disk after source sync for build output.
-- 8 or more CPU threads recommended.
-- Git, Python 3, Java and the host prerequisites documented by AOSP.
-- Google's `repo` launcher.
-- `zip`, `sha256sum`, and GitHub CLI (`gh`) for automated publishing.
+That file must be created from the matching SM-G530FZ handset or exact matching stock firmware using the device tree's extraction scripts. LYRO does not fabricate vendor binaries or silently use a different regional variant. The build stops when those files are absent.
 
-The free GitHub-hosted runner and the small Codespace used for LYRO's app work do not meet the full AOSP resource requirement. The scripts intentionally stop before syncing/building on an undersized host.
+## 5. Build the candidate
 
-## 5. Run the mobile build
+After the phone's model code has been confirmed and matching vendor files are prepared, set LYRO_SAMSUNG_MODEL=SM-G530FZ and run tools/check-grand-prime-device.sh.
 
-Clone this repository on the qualified build host, then run:
+Then set AOSP_ROOT to an empty or existing LineageOS cm-14.1 checkout location and run tools/build-lyro-grand-prime.sh. The script initializes or checks the LineageOS manifest, adds build/legacy/local_manifests/lyro-grand-prime.xml, syncs the pinned device/kernel projects, verifies the ARMv7 board configuration, checks proprietary vendor files, then selects lyro_gprimeltexx-userdebug and invokes the legacy ROM build.
 
-```bash
-bash tools/check-aosp-build-host.sh /mnt/aosp/lyro-workspace --before-sync
+The package script creates:
+- LYRO-OS-Grand-Prime-SM-G530FZ-test.zip
+- SHA-256 checksum file.
+- Exact resolved source manifest.
+- Build information that clearly says physical boot is not yet validated.
 
-AOSP_ROOT=/mnt/aosp/lyro-workspace \
-AOSP_SYNC_JOBS=4 \
-AOSP_BUILD_JOBS=8 \
-LYRO_OUTPUT_DIR="$PWD/dist" \
-bash tools/build-lyro-gsi.sh
-```
+No ROM ZIP has been built yet.
 
-The script initializes or verifies the pinned manifest, runs `repo sync`, integrates the LYRO product, checks that `lunch lyro_gsi_arm64-userdebug` resolves to device `gsi_arm64`, runs `m -jN` and packages the resulting system image.
+## 6. Testing and security
 
-For a product-graph check without a full compile, use a previously synced checkout:
+A successful compile does not prove that the phone boots. Physical validation must check display, touch, Wi-Fi, Bluetooth, cellular data/calls, audio, cameras, sensors, charging and sleep/wake on the exact model.
 
-```bash
-AOSP_ROOT=/mnt/aosp/lyro-workspace bash tools/integrate-lyro-gsi.sh --check
-```
+LineageOS 14.1 / Android 7.1.2 is obsolete and does not receive modern Android security patches. Do not consider this experimental port a secure daily-use system. No universal install/flash instructions are provided.
 
-This runs AOSP's `m nothing`. It is still an unverified milestone until executed on the pinned full source tree.
+## 7. Separate development targets
 
-## 6. Package and release
-
-The packager creates:
-
-- `LYRO-OS-Android-17-QPR2-GSI-ARM64-userdebug.zip`
-- `system.img` and optional `system_ext.img` / `product.img`, when produced by AOSP.
-- `manifest-lock.xml` with the exact resolved source revisions.
-- Build metadata and SHA-256 checksums.
-
-Large ZIPs are split into numbered parts below GitHub's per-asset size limit. Download every part and reassemble in numerical order before verifying the original ZIP checksum.
-
-The manual workflow is `.github/workflows/lyro-aosp-image.yml` and uses a self-hosted runner labelled `lyro-aosp-builder`. The runner must have the resources and prerequisites above.
-
-## 7. Physical-device validation
-
-A successful AOSP compile is not proof that a GSI boots on a particular phone. The first real-device milestone must use a named model and regional variant, confirm GSI/VNDK/partition compatibility, boot the system and test core hardware functions.
-
-No universal flashing script is provided. Do not try to install the image on an unknown device. The device-specific route can be prepared only after its exact model and variant are identified and validated.
-
-## 8. Secondary emulator target
-
-The previous x86_64 Goldfish build remains available for internal interface/product development:
-
-```bash
-AOSP_ROOT=/mnt/aosp/lyro-workspace bash tools/build-lyro-aosp.sh
-```
-
-That image is for Android Emulator only and is not the mobile release.
+- **Modern mobile GSI:** lyro_gsi_arm64-userdebug, Android 17 QPR2, for compatible Project Treble ARM64 devices only. Not for Grand Prime.
+- **Emulator:** lyro_x86_64-userdebug, for Android Emulator interface testing only.
