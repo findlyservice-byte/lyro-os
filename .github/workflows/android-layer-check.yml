@@ -54,6 +54,9 @@ jobs:
           bash -n tools/package-lyro-image.sh
           bash -n tools/check-aosp-build-host.sh
           bash -n tools/run-lyro-emulator.sh
+          bash -n tools/check-grand-prime-device.sh
+          bash -n tools/build-lyro-grand-prime.sh
+          bash -n tools/package-lyro-grand-prime.sh
           python3 -m py_compile tools/create-bootanimation.py
           python3 tools/create-bootanimation.py --output "${RUNNER_TEMP}/lyro-generated/bootanimation.zip"
           python3 - <<'PY'
@@ -117,7 +120,7 @@ jobs:
           packages: ""
 
       - name: Install Android compile platform
-        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager --install "platforms;android-35" "platforms;android-25" "build-tools;35.0.0"
 
       - name: Compile LYRO Home Java and Android resources
         shell: bash
@@ -283,6 +286,7 @@ jobs:
           base = root / "vendor/lyro"
           xml_paths = [
               base / "apps/LyroHome/AndroidManifest.xml",
+              base / "apps/LyroHome/AndroidManifest-legacy.xml",
               base / "permissions/privapp-permissions-lyro.xml",
               base / "apps/LyroHome/res/drawable/lyro_ic_home.xml",
               base / "apps/LyroHome/res/drawable/lyro_ic_settings.xml",
@@ -329,7 +333,7 @@ jobs:
           settings_java = (base / "apps/LyroHome/src/com/lyro/home/SettingsActivity.java").read_text()
           for entry in ("Buscar en Ajustes", "TextWatcher", "Settings.ACTION_WIFI_SETTINGS",
                         "Settings.ACTION_BLUETOOTH_SETTINGS", "Settings.ACTION_DISPLAY_SETTINGS",
-                        "Settings.ACTION_ALL_APPS_NOTIFICATION_SETTINGS",
+                        '"android.settings.ALL_APPS_NOTIFICATION_SETTINGS"',
                         "Settings.ACTION_DEVICE_INFO_SETTINGS"):
               if entry not in settings_java:
                   raise SystemExit("Missing LYRO Settings behavior: " + entry)
@@ -517,6 +521,74 @@ jobs:
                         "com.lyro.home/.SetupActivity", "com.lyro.home/.HomeActivity"):
               if entry not in boot_verifier:
                   raise SystemExit("Missing LYRO boot verification: " + entry)
+
+          # Validate the separate legacy product for the Grand Prime G530MU.
+          legacy_manifest = ET.parse(base / "apps/LyroHome/AndroidManifest-legacy.xml").getroot()
+          legacy_app = legacy_manifest.find("application")
+          if legacy_app is None or legacy_app.get(android_ns + "theme") != "@style/LyroTheme":
+              raise SystemExit("Legacy Android 7 manifest has no LYRO application/theme")
+          if legacy_manifest.find("queries") is not None:
+              raise SystemExit("Android 7 legacy manifest must not use the Android 11 queries element")
+
+          legacy_mk = (base / "apps/LyroHome/Android.mk").read_text()
+          for entry in ("LOCAL_PACKAGE_NAME := LyroHome", "LOCAL_MANIFEST_FILE := $(LOCAL_PATH)/AndroidManifest-legacy.xml",
+                        "LOCAL_JACK_ENABLED := enabled", "include $(BUILD_PACKAGE)"):
+              if entry not in legacy_mk:
+                  raise SystemExit("Missing legacy Android.mk entry: " + entry)
+
+          legacy_product = (base / "products/lyro_gprimeltezt.mk").read_text()
+          for entry in ("device/samsung/gprimeltezt/lineage.mk",
+                        "PRODUCT_NAME := lyro_gprimeltezt",
+                        "PRODUCT_DEVICE := gprimeltezt"):
+              if entry not in legacy_product:
+                  raise SystemExit("Missing SM-G530MU legacy product entry: " + entry)
+
+          legacy_shared = (base / "lyro-grand-prime.mk").read_text()
+          for entry in ("PRODUCT_PACKAGES += LyroHome", "ro.config.low_ram=true", "ro.lyro.device=gprimeltezt"):
+              if entry not in legacy_shared:
+                  raise SystemExit("Missing low-RAM Grand Prime product setting: " + entry)
+
+          profile = (root / "build/grand-prime.env").read_text()
+          for entry in ('GP_MODEL="SM-G530MU"', 'GP_DEVICE="gprimeltezt"',
+                        'GP_PRODUCT="lyro_gprimeltezt"', 'GP_ARCH="arm"',
+                        'GP_CPU_ABI="armeabi-v7a"',
+                        'GP_KERNEL_DEFCONFIG="msm8916_sec_fortuna_chnzt_defconfig"',
+                        'GP_VENDOR_FILE="vendor/samsung/gprimeltezt/gprimeltezt-vendor.mk"'):
+              if entry not in profile:
+                  raise SystemExit("Missing verified Grand Prime profile setting: " + entry)
+
+          local_manifest_path = root / "build/legacy/local_manifests/lyro-grand-prime.xml"
+          local_manifest = ET.parse(local_manifest_path).getroot()
+          projects = {p.get("path"): p.attrib for p in local_manifest.findall("project")}
+          expected_projects = {
+              "device/samsung/gprimeltezt": "android_device_samsung_gprimeltezt",
+              "device/samsung/gprimelte-common": "android_device_samsung_gprimelte-common",
+              "device/samsung/msm8916-common": "android_device_samsung_msm8916-common",
+              "kernel/samsung/msm8916": "android_kernel_samsung_msm8916",
+          }
+          for project_path, project_name in expected_projects.items():
+              if projects.get(project_path, {}).get("name") != project_name:
+                  raise SystemExit("Missing pinned legacy source project: " + project_path)
+          if projects["device/samsung/gprimeltezt"].get("revision") != "cm-14.1":
+              raise SystemExit("SM-G530MU device source must stay pinned to cm-14.1")
+
+          home_java = (base / "apps/LyroHome/src/com/lyro/home/HomeActivity.java").read_text()
+          for entry in ("ActivityManager", "isLowRamDevice()", "appGrid.setColumnCount(isLowRamDevice() ? 3 : 4)"):
+              if entry not in home_java:
+                  raise SystemExit("Missing low-memory launcher behavior: " + entry)
+
+          if "lyro_gprimeltezt-userdebug" not in products:
+              raise SystemExit("SM-G530MU lunch target is not registered")
+          if "windowLightNavigationBar" in (base / "apps/LyroHome/res/values/styles.xml").read_text():
+              raise SystemExit("Android 8-only navigation-bar style attribute remains in shared resources")
+
+          checker = (root / "tools/check-grand-prime-device.sh").read_text()
+          for entry in ("GP_MODEL", "GP_KERNEL_DEFCONFIG", "TARGET_CPU_ABI := armeabi-v7a"):
+              if entry not in checker:
+                  raise SystemExit("Missing device/architecture build guard: " + entry)
+          builder = (root / "tools/build-lyro-grand-prime.sh").read_text()
+          if "mka bacon" not in builder or "lunch" not in builder or "-userdebug" not in builder:
+              raise SystemExit("Legacy build does not select and compile the registered ROM product")
 
           print("LYRO Android layer static validation passed.")
           print("This is static validation, not a full AOSP compile or emulator boot test.")
