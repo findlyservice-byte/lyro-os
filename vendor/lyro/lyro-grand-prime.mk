@@ -2,9 +2,10 @@
 # Android 7 has no system_ext partition and this branch uses Android.mk.
 PRODUCT_PACKAGES += LyroHome
 
+DEVICE_PACKAGE_OVERLAYS += vendor/lyro/legacy/overlay
+
 PRODUCT_COPY_FILES += \
-    vendor/lyro/bootanimation/bootanimation.zip:system/media/bootanimation.zip \
-    vendor/lyro/permissions/privapp-permissions-lyro.xml:system/etc/permissions/privapp-permissions-lyro.xml
+    vendor/lyro/bootanimation/bootanimation.zip:system/media/bootanimation.zip
 
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.lyro.version=0.1.0 \
