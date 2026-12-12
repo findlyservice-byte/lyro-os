@@ -67,6 +67,10 @@ if [[ "${1:-}" == "--source-tree" ]]; then
         echo "ERROR: Shared board configuration does not point to the matching MSM8916 kernel."
         exit 5
     }
+    grep -Fq "TARGET_KERNEL_CONFIG := msm8916_sec_defconfig" "${AOSP_ROOT}/device/samsung/msm8916-common/board/kernel.mk" || {
+        echo "ERROR: Shared board configuration is missing the expected MSM8916 base defconfig."
+        exit 5
+    }
     grep -Fq "TARGET_ARCH := arm" "${AOSP_ROOT}/device/samsung/qcom-common/BoardConfigCommon.mk" || {
         echo "ERROR: Expected the legacy 32-bit ARM board configuration."
         exit 5
