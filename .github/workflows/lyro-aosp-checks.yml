@@ -59,6 +59,7 @@ jobs:
           bash -n tools/check-grand-prime-device.sh
           bash -n tools/build-lyro-grand-prime.sh
           bash -n tools/package-lyro-grand-prime.sh
+          bash -n tools/extract-grand-prime-vendor.sh
           bash -n vendor/lyro/vendorsetup.sh
 
       - name: Check Python generator syntax
