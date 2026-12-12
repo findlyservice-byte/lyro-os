@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090914">
-<meta name="description" content="Descargas oficiales de LYRO OS. ROM de pruebas para el candidato Samsung Galaxy Grand Prime SM-G530MU.">
+<meta name="description" content="Descargas oficiales de LYRO OS. ROM experimental para el Samsung Galaxy Grand Prime SM-G530MU confirmado.">
 <title>Descargas — LYRO OS</title>
 <style>
 :root{color-scheme:dark;--bg:#090914;--panel:#151526;--panel2:#1d1b32;--line:#ffffff18;--text:#f7f5ff;--muted:#aaa7c1;--violet:#a895ff;--violet2:#7059d6;--green:#76d7b1;--amber:#e5bc78}
@@ -57,7 +57,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
 <main>
   <div class="eyebrow">LYRO OS / CENTRO DE DESCARGAS</div>
   <h1>Tu sistema.<br>Cuando esté listo.</h1>
-  <p class="lead">Aquí se publicará el paquete de pruebas de LYRO para el candidato Galaxy Grand Prime LTE SM-G530MU, cuando exista una compilación real. La variante exacta del teléfono debe confirmarse antes de considerar cualquier ROM. Esta página solo consulta publicaciones oficiales y no muestra descargas inventadas.</p>
+  <p class="lead">Aquí se publicará el paquete de pruebas de LYRO para el Galaxy Grand Prime LTE SM-G530MU confirmado, cuando exista una compilación real. La compatibilidad con el hardware todavía debe validarse y esta página solo consulta publicaciones oficiales; no muestra descargas inventadas.</p>
 
   <section class="release" aria-live="polite">
     <div class="release-head">
@@ -69,7 +69,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
       <p class="status-copy" id="releaseCopy">Consultando las publicaciones oficiales para localizar el primer paquete de pruebas LYRO para SM-G530MU.</p>
       <div id="noAssets" class="no-assets" hidden>
         <b>La ROM de pruebas para Grand Prime aún no está publicada.</b>
-        <p>El port específico para SM-G530MU todavía no se ha compilado ni probado en un teléfono. Además, aún falta confirmar que tu Grand Prime sea exactamente ese modelo y preparar sus componentes propietarios. No uses una ROM de otra variante ni confundas el APK de inicio o la vista previa web con el sistema completo.</p>
+        <p>El port específico para SM-G530MU todavía no se ha compilado ni probado en un teléfono. El modelo ya está confirmado, pero siguen pendientes la extracción y revisión de los componentes propietarios y las pruebas de arranque. No uses una ROM de otra variante ni confundas el APK de inicio o la vista previa web con el sistema completo.</p>
       </div>
       <div id="assetList" class="downloads"></div>
       <div class="action-row">
@@ -178,7 +178,7 @@ footer{text-align:center;border-top:1px solid var(--line);padding:22px;color:#77
       statusEl.style.color = "#e5bc78";
       titleEl.textContent = release.name || release.tag_name;
       const date = release.published_at ? new Date(release.published_at).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}) : "";
-      copyEl.textContent = "Publicado " + date + ". Paquete experimental para el candidato SM-G530MU. La publicación no certifica el arranque ni la compatibilidad con otras variantes; confirma el código de modelo y consulta las notas antes de usarlo.";
+      copyEl.textContent = "Publicado " + date + ". Paquete experimental para el SM-G530MU. La publicación no certifica el arranque ni el funcionamiento del hardware; consulta las notas de compatibilidad antes de considerar su uso.";
       assets.forEach(addAsset);
 
     })
