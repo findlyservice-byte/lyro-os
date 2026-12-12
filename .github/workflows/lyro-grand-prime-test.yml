@@ -1,4 +1,4 @@
-name: Build LYRO for Samsung Galaxy Grand Prime
+name: LYRO Grand Prime — validation and manual ROM build
 
 on:
   push:
@@ -24,6 +24,7 @@ concurrency:
 
 jobs:
   validate:
+    name: Validate build configuration only (no ROM compiled)
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
@@ -71,6 +72,7 @@ jobs:
           if 'GP_SOC_VENDOR_FILE' not in checker:
               raise SystemExit("The model preflight does not require the MSM8916 vendor layer")
           print("Manual Grand Prime workflow contract validated.")
+          print("PUSH VALIDATION ONLY: this job does not sync Android sources, compile a ROM, or publish a ZIP.")
           PY
 
   build:
