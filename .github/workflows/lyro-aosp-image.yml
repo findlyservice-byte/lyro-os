@@ -45,7 +45,11 @@ jobs:
               exit 2
             fi
           done
-          bash tools/check-aosp-build-host.sh "${AOSP_ROOT}" --before-sync
+          if [[ -d "${AOSP_ROOT}/.repo" ]]; then
+            bash tools/check-aosp-build-host.sh "${AOSP_ROOT}" --after-sync
+          else
+            bash tools/check-aosp-build-host.sh "${AOSP_ROOT}" --before-sync
+          fi
 
       - name: Sync, integrate and build complete LYRO AOSP image
         shell: bash
