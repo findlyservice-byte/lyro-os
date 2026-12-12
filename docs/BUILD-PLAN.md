@@ -28,13 +28,19 @@ The integration script reads the same configuration and refuses to proceed when 
 
 **In progress.** The repository contains the LYRO x86_64 product makefiles, native app registration, resource overlays, boot animation, wallpaper and integration script.
 
+Static checks and the product resource-name validation against the pinned Android 17 QPR2 branch pass. The native app also passed an Android API 35 emulator smoke test:
+- Clean first boot opened LYRO Setup.
+- Completing the setup flags led to LYRO Home.
+- The Home Settings button opened the private LYRO Settings activity.
+- Back navigation returned to LYRO Home.
+
 Still required:
 
 1. Run `tools/integrate-into-aosp.sh --check` against a complete Android 17 QPR2 checkout.
 2. Resolve any Soong, product or resource errors reported by the real AOSP build graph.
-3. Build `lyro_x86_64-userdebug`, boot the resulting emulator image and run `tools/verify-lyro-boot.sh`.
+3. Build `lyro_x86_64-userdebug`, boot the resulting LYRO system image and run `tools/verify-lyro-boot.sh`.
 
-Static repository checks are not a replacement for these steps.
+Static repository checks and the standalone app emulator test do not replace these steps.
 
 ## Milestone 3 — LYRO experience
 
@@ -51,13 +57,17 @@ Still to build and validate in the actual AOSP image: deeper lock-screen customi
 
 ## Milestone 4 — quality and security
 
-Static CI validation, resource-name checks and Java/resource compilation are in place. The Android emulator test is being hardened to verify the first-run flow, HOME resolution, Settings launch and back navigation. Do not mark the test as passed until its workflow run is green.
+Static CI validation, resource-name checks and Java/resource compilation are in place. The Android API 35 emulator test now passes the first-run, HOME, Settings-entry and Back-navigation checks. CI also archives the built debug APK; screenshots are being added to the same artifact.
 
 Before any release, add permission review, signing and update design, compatibility tests, and regression testing on the built system image.
 
 ## Milestone 5 — physical-device port
 
 Not started. Choose one supported phone only after checking its exact model and variant, bootloader unlock policy, kernel source, device tree and required vendor components. No physical-device compatibility is claimed yet.
+
+## Web preview
+
+The interactive design preview is `preview/index.html`. The Pages workflow is validated, but the repository does not yet have a GitHub Pages site enabled. Configure **Settings → Pages → Source: GitHub Actions** once in the repository; after that, the workflow can deploy the preview.
 
 ## Build-host warning
 
