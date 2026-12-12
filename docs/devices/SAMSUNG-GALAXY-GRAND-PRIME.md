@@ -6,9 +6,9 @@
 
 The commercial name "Galaxy Grand Prime 4G" is not a unique hardware identifier. Samsung shipped several regional model codes and board variants. A ROM for one variant must not be installed on another.
 
-The first researched candidate is **SM-G530MU**, codename **gprimeltezt**. The Galaxy-MSM8916 / LineageOS 14.1 device tree identifies that exact model and inherits the shared Grand Prime LTE / Qualcomm MSM8916 configuration:
+The first researched candidate is **SM-G530MU**, codename **gprimeltezt**. This is a strong match for the 1 GB / 8 GB / Android 4.4.4 specifications you supplied, but the code on the actual handset must still be confirmed. The Galaxy-MSM8916 / LineageOS 14.1 device tree identifies that exact model and inherits the shared Grand Prime LTE / Qualcomm MSM8916 configuration:
 
-- [Device-specific tree for SM-G530MU](https://github.com/LineageOS/android_device_samsung_gprimeltezt)
+- [Device-specific tree for SM-G530MU](https://github.com/Galaxy-MSM8916/android_device_samsung_gprimeltezt)
 - [Shared Grand Prime LTE device tree](https://github.com/Galaxy-MSM8916/android_device_samsung_gprimelte-common)
 - [Shared Qualcomm MSM8916 device tree](https://github.com/Galaxy-MSM8916/android_device_samsung_msm8916-common)
 - [MSM8916 kernel](https://github.com/Galaxy-MSM8916/android_kernel_samsung_msm8916)
