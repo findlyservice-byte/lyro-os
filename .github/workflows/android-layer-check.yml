@@ -458,9 +458,29 @@ jobs:
                   raise SystemExit("Missing Soong configuration: " + entry)
 
           integration = (root / "tools/integrate-into-aosp.sh").read_text()
-          for entry in ("sdk_phone_x86_64.mk", "lunch lyro_x86_64-userdebug", "m nothing", "create-bootanimation.py", "create-lyro-wallpaper.py", "bootanimation.zip", "drawable-nodpi/default_wallpaper.png"):
+          for entry in (
+              "sdk_phone_x86_64.mk",
+              'lunch "${LYRO_AOSP_PRODUCT}-${LYRO_AOSP_VARIANT}"',
+              "AOSP_MANIFEST_BRANCH",
+              "m nothing",
+              "create-bootanimation.py",
+              "create-lyro-wallpaper.py",
+              "bootanimation.zip",
+              "drawable-nodpi/default_wallpaper.png",
+          ):
               if entry not in integration:
                   raise SystemExit("Missing AOSP integration check: " + entry)
+
+          source_config = (root / "build/aosp-source.env").read_text()
+          for entry in (
+              'AOSP_MANIFEST_BRANCH="android17-qpr2-release"',
+              'AOSP_PLATFORM_RELEASE="Android 17 QPR2"',
+              'AOSP_API_LEVEL="37.2"',
+              'LYRO_AOSP_PRODUCT="lyro_x86_64"',
+              'LYRO_AOSP_VARIANT="userdebug"',
+          ):
+              if entry not in source_config:
+                  raise SystemExit("Missing pinned AOSP source setting: " + entry)
 
           boot_verifier = (root / "tools/verify-lyro-boot.sh").read_text()
           for entry in ("sys.boot_completed", "ro.lyro.version", "ro.setupwizard.mode",
