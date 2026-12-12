@@ -11,7 +11,8 @@ The first target is a bootable x86_64 virtual device. Physical-device support co
 - [x] AOSP release pinned to **Android 17 QPR2** (`android17-qpr2-release`, API 37.2).
 - [x] Initial x86_64 product files, LYRO boot animation and wallpaper created.
 - [x] Native LYRO first-run setup, home screen and branded Settings hub implemented.
-- [x] Static Android/AOSP resource and Java compilation checks passing.
+- [x] Static Android/AOSP resource and Java compilation checks passing against the pinned Android 17 QPR2 branch.
+- [x] Android API 35 emulator smoke test: first-run setup, LYRO Home, Settings button, and Back navigation all passed.
 - [ ] Validate the product graph inside a full pinned AOSP checkout (`m nothing`).
 - [ ] Build and boot the complete LYRO system image.
 - [ ] Finish the full system experience and run device-level regression tests.
@@ -36,6 +37,10 @@ AOSP_ROOT=/path/to/aosp bash tools/integrate-into-aosp.sh --check
 ```
 
 A full image build is only appropriate on a Linux host with enough RAM and disk space. The current Codespace was measured at 4 logical CPUs, about 15 GiB RAM and roughly 12 GiB free workspace storage, so it cannot produce a complete AOSP image.
+
+## Web preview
+
+The interactive design preview is in [`preview/index.html`](preview/index.html). Its GitHub Pages workflow is ready, but the repository currently has no Pages site enabled. To publish it once, open **Settings → Pages** in this repository and set **Source** to **GitHub Actions**. The next workflow run can then deploy the preview automatically.
 
 ## Documentation
 
