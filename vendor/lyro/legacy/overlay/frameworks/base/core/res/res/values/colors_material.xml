@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LYRO midnight surfaces -->
+    <color name="background_material_dark">#0b0a16</color>
+    <color name="background_floating_material_dark">#171428</color>
+    <color name="primary_material_dark">#11101f</color>
+    <color name="primary_dark_material_dark">#080711</color>
+    <color name="primary_material_settings">#11101f</color>
+    <color name="primary_dark_material_settings">#080711</color>
+
+    <!-- LYRO violet accent family -->
+    <color name="secondary_material_settings">#6c4ce8</color>
+    <color name="tertiary_material_settings">#5238bd</color>
+    <color name="quaternary_material_settings">#c9bfff</color>
+    <color name="accent_material_700">#6c4ce8</color>
+    <color name="accent_material_light">#9d84ff</color>
+    <color name="accent_material_dark">#b4a1ff</color>
+    <color name="accent_material_50">#f0edff</color>
+</resources>
