@@ -21,6 +21,9 @@
 | Integración de overlays, colores, permisos y SystemUI | **Configuración presente y validada estáticamente** |
 | Fondos y animación de arranque | **Generación y validación automáticas superadas** |
 | Validación de configuración SM-G530MU | **Superada; solo valida configuración, no compila Android** |
+| Preflight de firmware propietario antes de sincronizar fuentes | **Implementado y comprobado por CI** |
+| Prueba de interfaz del launcher en emulador Android moderno | **Superada en la ejecución #48** |
+| Prueba de interfaz del launcher en emulador API 25 / 1 GB | **Configurada en el workflow; ejecución nueva en curso** |
 | Archivos propietarios específicos del teléfono | **Pendientes** |
 | Compilación completa de LineageOS 14.1 / Android 7.1.2 | **No realizada** |
 | ROM ZIP del SM-G530MU | **No existe todavía** |
@@ -37,6 +40,7 @@
 - Los iconos de Ajustes dejan de forzar una capa de dibujo por software.
 - La lista de Ajustes incorpora accesos de Accesibilidad y Ubicación.
 - El launcher muestra un aviso cuando una aplicación desaparece o no puede abrirse.
+- El constructor de la ROM comprueba antes de `repo sync` que estén las tres capas propietarias o que exista una fuente `adb`/firmware con el modelo SM-G530MU. Así evita sincronizar muchos gigabytes para detenerse después por una dependencia conocida.
 
 ### Validaciones automatizadas
 
@@ -50,13 +54,17 @@
 | Workflow | Ejecución | Resultado |
 |---|---:|---|
 | LYRO AOSP validation | #164 | **Correcto** |
-| LYRO Grand Prime — validación de configuración | #17 | **Correcto** |
-| Validate LYRO Android layer | #174 | **Correcto** |
-| Publish LYRO preview workflow | #334 | **Correcto: vista previa validada; despliegue omitido porque Pages no está habilitado** |
+| LYRO Grand Prime — validación de configuración | #19 | **Correcto** |
+| Validate LYRO Android layer | #175 | **Correcto** |
+| LYRO AOSP validation | #165 | **Correcto** |
+| Build LYRO native launcher | #48 | **Correcto: compilación + Setup/Home/Settings en emulador** |
+| Publish LYRO preview workflow | #338 | **Correcto: vista previa validada; despliegue omitido porque Pages no está habilitado** |
 
 La validación de la capa Android comprueba compilación del launcher compartido, compilación heredada contra Android 7.1 / API 25, recursos, overlays y configuración. La validación AOSP comprueba scripts, recursos, animaciones, fondos y registro del producto. **Ninguna de estas ejecuciones descarga y compila todo LineageOS ni produce una ROM instalable.**
 
-El workflow **Build LYRO native launcher** compila un APK de prueba por separado y contiene una prueba de emulador para completar Setup, abrir Home y entrar en Ajustes. En la ejecución #47, Gradle compiló el APK y el emulador confirmó que Setup se abre, los tres pasos terminan, el estado local sobrevive al reinicio del proceso y el botón de Ajustes abre Settings. La ejecución falló después, al copiar una captura porque faltaba la carpeta de artefactos; esa carpeta ya se crea en el workflow. La repetición #48 está en marcha. El APK de depuración de #47 quedó guardado como artefacto de Actions, pero no es una ROM y requiere Android 7.1/API 25 o posterior. El teléfono de origen figura con Android 4.4.4, por lo que ese APK independiente no se puede instalar en el sistema original; solo tiene sentido para una prueba sobre Android 7.1 o posterior.
+El workflow **Build LYRO native launcher** compila un APK de prueba por separado y lo ejecuta en un emulador. La ejecución #48 terminó correctamente: Setup se abrió, los tres pasos terminaron, el estado local sobrevivió al reinicio del proceso, el botón de Ajustes abrió Settings, la navegación atrás regresó a Home y se guardó la captura. El artefacto de depuración incluye el APK y la captura de Ajustes: [artefacto de la ejecución #48](https://github.com/findlyservice-byte/lyro-os/actions/runs/49010001210/artifacts/16632535975). No es una ROM y requiere Android 7.1/API 25 o posterior. El teléfono de origen figura con Android 4.4.4, por lo que este APK independiente no se instala en el sistema original; el objetivo es integrarlo en la ROM Android 7.1.2.
+
+La última revisión del workflow cambia la prueba de ejecución a un AVD Android 7.1/API 25 con perfil de 1 GB y pantalla 540×960. Esa prueba de compatibilidad física aproximada se encuentra en una nueva ejecución; no se debe confundir con la prueba #48 completada en el emulador moderno.
 
 ## Qué impide crear la ROM
 
