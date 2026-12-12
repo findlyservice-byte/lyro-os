@@ -1,56 +1,58 @@
-# Building LYRO OS from AOSP
+# Building LYRO OS — Mobile ARM64 GSI
 
-This guide builds the complete **LYRO x86_64 emulator system image** from the pinned Android 17 QPR2 source. It is separate from the standalone LYRO Home APK build.
+This guide builds LYRO's **Android 17 QPR2 ARM64 Generic System Image (GSI)**. The x86_64 emulator product remains a separate secondary development target.
 
-## 1. What the successful builds mean
+## 1. What the mobile GSI is
 
-There are three different outputs in this project:
+The GSI uses AOSP's `gsi_arm64` base product and adds LYRO's product configuration, Home/Setup/Settings package, overlays, boot animation and build properties.
 
-| Output | What it proves |
-|---|---|
-| `LyroHome-debug.apk` | LYRO Home, Setup and Settings compile as an Android app. |
-| API 35 smoke test | The standalone app installs and its Setup/Home/Settings navigation works in an Android emulator. |
-| Full AOSP image | The Android framework, kernel/emulator device configuration, product overlays and LYRO system app are built together into a bootable system image. |
+A GSI is a generic Android system image, not a complete firmware image for every phone. The package replaces the generic system partition(s) while the phone retains its own device-specific bootloader, kernel, vendor implementation, modem firmware and recovery.
 
-Only the third is a complete LYRO OS emulator build. The first two do not replace it.
+## 2. Device compatibility
 
-## 2. Why a suitably sized build machine is required
+Before considering installation on a phone, its exact model and regional variant must be checked. Google's baseline GSI requirements are:
 
-AOSP is a manifest-managed collection of hundreds of Git repositories. The entire source checkout and output tree are substantially larger than this project's own repository.
+- ARM64 architecture.
+- Full Project Treble compliance.
+- Originally launched with Android 9 / API 28 or newer.
+- Bootloader unlock support and an unlocked state.
+- Compatible VNDK level, partition layout and AVB configuration.
 
-Before syncing, Google documents a planning budget around 64 GiB RAM and 400 GiB free disk space. After the checkout is present, this project reserves at least 150 GiB for generated build output. Linux x86_64 is the supported build host for this first target.
+The manufacturer-specific install procedure must be followed. A mismatched GSI can prevent the phone from booting; installation can erase data and affect warranty. Keep the original manufacturer firmware and a recovery path. The first LYRO build is development/test only, not production-signed or CTS-certified.
 
-The normal free GitHub-hosted runner and the small Codespace used to develop LYRO do not meet that requirement. Do not start a full source sync on them; the preflight script deliberately rejects undersized hosts.
+References: [GSI overview](https://developer.android.com/topic/generic-system-image), [GSI release page](https://developer.android.com/topic/generic-system-image/releases).
 
-## 3. Pinned source and product
+## 3. Pinned AOSP product
 
-The pinned source config is `build/aosp-source.env`:
+The mobile configuration is `build/aosp-gsi-source.env`:
 
 - Manifest: `https://android.googlesource.com/platform/manifest`
 - Branch: `android17-qpr2-release`
 - Release: Android 17 QPR2 / SDK 37.2
-- Emulator base: `device/generic/goldfish/64bitonly/product/sdk_phone64_x86_64.mk`
-- Goldfish device: `emulator64_x86_64`
-- LYRO product: `lyro_x86_64-userdebug`
+- AOSP base product: `gsi_arm64`
+- LYRO product: `lyro_gsi_arm64`
+- Device: `gsi_arm64`
+- Variant: `userdebug`
 
-The old `sdk_phone_x86_64.mk` product is not used. The integration script checks that the current Goldfish product registry and device files are present in the checkout.
+The source product is defined by AOSP in `gsi_arm64.mk`; LYRO inherits it rather than inventing a phone-specific board or kernel.
 
-## 4. Host prerequisites
+## 4. Build host
 
 Use a dedicated Linux x86_64 build machine with:
+
 - 64 GiB RAM or more.
-- About 400 GiB free disk before syncing the source.
-- At least 150 GiB free after the source has been synced.
-- A suitable number of CPU threads (8 or more recommended).
-- Git, Python 3, Java/build prerequisites required by AOSP, and Google's `repo` launcher.
-- `zip` and `sha256sum` for packaging.
-- GitHub CLI (`gh`) if you want the self-hosted workflow to publish a Release automatically.
+- About 400 GiB free disk before the first source sync.
+- At least 150 GiB free disk after source sync for build output.
+- 8 or more CPU threads recommended.
+- Git, Python 3, Java and the host prerequisites documented by AOSP.
+- Google's `repo` launcher.
+- `zip`, `sha256sum`, and GitHub CLI (`gh`) for automated publishing.
 
-Install host packages according to the official Android source setup documentation. The LYRO script does not install system packages or change the machine's OS.
+The free GitHub-hosted runner and the small Codespace used for LYRO's app work do not meet the full AOSP resource requirement. The scripts intentionally stop before syncing/building on an undersized host.
 
-## 5. Run the full build
+## 5. Run the mobile build
 
-Clone this LYRO repository on the build host, then run:
+Clone this repository on the qualified build host, then run:
 
 ```bash
 bash tools/check-aosp-build-host.sh /mnt/aosp/lyro-workspace --before-sync
@@ -59,59 +61,44 @@ AOSP_ROOT=/mnt/aosp/lyro-workspace \
 AOSP_SYNC_JOBS=4 \
 AOSP_BUILD_JOBS=8 \
 LYRO_OUTPUT_DIR="$PWD/dist" \
-bash tools/build-lyro-aosp.sh
+bash tools/build-lyro-gsi.sh
 ```
 
-The build script will:
-1. Check the host before syncing.
-2. Initialize the pinned manifest, or verify that an existing checkout uses the same branch.
-3. Run `repo sync -c -j4`.
-4. Check the post-sync disk budget.
-5. Copy `vendor/lyro` into the AOSP tree and generate its boot animation and wallpaper.
-6. Select `lyro_x86_64-userdebug` and verify that it resolves to `emulator64_x86_64`.
-7. Run `m -j8`.
-8. Package the emulator images and source manifest under `dist/`.
+The script initializes or verifies the pinned manifest, runs `repo sync`, integrates the LYRO product, checks that `lunch lyro_gsi_arm64-userdebug` resolves to device `gsi_arm64`, runs `m -jN` and packages the resulting system image.
 
-To check product configuration without compiling the full image, use an already synced AOSP tree:
+For a product-graph check without a full compile, use a previously synced checkout:
 
 ```bash
-AOSP_ROOT=/mnt/aosp/lyro-workspace bash tools/integrate-into-aosp.sh --check
+AOSP_ROOT=/mnt/aosp/lyro-workspace bash tools/integrate-lyro-gsi.sh --check
 ```
 
-## 6. Boot the resulting image
+This runs AOSP's `m nothing`. It is still an unverified milestone until executed on the pinned full source tree.
 
-From a host that has the Android Emulator executable available:
-
-```bash
-AOSP_ROOT=/mnt/aosp/lyro-workspace bash tools/run-lyro-emulator.sh
-```
-
-The script verifies the resolved product device and required output images before starting the emulator. Then run the LYRO boot verifier against the running emulator:
-
-```bash
-bash tools/verify-lyro-boot.sh
-```
-
-A successful build command alone is not enough. Mark the OS boot milestone complete only after the actual image reaches Android's boot-complete state and the LYRO Setup/Home checks pass.
-
-## 7. Publish the downloadable image
+## 6. Package and release
 
 The packager creates:
-- `LYRO-OS-Android-17-QPR2-x86_64-userdebug.zip`
-- A SHA-256 checksum file.
-- A source `manifest-lock.xml`.
-- Instructions and build metadata inside the ZIP.
 
-GitHub Release assets must individually be below 2 GiB. If the ZIP is too large, the packaging script splits it into 1.8 GiB chunks and writes part checksums. Reassemble all chunks in numerical order before checking the ZIP checksum and extracting it.
+- `LYRO-OS-Android-17-QPR2-GSI-ARM64-userdebug.zip`
+- `system.img` and optional `system_ext.img` / `product.img`, when produced by AOSP.
+- `manifest-lock.xml` with the exact resolved source revisions.
+- Build metadata and SHA-256 checksums.
 
-The workflow `.github/workflows/lyro-aosp-image.yml` is manual and targets a self-hosted runner with labels:
+Large ZIPs are split into numbered parts below GitHub's per-asset size limit. Download every part and reassemble in numerical order before verifying the original ZIP checksum.
 
-`self-hosted`, `linux`, `x64`, `lyro-aosp-builder`.
+The manual workflow is `.github/workflows/lyro-aosp-image.yml` and uses a self-hosted runner labelled `lyro-aosp-builder`. The runner must have the resources and prerequisites above.
 
-This lets a maintainer attach a suitably sized build machine without putting the entire AOSP source tree into this repository or paying for a GitHub-hosted larger runner. A suitable runner has not yet executed this workflow. Until a machine with these resources is attached and a full build/boot test succeeds, there is no full LYRO OS image download to offer.
+## 7. Physical-device validation
 
-## 8. What the first image is — and is not
+A successful AOSP compile is not proof that a GSI boots on a particular phone. The first real-device milestone must use a named model and regional variant, confirm GSI/VNDK/partition compatibility, boot the system and test core hardware functions.
 
-The first package is a `userdebug` emulator development image. It is for running in the Android Emulator, investigating integration issues and developing the LYRO system experience.
+No universal flashing script is provided. Do not try to install the image on an unknown device. The device-specific route can be prepared only after its exact model and variant are identified and validated.
 
-It is not production-signed, it is not an OTA update, and it is not an installer or flashable image for a physical phone. A phone port requires a specific supported model, matching device tree, kernel and hardware-specific components, plus separate testing and signing.
+## 8. Secondary emulator target
+
+The previous x86_64 Goldfish build remains available for internal interface/product development:
+
+```bash
+AOSP_ROOT=/mnt/aosp/lyro-workspace bash tools/build-lyro-aosp.sh
+```
+
+That image is for Android Emulator only and is not the mobile release.
