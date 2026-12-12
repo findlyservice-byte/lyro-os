@@ -6,11 +6,11 @@ LYRO OS is an independent mobile operating system with its own visual language, 
 
 ## First device candidate: Galaxy Grand Prime LTE
 
-The first physical-device adaptation is a **device-specific legacy ROM candidate** for Samsung Galaxy Grand Prime LTE model **SM-G530FZ** (device codename gprimeltexx). Its current open-source base is LineageOS 14.1 / Android 7.1.2.
+The first physical-device adaptation is a **device-specific legacy ROM candidate** for Samsung Galaxy Grand Prime LTE model **SM-G530MU** (device codename gprimeltezt). Its current open-source base is LineageOS 14.1 / Android 7.1.2.
 
 The device family uses Qualcomm MSM8916 / Snapdragon 410 hardware. The candidate board configuration is **32-bit ARMv7 / armeabi-v7a**, not the ARM64 generic image. The low-RAM product profile avoids decoding large wallpaper assets in the launcher and uses a smaller app grid on low-memory devices.
 
-The user has not yet supplied the exact model code from the physical handset. "Galaxy Grand Prime 4G", RAM and storage are not enough to identify a regional board variant. The current build guard permits only SM-G530FZ. Other variants need separately researched device trees, kernel, vendor libraries and partition configuration.
+The user has not yet supplied the exact model code from the physical handset. "Galaxy Grand Prime 4G", RAM and storage are not enough to identify a regional board variant. The current build guard permits only SM-G530MU. Other variants need separately researched device trees, kernel, vendor libraries and partition configuration.
 
 ## Why this is not an Android 17 GSI
 
@@ -27,7 +27,7 @@ This Grand Prime generation predates Project Treble. It requires its own boot/ke
 
 ## Development targets
 
-- **Primary physical-device candidate:** lyro_gprimeltexx-userdebug, model SM-G530FZ, 32-bit ARM.
+- **Primary physical-device candidate:** lyro_gprimeltezt-userdebug, model SM-G530MU, 32-bit ARM.
 - **Separate modern mobile target:** lyro_gsi_arm64-userdebug for compatible Project Treble phones.
 - **Secondary development target:** x86_64 Goldfish emulator for UI/app testing only.
 
