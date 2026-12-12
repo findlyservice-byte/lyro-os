@@ -154,8 +154,10 @@ jobs:
           fetch_gitiles_text() {
             local url="$1"
             local output="$2"
-            curl --fail --location --silent --show-error "${url}?format=TEXT" \
-              | base64 --decode > "${output}"
+            echo "Fetching pinned AOSP resource: ${url}" >&2
+            curl --fail --location --silent --show-error \
+              --retry 5 --retry-all-errors --retry-delay 3 --retry-max-time 120 \
+              "${url}?format=TEXT" | base64 --decode > "${output}"
           }
 
           fetch_gitiles_text "${AOSP_BASE}/core/res/res/values/colors_device_defaults.xml" \
