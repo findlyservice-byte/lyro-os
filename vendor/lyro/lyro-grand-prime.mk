@@ -11,7 +11,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.lyro.version=0.1.0 \
     ro.lyro.codename=first-light \
     ro.lyro.build.type=development \
-    ro.lyro.device=gprimeltexx \
+    ro.lyro.device=gprimeltezt \
     ro.config.low_ram=true
 
 PRODUCT_LOCALES := es_ES en_US
