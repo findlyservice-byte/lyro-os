@@ -77,14 +77,7 @@ repo sync -c -j"${SYNC_JOBS}"
 
 LYRO_SAMSUNG_MODEL="${LYRO_SAMSUNG_MODEL}" \
     bash "${REPO_ROOT}/tools/check-grand-prime-device.sh" \
-    --source-tree "${AOSP_ROOT}"
-
-if [[ ! -s "${AOSP_ROOT}/${GP_VENDOR_FILE}" ]]; then
-    echo "ERROR: Proprietary files for the exact phone are missing."
-    echo "Run the matching device tree's extract-files.sh using the original SM-G530MU firmware/device."
-    echo "The build is stopped rather than shipping a ROM with missing camera, radio or hardware libraries."
-    exit 6
-fi
+    --source-tree "${AOSP_ROOT}" --require-vendor
 
 cd "${AOSP_ROOT}"
 # shellcheck disable=SC1091
