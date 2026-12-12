@@ -21,6 +21,8 @@ Device notes and source references: [Samsung Galaxy Grand Prime port](docs/devic
 
 ## Project status
 
+See the dated [LYRO OS status report](docs/STATUS.md) for the verified state, CI results and remaining requirements for the SM-G530MU ROM.
+
 - [x] LYRO Home, first-run Setup, branded Settings and original UI resources.
 - [x] Legacy Android 7 build module and manifest added for LYRO Home.
 - [x] Device-specific product profile added for candidate SM-G530MU.
