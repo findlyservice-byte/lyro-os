@@ -67,32 +67,61 @@ jobs:
           set -Eeuo pipefail
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
           EMULATOR_BIN="${SDK_ROOT}/emulator/emulator"
-          AVDMANAGER_BIN="$(command -v avdmanager || true)"
 
           if [[ ! -x "${EMULATOR_BIN}" ]]; then
             echo "Android emulator package is missing at ${EMULATOR_BIN}."
             find "${SDK_ROOT}" -maxdepth 3 -type f -name emulator -print || true
             exit 1
           fi
-          if [[ -z "${AVDMANAGER_BIN}" ]]; then
-            echo "avdmanager was not found on PATH."
-            find "${SDK_ROOT}" -maxdepth 5 -type f -name avdmanager -print || true
-            exit 1
-          fi
 
-          # Avoid choosing a named hardware profile: some CI SDK images do not
-          # include the optional device catalog, but a generic AVD is sufficient.
-          echo "no" | "${AVDMANAGER_BIN}" create avd \
-            --force \
-            --name lyro-ci \
-            --package "system-images;android-35;default;x86_64"
+          # Create the AVD files directly. avdmanager can block on an interactive
+          # hardware-profile prompt in non-interactive GitHub Actions sessions.
+          export ANDROID_AVD_HOME="${RUNNER_TEMP}/android-avd"
+          AVD_DIR="${ANDROID_AVD_HOME}/lyro-ci.avd"
+          mkdir -p "${AVD_DIR}"
+          cat > "${ANDROID_AVD_HOME}/lyro-ci.ini" <<EOF
+          avd.ini.encoding=UTF-8
+          path=${AVD_DIR}
+          path.rel=avd/lyro-ci.avd
+          target=android-35
+          EOF
+          cat > "${AVD_DIR}/config.ini" <<'EOF'
+          AvdId=lyro-ci
+          PlayStore.enabled=false
+          abi.type=x86_64
+          avd.ini.displayname=LYRO CI
+          disk.dataPartition.size=2G
+          fastboot.forceChosenSnapshotBoot=no
+          hw.accelerometer=yes
+          hw.audioInput=no
+          hw.battery=yes
+          hw.camera.back=none
+          hw.camera.front=none
+          hw.cpu.ncore=2
+          hw.dPad=no
+          hw.gps=no
+          hw.gpu.enabled=yes
+          hw.gpu.mode=swiftshader_indirect
+          hw.keyboard=yes
+          hw.lcd.density=420
+          hw.lcd.height=2400
+          hw.lcd.width=1080
+          hw.ramSize=2048
+          hw.sensors.orientation=no
+          hw.sensors.proximity=no
+          image.sysdir.1=system-images/android-35/default/x86_64/
+          runtime.network.latency=none
+          runtime.network.speed=full
+          showDeviceFrame=no
+          tag.display=Default
+          tag.id=default
+          target=android-35
+          EOF
 
-          "${EMULATOR_BIN}" -avd lyro-ci \
-            -no-window \
-            -no-audio \
-            -no-boot-anim \
-            -no-snapshot \
-            -gpu swiftshader_indirect \
+          echo "Available LYRO test AVDs:"
+          "${EMULATOR_BIN}" -list-avds
+          "${EMULATOR_BIN}" -avd lyro-ci -no-window -no-audio \
+            -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
             > "${RUNNER_TEMP}/lyro-emulator.log" 2>&1 &
           EMULATOR_PID=$!
           trap 'kill "${EMULATOR_PID}" 2>/dev/null || true' EXIT
@@ -175,10 +204,11 @@ jobs:
           fi
           echo "PASS: Back navigation returned from LYRO Settings to LYRO Home."
 
-      - name: Upload launcher APK
+      - name: Upload launcher APK (also on emulator-test failure)
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lyro-home-debug-apk
           path: vendor/lyro/apps/LyroHome/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 7
+          if-no-files-found: warn
+          retention-days: 30
