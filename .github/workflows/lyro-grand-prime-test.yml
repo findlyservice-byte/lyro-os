@@ -71,6 +71,13 @@ jobs:
               raise SystemExit("The build script does not select the configured SM-G530MU product")
           if 'GP_SOC_VENDOR_FILE' not in checker:
               raise SystemExit("The model preflight does not require the MSM8916 vendor layer")
+          vendor_preflight = build_script.find("Fail before a potentially very large repo sync")
+          source_sync = build_script.find('repo sync -c -j')
+          if vendor_preflight < 0 or source_sync < 0 or vendor_preflight >= source_sync:
+              raise SystemExit("The build must preflight exact-model vendor sources before repo sync")
+          for entry in ("GP_VENDOR_SOURCE=adb", "stock firmware", "ro.product.model", "exit 8"):
+              if entry not in build_script:
+                  raise SystemExit("Missing early vendor-source guard: " + entry)
           print("Manual Grand Prime workflow contract validated.")
           print("PUSH VALIDATION ONLY: this job does not sync Android sources, compile a ROM, or publish a ZIP.")
           PY
