@@ -50,7 +50,7 @@ After confirming the actual device model and preparing the three matching propri
 
 A manual release workflow is also defined in [.github/workflows/lyro-grand-prime-test.yml](.github/workflows/lyro-grand-prime-test.yml). It requires a dedicated self-hosted Linux builder labelled lyro-g530mu-builder, JDK 8, the repo launcher and a persistent source checkout containing the three correctly sourced vendor sets. The push-triggered workflow check only validates this automation; it does not compile Android. The ROM build is not run on the standard GitHub-hosted runner.
 
-The build script checks the exact device tree, 32-bit ARM board configuration and kernel source. It intentionally stops when the matching file vendor/samsung/gprimeltezt/gprimeltezt-vendor.mk is missing. Those proprietary components must come from the exact supported phone or its matching stock firmware; they are not fabricated by LYRO.
+The build script checks the exact device tree, 32-bit ARM board configuration and kernel source. It intentionally stops unless all three required vendor makefiles exist: the gprimeltezt-specific, gprimelte-common and msm8916-common layers. Their source firmware and compatibility must be verified for the exact SM-G530MU; they are not fabricated or blindly substituted by LYRO.
 
 Packaging creates LYRO-OS-Grand-Prime-SM-G530MU-test.zip, a SHA-256 file and a locked source manifest. A successful compile alone does not mean the ROM boots or that Wi-Fi, mobile network, cameras, audio and sensors work.
 
