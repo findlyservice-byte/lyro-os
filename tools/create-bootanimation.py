@@ -86,7 +86,7 @@ def render_frame(frame: int, width: int, height: int, frame_count: int) -> bytes
 
     for y in range(height):
         row = bytearray(width * 4)
-        for x in range(WIDTH):
+        for x in range(width):
             dx = (x - center_x) / ring_rx
             dy = (y - center_y) / ring_ry
             radius = math.sqrt(dx * dx + dy * dy)
@@ -142,9 +142,11 @@ def render_frame(frame: int, width: int, height: int, frame_count: int) -> bytes
     return encode_png(pixels, width, height)
 
 
-def create_bootanimation(output: Path) -> None:
+def create_bootanimation(output: Path, width: int, height: int, fps: int, frame_count: int) -> None:
+    if width < 160 or height < 240 or fps < 1 or frame_count < 2:
+        raise ValueError("Boot animation dimensions, frame rate or frame count are invalid")
     output.parent.mkdir(parents=True, exist_ok=True)
-    description = f"{WIDTH} {HEIGHT} {FPS}\np 0 0 part0\n"
+    description = f"{width} {height} {fps}\\np 0 0 part0\\n"
 
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED) as archive:
         archive.writestr("desc.txt", description)
