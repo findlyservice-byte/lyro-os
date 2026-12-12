@@ -1,6 +1,6 @@
 # LYRO OS — Experience specification
 
-Status: product and interface specification; not yet integrated into an AOSP build.
+Status: partially implemented. LYRO Home, first-run Setup, branded Settings, Android overlays and boot artwork are present in the source tree. The full ROM has not been built, and several system surfaces remain planned rather than implemented.
 
 ## Product principles
 
@@ -17,14 +17,14 @@ The first physical-device candidate is the Samsung Galaxy Grand Prime SM-G530MU 
 
 ## Main system surfaces
 
-1. **Boot experience** — LYRO wordmark, restrained animation and clear boot/recovery states.
-2. **Lock screen** — time, date, notifications and quick access to essential controls.
-3. **Home** — original LYRO launcher, app grid, dock, widgets and search.
-4. **Quick controls** — network, Wi-Fi, Bluetooth, brightness, sound and other supported toggles.
-5. **Notifications** — grouped alerts, privacy-conscious lock-screen display and notification settings.
-6. **Settings** — searchable settings with clear categories, device information, display, sound, privacy, security and updates.
-7. **Multitasking** — recent apps and predictable app switching.
-8. **Setup flow** — language, accessibility, network, privacy choices and device setup.
+1. **Boot experience — partially implemented:** LYRO wordmark animation and device-sized assets; recovery-state branding remains planned.
+2. **Lock screen — platform-based:** the legacy Android lock screen remains the LineageOS implementation with LYRO wallpaper and SystemUI colour overlays.
+3. **Home — implemented in source:** native LYRO launcher, searchable app grid, clock/date and Settings entry point.
+4. **Quick controls — platform-based:** Android SystemUI owns the real Wi-Fi, mobile, Bluetooth, flashlight, rotation, airplane and battery controls; LYRO supplies a device-appropriate tile order.
+5. **Notifications — platform-based:** LineageOS SystemUI remains the real notification implementation; deeper LYRO customisation remains planned.
+6. **Settings — partially implemented:** searchable LYRO hub opens real Android settings panels for connectivity, display, sound, notifications, apps, battery, location, accessibility, security and device information.
+7. **Multitasking — platform-based:** Android's existing Recents implementation remains responsible for task switching.
+8. **Setup flow — implemented in source:** three-step LYRO introduction, hardware-key guidance for the legacy phone and local completion fallback for standalone launcher testing.
 
 ## Visual direction
 
