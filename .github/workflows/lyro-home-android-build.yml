@@ -290,6 +290,7 @@ jobs:
           fi
           echo "PASS: LYRO Settings opened through the Home interface in Android API 35."
 
+          mkdir -p "${GITHUB_WORKSPACE}/ci-artifacts"
           adb shell screencap -p /sdcard/lyro-settings.png
           adb pull /sdcard/lyro-settings.png "${GITHUB_WORKSPACE}/ci-artifacts/lyro-settings.png" >/dev/null
 
