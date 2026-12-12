@@ -15,7 +15,7 @@ The only researched candidate currently configured in this repository is:
 - Platform family: Qualcomm MSM8916 / Snapdragon 410
 - Memory profile: low-RAM mode, intended for 1 GB devices
 
-The upstream device tree identifies SM-G530MU and provides the matching device/kernel configuration. It does not prove that every Galaxy Grand Prime 4G variant is compatible. The model number must be checked under **Settings → About phone → Model number** before building or testing. The build scripts stop unless the model is exactly SM-G530MU.
+The physical handset's model code has now been confirmed as **SM-G530MU**. The upstream device tree matches that specific model; this does not make other Grand Prime 4G variants compatible. The build scripts still require LYRO_SAMSUNG_MODEL=SM-G530MU and stop for any different code.
 
 Device notes and source references: [Samsung Galaxy Grand Prime port](docs/devices/SAMSUNG-GALAXY-GRAND-PRIME.md).
 
@@ -28,8 +28,8 @@ Device notes and source references: [Samsung Galaxy Grand Prime port](docs/devic
 - [x] Model guard added to prevent selecting a different Grand Prime variant by mistake.
 - [x] Low-RAM launcher path added: avoid loading large wallpaper textures and use a 3-column app grid.
 - [x] Legacy build and packaging scripts added.
-- [ ] Confirm the physical phone's exact model code.
-- [ ] Supply matching proprietary vendor files from the exact supported handset/stock firmware.
+- [x] Confirm the physical phone's exact model code: SM-G530MU.
+- [ ] Extract and review proprietary vendor files from this handset or exact matching stock firmware.
 - [ ] Complete a full LineageOS 14.1 build.
 - [ ] Boot and test the resulting ROM on that exact phone.
 - [ ] Publish a test ZIP only after build and package validation.
@@ -46,11 +46,11 @@ The modern Android 17 QPR2 ARM64 GSI build is retained as a separate future targ
 
 Use a dedicated Linux x86_64 build host with JDK 8 and Google's repo launcher. The source branch is LineageOS cm-14.1; this is an old Android 7.1.2 development base, not a modern security-maintained release.
 
-After confirming the actual device model and preparing the three matching proprietary vendor sets, use tools/build-lyro-grand-prime.sh with LYRO_SAMSUNG_MODEL set to SM-G530MU.
+The exact device model is confirmed. To prepare proprietary files from a connected SM-G530MU, the new helper tools/extract-grand-prime-vendor.sh can use adb; it can also accept an extracted stock-system directory whose build.prop identifies SM-G530MU. Set GP_VENDOR_SOURCE=adb or point it at that directory. The extraction helper keeps the MSM8916, Grand Prime common and model-specific layers separate.
 
 A manual release workflow is also defined in [.github/workflows/lyro-grand-prime-test.yml](.github/workflows/lyro-grand-prime-test.yml). It requires a dedicated self-hosted Linux builder labelled lyro-g530mu-builder, JDK 8, the repo launcher and a persistent source checkout containing the three correctly sourced vendor sets. The push-triggered workflow check only validates this automation; it does not compile Android. The ROM build is not run on the standard GitHub-hosted runner.
 
-The build script checks the exact device tree, 32-bit ARM board configuration and kernel source. It intentionally stops unless all three required vendor makefiles exist: the gprimeltezt-specific, gprimelte-common and msm8916-common layers. Their source firmware and compatibility must be verified for the exact SM-G530MU; they are not fabricated or blindly substituted by LYRO.
+The build script checks the exact device tree, 32-bit ARM board configuration, kernel source and the actual ARM kernel defconfig. It intentionally stops unless all three required vendor makefiles exist: the gprimeltezt-specific, gprimelte-common and msm8916-common layers. Review the extraction log and unresolved/hash-mismatched files carefully: upstream blob lists contain references to other Samsung firmware versions, so extraction alone is not proof that every hardware binary is correct.
 
 Packaging creates LYRO-OS-Grand-Prime-SM-G530MU-test.zip, a SHA-256 file and a locked source manifest. A successful compile alone does not mean the ROM boots or that Wi-Fi, mobile network, cameras, audio and sensors work.
 
