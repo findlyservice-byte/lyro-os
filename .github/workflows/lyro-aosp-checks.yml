@@ -98,8 +98,9 @@ jobs:
 
       - name: Generate and validate native boot animation
         run: |
+          set -Eeuo pipefail
           python tools/create-bootanimation.py --output /tmp/lyro-bootanimation.zip
-          unzip -t /tmp/lyro-bootanimation.zip
+          unzip -tq /tmp/lyro-bootanimation.zip
           python - <<'PY'
           from zipfile import ZipFile
           with ZipFile("/tmp/lyro-bootanimation.zip") as archive:
@@ -107,12 +108,18 @@ jobs:
               assert description[0] == "240 533 24", description[0]
               frames = [name for name in archive.namelist() if name.endswith(".png")]
               assert len(frames) == 24, len(frames)
-              assert all(archive.read(name).startswith(b"\x89PNG\r\n\x1a\n") for name in frames)
+              assert all(archive.read(name).startswith(b"\\x89PNG\\r\\n\\x1a\\n") for name in frames)
           print("LYRO boot animation archive validated")
+          PY
 
           python tools/create-bootanimation.py \
             --width 270 --height 480 --fps 24 --frames 24 \
             --output /tmp/lyro-grand-prime-bootanimation.zip
+          unzip -tq /tmp/lyro-grand-prime-bootanimation.zip
+          python - <<'PY'
+          import struct
+          from zipfile import ZipFile
+
           with ZipFile("/tmp/lyro-grand-prime-bootanimation.zip") as archive:
               description = archive.read("desc.txt").decode("ascii").splitlines()
               assert description[0] == "270 480 24", description[0]
