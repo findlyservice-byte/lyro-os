@@ -8,12 +8,12 @@ Status: product and interface specification; not yet integrated into an AOSP bui
 - **Clarity first:** important actions are easy to find; avoid decorative clutter.
 - **Consistent motion:** transitions should communicate state changes and remain smooth on supported hardware.
 - **Privacy by default:** permissions are understandable, visible and controllable.
-- **Accessible:** readable contrast, scalable text, clear focus states and reduced-motion support.
+- **Accessible:** readable contrast, scalable text, clear focus states, reduced-motion support and controls that match the actual device hardware.
 - **Honest system UI:** system status, battery, network, permissions and errors must reflect real device state.
 
 ## First target
 
-The first target is a virtual x86_64 phone. A physical phone is a later milestone after hardware compatibility is known.
+The first physical-device candidate is the Samsung Galaxy Grand Prime SM-G530MU on LineageOS 14.1 / Android 7.1.2. Its legacy navigation must respect the handset's physical Home and capacitive navigation keys. Modern edge/back gestures are a separate future feature and must not be shown as available on Android 7 unless implemented and tested.
 
 ## Main system surfaces
 
