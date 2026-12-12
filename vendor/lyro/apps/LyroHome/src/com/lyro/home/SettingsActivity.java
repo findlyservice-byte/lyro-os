@@ -244,7 +244,7 @@ public final class SettingsActivity extends Activity {
 
         SettingsIconView symbol = new SettingsIconView(this, item.iconName, accent);
         symbol.setBackground(roundRect(0x263B2C7D, 13));
-        symbol.setContentDescription(item.title);
+        symbol.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(symbol, new LinearLayout.LayoutParams(dp(43), dp(43)));
 
         LinearLayout copy = new LinearLayout(this);
@@ -312,7 +312,6 @@ public final class SettingsActivity extends Activity {
             super(context);
             this.icon = icon;
             this.tint = tint;
-            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         }
 
         @Override
