@@ -61,6 +61,24 @@ jobs:
         working-directory: vendor/lyro/apps/LyroHome
         run: gradle --no-daemon assembleDebug
 
+      - name: Enable KVM access for Android emulator
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          if [[ ! -e /dev/kvm ]]; then
+            echo "This runner does not expose the KVM device required for x86_64 emulation."
+            exit 1
+          fi
+          # GitHub's hosted runner has KVM, but its runner user is not always
+          # added to the kvm group. Grant access only on this disposable VM.
+          sudo chmod 666 /dev/kvm
+          if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
+            echo "The workflow user still cannot access /dev/kvm."
+            ls -l /dev/kvm
+            exit 1
+          fi
+          ls -l /dev/kvm
+
       - name: Run LYRO Home in an Android emulator
         shell: bash
         run: |
