@@ -1,6 +1,7 @@
 package com.lyro.home;
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.WallpaperManager;
 import android.content.Intent;
 import android.content.pm.ResolveInfo;
@@ -93,8 +94,21 @@ public final class HomeActivity extends Activity {
         return deviceReady == 1 && userReady == 1;
     }
 
+    private boolean isLowRamDevice() {
+        ActivityManager manager = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+        return manager != null && manager.isLowRamDevice();
+    }
+
     private void applyWallpaperBackground() {
         if (homeRoot == null) return;
+
+        // Avoid decoding a large live wallpaper on memory-constrained legacy phones.
+        if (isLowRamDevice()) {
+            homeRoot.setBackground(new GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    new int[]{BACKDROP_TOP, BG, BACKDROP_BOTTOM}));
+            return;
+        }
 
         try {
             Drawable wallpaper = WallpaperManager.getInstance(this).getDrawable();
@@ -278,7 +292,7 @@ public final class HomeActivity extends Activity {
         scroll.setFillViewport(false);
         scroll.setClipToPadding(false);
         appGrid = new GridLayout(this);
-        appGrid.setColumnCount(4);
+        appGrid.setColumnCount(isLowRamDevice() ? 3 : 4);
         appGrid.setUseDefaultMargins(false);
         scroll.addView(appGrid);
         root.addView(scroll, new LinearLayout.LayoutParams(
