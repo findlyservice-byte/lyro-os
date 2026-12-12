@@ -53,9 +53,9 @@ def png_chunk(kind: bytes, data: bytes) -> bytes:
     )
 
 
-def encode_png(rows: list[bytes]) -> bytes:
+def encode_png(rows: list[bytes], width: int, height: int) -> bytes:
     raw = b"".join(b"\x00" + row for row in rows)
-    header = struct.pack(">2I5B", WIDTH, HEIGHT, 8, 6, 0, 0, 0)
+    header = struct.pack(">2I5B", width, height, 8, 6, 0, 0, 0)
     return (
         b"\x89PNG\r\n\x1a\n"
         + png_chunk(b"IHDR", header)
@@ -75,17 +75,17 @@ def segment_distance(x: float, y: float, segment: tuple[tuple[int, int], tuple[i
     return math.hypot(x - (x1 + t * vx), y - (y1 + t * vy))
 
 
-def render_frame(frame: int) -> bytes:
-    phase = (2.0 * math.pi * frame) / FRAME_COUNT
+def render_frame(frame: int, width: int, height: int, frame_count: int) -> bytes:
+    phase = (2.0 * math.pi * frame) / frame_count
     pulse = 1.0 + 0.035 * math.sin(phase)
-    center_x = WIDTH / 2.0
-    center_y = HEIGHT / 2.0
+    center_x = width / 2.0
+    center_y = height / 2.0
     ring_rx = 108.0 * pulse
     ring_ry = 87.0 * pulse
     pixels: list[bytes] = []
 
-    for y in range(HEIGHT):
-        row = bytearray(WIDTH * 4)
+    for y in range(height):
+        row = bytearray(width * 4)
         for x in range(WIDTH):
             dx = (x - center_x) / ring_rx
             dy = (y - center_y) / ring_ry
@@ -93,7 +93,7 @@ def render_frame(frame: int) -> bytes:
 
             ring = math.exp(-((radius - 1.0) ** 2) / 0.0045)
             core = math.exp(-(radius * radius) * 2.8)
-            vertical = y / max(1, HEIGHT - 1)
+            vertical = y / max(1, height - 1)
 
             r = 7.0 + 5.0 * vertical + 33.0 * core + 39.0 * ring
             g = 8.0 + 7.0 * vertical + 28.0 * core + 27.0 * ring
@@ -111,7 +111,7 @@ def render_frame(frame: int) -> bytes:
     for y in range(int(logo_y - 42), int(logo_y + 43)):
         row_index = y
         mutable = bytearray(pixels[row_index])
-        for x in range(28, WIDTH - 28):
+        for x in range(28, width - 28):
             px = x - logo_x
             py = y - logo_y
             distance = min(segment_distance(px, py, segment) for segment in WORDMARK)
@@ -139,7 +139,7 @@ def render_frame(frame: int) -> bytes:
         line[offset + 2] = int(245 * fade)
     pixels[line_y] = bytes(line)
 
-    return encode_png(pixels)
+    return encode_png(pixels, width, height)
 
 
 def create_bootanimation(output: Path) -> None:
@@ -148,25 +148,29 @@ def create_bootanimation(output: Path) -> None:
 
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED) as archive:
         archive.writestr("desc.txt", description)
-        for frame in range(FRAME_COUNT):
+        for frame in range(frame_count):
             name = f"part0/{frame:05d}.png"
             info = zipfile.ZipInfo(name, date_time=(2020, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_STORED
-            archive.writestr(info, render_frame(frame))
+            archive.writestr(info, render_frame(frame, width, height, frame_count))
 
     with zipfile.ZipFile(output, "r") as archive:
         names = archive.namelist()
-        if "desc.txt" not in names or len([n for n in names if n.endswith(".png")]) != FRAME_COUNT:
+        if "desc.txt" not in names or len([n for n in names if n.endswith(".png")]) != frame_count:
             raise RuntimeError("Generated boot animation failed its archive validation")
 
-    print(f"LYRO boot animation generated: {output} ({FRAME_COUNT} frames, {WIDTH}x{HEIGHT}, {FPS} fps)")
+    print(f"LYRO boot animation generated: {output} ({frame_count} frames, {width}x{height}, {fps} fps)")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="Destination bootanimation.zip")
+    parser.add_argument("--width", type=int, default=WIDTH, help="Frame width in pixels")
+    parser.add_argument("--height", type=int, default=HEIGHT, help="Frame height in pixels")
+    parser.add_argument("--fps", type=int, default=FPS, help="Frames per second")
+    parser.add_argument("--frames", type=int, default=FRAME_COUNT, help="Number of animation frames")
     args = parser.parse_args()
-    create_bootanimation(args.output)
+    create_bootanimation(args.output, args.width, args.height, args.fps, args.frames)
 
 
 if __name__ == "__main__":
