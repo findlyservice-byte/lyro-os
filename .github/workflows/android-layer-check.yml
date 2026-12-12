@@ -306,6 +306,7 @@ jobs:
           settings_java = (base / "apps/LyroHome/src/com/lyro/home/SettingsActivity.java").read_text()
           for entry in ("Buscar en Ajustes", "TextWatcher", "Settings.ACTION_WIFI_SETTINGS",
                         "Settings.ACTION_BLUETOOTH_SETTINGS", "Settings.ACTION_DISPLAY_SETTINGS",
+                        "Settings.ACTION_ALL_APPS_NOTIFICATION_SETTINGS",
                         "Settings.ACTION_DEVICE_INFO_SETTINGS"):
               if entry not in settings_java:
                   raise SystemExit("Missing LYRO Settings behavior: " + entry)
