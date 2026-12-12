@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Use the LYRO low-resolution static artwork for the legacy lock screen. -->
+    <item name="default_lock_wallpaper" type="drawable">@drawable/default_wallpaper</item>
+</resources>
