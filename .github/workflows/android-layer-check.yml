@@ -18,6 +18,7 @@ on:
       - "tools/check-grand-prime-device.sh"
       - "tools/build-lyro-grand-prime.sh"
       - "tools/package-lyro-grand-prime.sh"
+      - "tools/extract-grand-prime-vendor.sh"
       - "build/**"
       - ".github/workflows/lyro-aosp-image.yml"
   workflow_dispatch:
@@ -666,8 +667,16 @@ jobs:
           builder = (root / "tools/build-lyro-grand-prime.sh").read_text()
           if "mka bacon" not in builder or "lunch" not in builder or "-userdebug" not in builder:
               raise SystemExit("Legacy build does not select and compile the registered ROM product")
-          if "vendor/lyro/." not in builder or "--width 270 --height 480" not in builder:
-              raise SystemExit("Legacy build does not integrate LYRO or generate the device-sized boot animation")
+          if 'cp -a "${REPO_ROOT}/vendor/lyro" "${AOSP_ROOT}/vendor/lyro"' not in builder:
+              raise SystemExit("Legacy build does not integrate the LYRO vendor project into the LineageOS checkout")
+          if "create-bootanimation.py" not in builder or "--width 270 --height 480" not in builder:
+              raise SystemExit("Legacy build does not generate the Grand Prime-sized boot animation")
+          if "create-lyro-wallpaper.py" not in builder:
+              raise SystemExit("Legacy build does not generate the low-resolution Grand Prime wallpaper")
+          extractor = (root / "tools/extract-grand-prime-vendor.sh").read_text()
+          for entry in ("msm8916-common", "gprimelte-common", "gprimeltezt", "GP_VENDOR_SOURCE"):
+              if entry not in extractor:
+                  raise SystemExit("Vendor extraction omits a required hardware layer: " + entry)
 
           print("LYRO Android layer static validation passed.")
           print("This is static validation, not a full AOSP compile or emulator boot test.")
